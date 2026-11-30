@@ -9,12 +9,14 @@ import { openStore, Problem, secret } from '../store.mjs';
 import { plans } from './plans.mjs';
 import { newSecret, check as checkTotp, uri as totpUri } from './totp.mjs';
 
+const networks=['x','youtube','instagram','tiktok','discord','reddit','autre'];
+const bots=/bot|crawl|spider|preview|facebookexternalhit|embedly|whatsapp|telegram|slack|discord/i;
 const adminUnlock=12*36e5; // an admin unlock lasts 12 h, the player session 7 days
 import { billingView, pickSubscription, prices, stripeClient, subscriptionState } from './billing.mjs';
 
 const securityHeaders={'X-Content-Type-Options':'nosniff','Referrer-Policy':'same-origin','X-Frame-Options':'DENY',
   'Content-Security-Policy':"default-src 'none'; script-src 'self'; frame-ancestors 'none'; base-uri 'none'"};
-export function createApi({dbPath=resolve('data/tracker.sqlite'),publicUrl='',download=resolve('../dist/GenshinTracker-KameraFR-0.4.2.zip'),publicDirectory=resolve('public'),stripe=stripeClient(process.env.STRIPE_SECRET_KEY),mailer=createMailer(),publishableKey=process.env.STRIPE_PUBLISHABLE_KEY??'',adminEmails=process.env.ADMIN_EMAILS??'',internalEmails=process.env.INTERNAL_EMAILS??'',supportEmail=process.env.SUPPORT_EMAIL??'contact@genshin-tracker.com'}={}) {
+export function createApi({dbPath=resolve('data/tracker.sqlite'),publicUrl='',download=resolve('../dist/GenshinTracker-KameraFR-0.4.2.zip'),publicDirectory=resolve('public'),stripe=stripeClient(process.env.STRIPE_SECRET_KEY),mailer=createMailer(),publishableKey=process.env.STRIPE_PUBLISHABLE_KEY??'',adminEmails=process.env.ADMIN_EMAILS??'',internalEmails=process.env.INTERNAL_EMAILS??'',marketingEmails=process.env.MARKETING_EMAILS??'',supportEmail=process.env.SUPPORT_EMAIL??'contact@genshin-tracker.com'}={}) {
   const publicOrigin=publicUrl?new URL(publicUrl).origin:null;
   if(publicOrigin && !publicOrigin.startsWith('https://') && !/^http:\/\/(localhost|127\.0\.0\.1|\[::1\])(?::\d+)?$/.test(publicOrigin))throw new Error('PUBLIC_URL doit utiliser HTTPS hors localhost.');
   mkdirSync(dirname(dbPath),{recursive:true,mode:0o700});
@@ -49,6 +51,9 @@ export function createApi({dbPath=resolve('data/tracker.sqlite'),publicUrl='',do
   const admins=new Set(adminEmails.split(',').map(x=>x.trim().toLowerCase()).filter(Boolean));
   // Admins and test accounts (INTERNAL_EMAILS) are left out of the usage statistics.
   const internal=new Set([...admins,...internalEmails.split(',').map(x=>x.trim().toLowerCase()).filter(Boolean)]);
+  // Marketing staff see /market only; admins see it too.
+  const marketers=new Set([...admins,...marketingEmails.split(',').map(x=>x.trim().toLowerCase()).filter(Boolean)]);
+  const isMarketer=u=>{if(!u)return false;const p=store.profile(u.id);return p.emailVerified&&marketers.has(p.email);};
   const isAdmin=u=>{if(!u||!admins.size)return false;const p=store.profile(u.id);return p.emailVerified&&admins.has(p.email);};
   const cookie=(token,remove=false)=>`gt_session=${token}; HttpOnly; SameSite=Strict; Path=/; Max-Age=${remove?0:604800}${secure?'; Secure':''}`;
   async function route(request,ctx) {
@@ -85,7 +90,7 @@ export function createApi({dbPath=resolve('data/tracker.sqlite'),publicUrl='',do
         if(path==='/api/register')need(input.terms===true,'Acceptez les conditions d’utilisation pour créer un compte.');
         if(path==='/api/register'&&admins.has(String(input.email??'').trim().toLowerCase()))store.releaseEmail(input.email);
         const account=path==='/api/register'?store.register(input.name,input.password,input.email,input.newsletter):store.login(input.name,input.password);
-        ctx.userId=account.id;if(path==='/api/register'){store.acceptTerms(account.id);}
+        ctx.userId=account.id;if(path==='/api/register'){store.acceptTerms(account.id);const ref=(request.headers.get('cookie')??'').match(/(?:^|;\s*)gt_ref=([a-z0-9-]{2,40})/)?.[1];if(ref)store.setRef(account.id,ref);}
         if(path==='/api/register')await sendVerification(account,store.profile(account.id).email,origin,true);
         return json(200,{user:{name:account.name}},{'Set-Cookie':cookie(store.session(account))});
       }
@@ -246,11 +251,10 @@ export function createApi({dbPath=resolve('data/tracker.sqlite'),publicUrl='',do
         await sendMail(supportEmail,mails.ticket(ticket,String(input.body).trim(),origin+'/admin?ticket='+ticket.id));
         return json(200,{tickets:store.tickets(u.id)});
       }
-      if(path==='/api/admin'||path.startsWith('/api/admin/')) {
-        const u=requireUser();if(!isAdmin(u))throw new Problem('Accès réservé à l’administration.',403);
-        // Second factor: the password plus the admin inbox are not enough to open the panel.
+      // Second factor for staff pages: the password plus the staff inbox are not enough. Returns a response for the 2FA route, throws while locked.
+      async function secondFactor(u,base) {
         const f=store.twoFactor(u.id);
-        if(method==='POST'&&path==='/api/admin/2fa') {
+        if(method==='POST'&&path===base+'/2fa') {
           limit('2fa:'+u.id,10);const input=await body();
           if(input.action==='setup') {
             if(f.secret)throw new Problem('La double authentification est déjà active sur ce compte.',409);
@@ -262,7 +266,34 @@ export function createApi({dbPath=resolve('data/tracker.sqlite'),publicUrl='',do
           if(!f.secret)store.record(u.id,'admin','2fa:enable',null,null);
           store.unlockAdmin(session,Date.now()+adminUnlock);return json(200,{ok:true});
         }
-        if(store.adminUntil(session)<Date.now()){const e=new Problem(f.secret?'Entrez le code de votre application d’authentification.':'Activez la double authentification pour ouvrir le panel.',403);e.twoFactor=f.secret?'code':'setup';throw e;}
+        if(store.adminUntil(session)<Date.now()){const e=new Problem(f.secret?'Entrez le code de votre application d’authentification.':'Activez la double authentification pour ouvrir cette page.',403);e.twoFactor=f.secret?'code':'setup';throw e;}
+        return null;
+      }
+      // Tracked short link: counts the click (bots and link previews excluded), remembers it for sign-up attribution, then redirects on this site only.
+      if(method==='GET'&&path.startsWith('/go/')) {
+        const slug=decodeURIComponent(path.slice(4)).toLowerCase(),link=store.link(slug);
+        if(!link)return new Response(null,{status:302,headers:{Location:origin+'/','Cache-Control':'no-store'}});
+        if(!bots.test(request.headers.get('user-agent')??''))store.click(slug,visitor);
+        const to=new URL(link.target,origin);to.searchParams.set('utm_source',link.network);to.searchParams.set('utm_medium','social');to.searchParams.set('utm_campaign',slug);
+        return new Response(null,{status:302,headers:{Location:to.href,'Cache-Control':'no-store','Referrer-Policy':'no-referrer','Set-Cookie':`gt_ref=${slug}; Path=/; Max-Age=2592000; SameSite=Lax${secure?'; Secure':''}`}});
+      }
+      if(path==='/api/market'||path.startsWith('/api/market/')) {
+        const u=requireUser();if(!isMarketer(u))throw new Problem('Accès réservé à l’équipe marketing.',403);
+        const locked=await secondFactor(u,'/api/market');if(locked)return locked;
+        if(method==='GET'&&path==='/api/market')return json(200,{...store.marketOverview(),networks,origin});
+        if(method==='POST'&&path==='/api/market/links') {
+          const input=await body(),slug=String(input.slug??'').trim().toLowerCase(),target=String(input.target??'/').trim()||'/',label=String(input.label??'').trim().slice(0,80);
+          need(/^[a-z0-9][a-z0-9-]{1,39}$/.test(slug),'Nom du lien : 2 à 40 caractères, lettres minuscules, chiffres et tirets.');
+          need(target.startsWith('/')&&!target.startsWith('//')&&!target.includes('\\')&&target.length<=300,'La destination doit être une page du site, par exemple / ou /app.');
+          need(networks.includes(input.network),'Choisissez un réseau.');
+          store.addLink({slug,target,network:input.network,label},u.id);store.record(u.id,'admin','link:create',null,slug);
+          return json(200,store.marketOverview());
+        }
+        throw new Problem('Route introuvable.',404);
+      }
+      if(path==='/api/admin'||path.startsWith('/api/admin/')) {
+        const u=requireUser();if(!isAdmin(u))throw new Problem('Accès réservé à l’administration.',403);
+        const locked=await secondFactor(u,'/api/admin');if(locked)return locked;
         if(method==='GET'&&path==='/api/admin') {
           // Pull payment failures from Stripe so the list is fresh even for users who have not come back.
           let stripeError=null;

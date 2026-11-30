@@ -35,8 +35,11 @@ export function openStore(path) {
     CREATE TABLE IF NOT EXISTS meta(key TEXT PRIMARY KEY,value TEXT);`);
   // Pseudonymous visitor id (salted daily hash of IP + browser), added after the first release of events.
   try{db.exec('ALTER TABLE events ADD COLUMN visitor TEXT');}catch(error){if(!/duplicate column/.test(error.message))throw error;}
-  for(const column of ['terms_at TEXT','terms_version TEXT','email TEXT','email_verified INTEGER DEFAULT 0','newsletter INTEGER DEFAULT 0','newsletter_at TEXT','trial_ends TEXT','stripe_customer TEXT','stripe_subscription TEXT','sub_status TEXT','sub_plan TEXT','sub_until INTEGER','sub_checked INTEGER','sub_cancel INTEGER DEFAULT 0','sub_reminded INTEGER','disabled INTEGER DEFAULT 0','totp_secret TEXT','totp_pending TEXT','totp_step INTEGER DEFAULT 0'])
+  for(const column of ['terms_at TEXT','terms_version TEXT','email TEXT','email_verified INTEGER DEFAULT 0','newsletter INTEGER DEFAULT 0','newsletter_at TEXT','trial_ends TEXT','stripe_customer TEXT','stripe_subscription TEXT','sub_status TEXT','sub_plan TEXT','sub_until INTEGER','sub_checked INTEGER','sub_cancel INTEGER DEFAULT 0','sub_reminded INTEGER','disabled INTEGER DEFAULT 0','totp_secret TEXT','totp_pending TEXT','totp_step INTEGER DEFAULT 0','ref TEXT'])
     try{db.exec('ALTER TABLE users ADD COLUMN '+column);}catch(error){if(!/duplicate column/.test(error.message))throw error;}
+  // Marketing: tracked short links (/go/slug) and their clicks, kept past the 90-day event purge.
+  db.exec(`CREATE TABLE IF NOT EXISTS links(slug TEXT PRIMARY KEY,target TEXT NOT NULL,network TEXT NOT NULL,label TEXT,created TEXT,created_by TEXT);
+    CREATE TABLE IF NOT EXISTS clicks(at INTEGER,slug TEXT,visitor TEXT);CREATE INDEX IF NOT EXISTS clicks_slug ON clicks(slug,at);`);
   // Admin sessions are unlocked by a TOTP code until admin_until (shorter than the session itself).
   try{db.exec('ALTER TABLE sessions ADD COLUMN admin_until INTEGER');}catch(error){if(!/duplicate column/.test(error.message))throw error;}
   db.exec('CREATE UNIQUE INDEX IF NOT EXISTS users_email ON users(email COLLATE NOCASE) WHERE email IS NOT NULL');
@@ -73,6 +76,23 @@ export function openStore(path) {
     setTwoFactor(userId,{secret,pending,lastStep}) { const f=this.twoFactor(userId);db.prepare('UPDATE users SET totp_secret=?,totp_pending=?,totp_step=? WHERE id=?').run(secret===undefined?f.secret:secret,pending===undefined?f.pending:pending,lastStep??f.lastStep,userId); },
     unlockAdmin(token,until) { db.prepare('UPDATE sessions SET admin_until=? WHERE hash=?').run(until,hash(token??'')); },
     adminUntil(token) { return db.prepare('SELECT admin_until FROM sessions WHERE hash=?').get(hash(token??''))?.admin_until??0; },
+    link(slug) { return db.prepare('SELECT * FROM links WHERE slug=?').get(slug); },
+    addLink({slug,target,network,label},userId) {
+      if(this.link(slug))throw new Problem('Ce nom de lien existe déjà.',409);
+      db.prepare('INSERT INTO links VALUES(?,?,?,?,?,?)').run(slug,target,network,label||null,now(),userId);
+    },
+    click(slug,visitor) { db.prepare('INSERT INTO clicks VALUES(?,?,?)').run(Date.now(),slug,visitor); },
+    setRef(userId,slug) { if(this.link(slug))db.prepare('UPDATE users SET ref=? WHERE id=? AND ref IS NULL').run(slug,userId); },
+    marketOverview(since=Date.now()-30*864e5) {
+      const links=db.prepare(`SELECT l.slug,l.target,l.network,l.label,l.created,
+        (SELECT COUNT(*) FROM clicks c WHERE c.slug=l.slug) clicks,(SELECT COUNT(DISTINCT visitor) FROM clicks c WHERE c.slug=l.slug) visitors,
+        (SELECT COUNT(*) FROM users u WHERE u.ref=l.slug) signups,
+        (SELECT COUNT(*) FROM users u WHERE u.ref=l.slug AND u.sub_status='active' AND u.sub_until>?) subscribers
+        FROM links l ORDER BY l.created DESC`).all(Date.now());
+      const daily=db.prepare(`SELECT date(c.at/1000,'unixepoch') day,l.network,COUNT(*) clicks,COUNT(DISTINCT c.visitor) visitors
+        FROM clicks c JOIN links l ON l.slug=c.slug WHERE c.at>? GROUP BY day,l.network ORDER BY day`).all(since);
+      return {links,daily};
+    },
     logout(token) { db.prepare('DELETE FROM sessions WHERE hash=?').run(hash(token??'')); },
     pair(user) {
       db.prepare('DELETE FROM pairs WHERE user_id=? OR expires<?').run(user.id,Date.now());

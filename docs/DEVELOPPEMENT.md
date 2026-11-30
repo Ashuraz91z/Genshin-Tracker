@@ -58,6 +58,7 @@ npm start
 | `PORT` | Port du serveur autonome ; 3000 par défaut. |
 | `HOST` / `HOSTNAME` | Interface d’écoute du serveur. |
 | `ADMIN_EMAILS` | Adresses e-mail (séparées par des virgules) des comptes administrateurs. L’adresse doit être confirmée ; le panel est sur `/admin`. Il demande aussi un code de double authentification (TOTP), activé à la première visite et redemandé toutes les 12 h. Téléphone perdu : sur le serveur, `sqlite3 tracker.sqlite "UPDATE users SET totp_secret=NULL,totp_pending=NULL WHERE email='…'"`, puis réactiver. |
+| `MARKETING_EMAILS` | Adresses e-mail (confirmées, séparées par des virgules) de l’équipe marketing : accès à `/market` seulement (liens suivis `/go/…`, clics, comptes créés), avec la même double authentification. Les admins y ont accès aussi. |
 | `SUPPORT_EMAIL` | Boîte qui reçoit les demandes de la page `/aide` ; `contact@genshin-tracker.com` par défaut. |
 
 Le volume SQLite contient les comptes, sessions, appareils associés et inventaires. Gardez le même `DATABASE_PATH` lors d’une mise à jour et effectuez une sauvegarde cohérente. **Ne supprimez pas la base ou le volume Docker pour déployer une nouvelle version.** N’ajoutez ni base utilisateur, ni export privé, ni `.env`, ni secret au dépôt.

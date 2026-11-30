@@ -85,3 +85,4 @@ button.badge{cursor:pointer;min-height:28px}
 .ticketList .badge{margin-left:0;justify-self:start}
 .threadHead{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:flex-start}
 @media(max-width:800px){.adminShell{padding:20px 16px 40px}.supportLayout{grid-template-columns:1fr}.row{grid-template-columns:1fr}.menu>div{right:auto;left:0}}
+.fields label{display:grid;gap:4px}.fields label input,.fields label select,.fields label small{font-weight:400}.fields label small{color:var(--muted)}
