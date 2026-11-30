@@ -1,6 +1,7 @@
 'use client';
 // Shared by the staff pages (/admin, /market): JSON fetch helper and the two-factor screen.
 import { useEffect, useState } from 'react';
+import qrcode from 'qrcode-generator';
 import styles from './support.module.css';
 
 export async function api(path,options={}) {
@@ -9,6 +10,9 @@ export async function api(path,options={}) {
 }
 
 // Shown instead of the panel until this session has entered a TOTP code (first visit: the app is paired here).
+// Drawn in the browser: the secret never goes to a QR service.
+function qr(text){const q=qrcode(0,'M');q.addData(text);q.make();return q.createDataURL(6,4);}
+
 export function TwoFactor({base,mode,onDone}) {
   const [setup,setSetup]=useState(null),[message,setMessage]=useState(null),[busy,setBusy]=useState(false);
   useEffect(()=>{if(mode==='setup')api(base+'/2fa',{method:'POST',body:JSON.stringify({action:'setup'})}).then(setSetup).catch(e=>setMessage(e.message));},[mode]);
@@ -20,8 +24,9 @@ export function TwoFactor({base,mode,onDone}) {
   return <div className={styles.adminShell}><div className={styles.gate}>
     <h1>{mode==='setup'?'Activer la double authentification':'Code de vérification'}</h1>
     {mode==='setup'?<>
-      <p>Cette page demande un code à 6 chiffres en plus du mot de passe. Dans votre application d’authentification (Proton Pass, Google Authenticator, 2FAS…), ajoutez un compte avec cette clé, puis entrez le code affiché.</p>
-      {setup?<><code style={{fontSize:18,letterSpacing:2,wordBreak:'break-all'}}>{setup.secret.match(/.{1,4}/g).join(' ')}</code>
+      <p>Cette page demande un code à 6 chiffres en plus du mot de passe. Dans votre application d’authentification (Proton Pass, Google Authenticator, 2FAS…), scannez ce QR code (ou saisissez la clé), puis entrez le code affiché.</p>
+      {setup?<><img src={qr(setup.uri)} alt="QR code de la double authentification" width={240} height={240} style={{alignSelf:'center',borderRadius:8,imageRendering:'pixelated'}}/>
+        <code style={{fontSize:18,letterSpacing:2,wordBreak:'break-all'}}>{setup.secret.match(/.{1,4}/g).join(' ')}</code>
         <a className="button secondary" href={setup.uri}>Ouvrir dans l’application (sur téléphone)</a>
         <p><small>Cette clé ne sera plus affichée une fois activée. Gardez-la dans votre gestionnaire de mots de passe si vous voulez une sauvegarde.</small></p></>
         :!message&&<p role="status">Préparation de la clé…</p>}
