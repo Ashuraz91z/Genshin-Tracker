@@ -7,6 +7,9 @@ import { need } from './scan.mjs';
 import { createMailer, mails } from './mail.mjs';
 import { openStore, Problem, secret } from '../store.mjs';
 import { plans } from './plans.mjs';
+import { newSecret, check as checkTotp, uri as totpUri } from './totp.mjs';
+
+const adminUnlock=12*36e5; // an admin unlock lasts 12 h, the player session 7 days
 import { billingView, pickSubscription, prices, stripeClient, subscriptionState } from './billing.mjs';
 
 const securityHeaders={'X-Content-Type-Options':'nosniff','Referrer-Policy':'same-origin','X-Frame-Options':'DENY',
@@ -245,6 +248,21 @@ export function createApi({dbPath=resolve('data/tracker.sqlite'),publicUrl='',do
       }
       if(path==='/api/admin'||path.startsWith('/api/admin/')) {
         const u=requireUser();if(!isAdmin(u))throw new Problem('Accès réservé à l’administration.',403);
+        // Second factor: the password plus the admin inbox are not enough to open the panel.
+        const f=store.twoFactor(u.id);
+        if(method==='POST'&&path==='/api/admin/2fa') {
+          limit('2fa:'+u.id,10);const input=await body();
+          if(input.action==='setup') {
+            if(f.secret)throw new Problem('La double authentification est déjà active sur ce compte.',409);
+            const pending=f.pending??newSecret();store.setTwoFactor(u.id,{pending});return json(200,{secret:pending,uri:totpUri(pending,store.profile(u.id).email)});
+          }
+          const key=f.secret??f.pending,matched=checkTotp(key,input.code,f.lastStep);
+          if(matched===null)throw new Problem('Code incorrect ou déjà utilisé. Attendez le suivant et réessayez.');
+          store.setTwoFactor(u.id,f.secret?{lastStep:matched}:{secret:key,pending:null,lastStep:matched});
+          if(!f.secret)store.record(u.id,'admin','2fa:enable',null,null);
+          store.unlockAdmin(session,Date.now()+adminUnlock);return json(200,{ok:true});
+        }
+        if(store.adminUntil(session)<Date.now()){const e=new Problem(f.secret?'Entrez le code de votre application d’authentification.':'Activez la double authentification pour ouvrir le panel.',403);e.twoFactor=f.secret?'code':'setup';throw e;}
         if(method==='GET'&&path==='/api/admin') {
           // Pull payment failures from Stripe so the list is fresh even for users who have not come back.
           let stripeError=null;
@@ -293,7 +311,7 @@ export function createApi({dbPath=resolve('data/tracker.sqlite'),publicUrl='',do
       }
       throw new Problem('Route introuvable.',404);
     } catch(error) {
-      ctx.error=error.message;if(error.status)return json(error.status,{error:error.message});
+      ctx.error=error.message;if(error.status)return json(error.status,{error:error.message,...(error.twoFactor&&{twoFactor:error.twoFactor})});
       console.error('Erreur serveur',error.message);return json(500,{error:'Erreur interne. Vos données précédentes sont conservées.'});
     }
   }

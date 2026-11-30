@@ -4,6 +4,7 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createApi } from '../lib/api.mjs';
+import { unlock } from './admin-unlock.mjs';
 
 test('stats: visitors are pseudonymous, internal accounts are left out, fixed errors are tracked',async t=>{
   const folder=mkdtempSync(join(tmpdir(),'gt-stats-')),sent=[];
@@ -14,7 +15,7 @@ test('stats: visitors are pseudonymous, internal accounts are left out, fixed er
   const register=(name,email)=>call('/api/register',{method:'POST',data:{name,password:'long-password-1',email,terms:true}});
   const boss=await register('Boss','boss@example.com');
   const dev=await register('Dev','dev@example.com');
-  api.store.verifyEmail(api.store.userByEmail('boss@example.com').id);
+  api.store.verifyEmail(api.store.userByEmail('boss@example.com').id);await unlock(call,boss.cookie);
 
   // Two real visitors (two IPs), one of them coming back; the dev's own browser is signed in and clicks.
   const guest=(ip,events)=>call('/api/events',{method:'POST',data:{events},headers:{'x-forwarded-for':ip,'user-agent':'Firefox/1'}});

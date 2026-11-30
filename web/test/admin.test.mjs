@@ -4,6 +4,7 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createApi } from '../lib/api.mjs';
+import { unlock } from './admin-unlock.mjs';
 
 test('admin: access by confirmed e-mail, support thread, user actions, usage events',async t=>{
   const folder=mkdtempSync(join(tmpdir(),'gt-admin-')),sent=[];
@@ -16,7 +17,7 @@ test('admin: access by confirmed e-mail, support thread, user actions, usage eve
 
   assert.equal((await call('/api/admin',{cookie:boss.cookie})).status,403,'unconfirmed admin e-mail is refused');
   assert.equal((await call('/api/admin',{cookie:player.cookie})).status,403);
-  api.store.verifyEmail(api.store.userByEmail('boss@example.com').id);
+  api.store.verifyEmail(api.store.userByEmail('boss@example.com').id);await unlock(call,boss.cookie);
   assert.equal((await call('/api/account',{cookie:boss.cookie})).body.user.admin,true);
 
   // Guest contact, then a signed-in request answered from the panel.
@@ -67,7 +68,7 @@ test('admin hardening: e-mail squat released, admin actions logged, header-safe 
   const boss=await call('/api/register',{method:'POST',data:{name:'Boss',password:'long-password-1',email:'BOSS@example.com',terms:true}});
   assert.equal(boss.status,200,'an unconfirmed squatter does not block the admin address');
   assert.equal(api.store.userByEmail('boss@example.com').name,'Boss');
-  api.store.verifyEmail(api.store.userByEmail('boss@example.com').id);
+  api.store.verifyEmail(api.store.userByEmail('boss@example.com').id);await unlock(call,boss.cookie);
   assert.equal((await call('/api/register',{method:'POST',data:{name:'Squat2',password:'long-password-1',email:'boss@example.com',terms:true}})).status,409,'a confirmed admin address stays taken');
   assert.equal((await call('/api/account',{cookie:squat.cookie})).body.user.admin,false);
 

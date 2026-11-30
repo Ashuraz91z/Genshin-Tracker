@@ -35,8 +35,10 @@ export function openStore(path) {
     CREATE TABLE IF NOT EXISTS meta(key TEXT PRIMARY KEY,value TEXT);`);
   // Pseudonymous visitor id (salted daily hash of IP + browser), added after the first release of events.
   try{db.exec('ALTER TABLE events ADD COLUMN visitor TEXT');}catch(error){if(!/duplicate column/.test(error.message))throw error;}
-  for(const column of ['terms_at TEXT','terms_version TEXT','email TEXT','email_verified INTEGER DEFAULT 0','newsletter INTEGER DEFAULT 0','newsletter_at TEXT','trial_ends TEXT','stripe_customer TEXT','stripe_subscription TEXT','sub_status TEXT','sub_plan TEXT','sub_until INTEGER','sub_checked INTEGER','sub_cancel INTEGER DEFAULT 0','sub_reminded INTEGER','disabled INTEGER DEFAULT 0'])
+  for(const column of ['terms_at TEXT','terms_version TEXT','email TEXT','email_verified INTEGER DEFAULT 0','newsletter INTEGER DEFAULT 0','newsletter_at TEXT','trial_ends TEXT','stripe_customer TEXT','stripe_subscription TEXT','sub_status TEXT','sub_plan TEXT','sub_until INTEGER','sub_checked INTEGER','sub_cancel INTEGER DEFAULT 0','sub_reminded INTEGER','disabled INTEGER DEFAULT 0','totp_secret TEXT','totp_pending TEXT','totp_step INTEGER DEFAULT 0'])
     try{db.exec('ALTER TABLE users ADD COLUMN '+column);}catch(error){if(!/duplicate column/.test(error.message))throw error;}
+  // Admin sessions are unlocked by a TOTP code until admin_until (shorter than the session itself).
+  try{db.exec('ALTER TABLE sessions ADD COLUMN admin_until INTEGER');}catch(error){if(!/duplicate column/.test(error.message))throw error;}
   db.exec('CREATE UNIQUE INDEX IF NOT EXISTS users_email ON users(email COLLATE NOCASE) WHERE email IS NOT NULL');
   // Accounts created before billing existed get a full trial from the day billing ships.
   db.prepare('UPDATE users SET trial_ends=? WHERE trial_ends IS NULL').run(new Date(Date.now()+trialDays*864e5).toISOString());
@@ -65,8 +67,12 @@ export function openStore(path) {
       if(user.disabled===1) throw new Problem('Ce compte est suspendu. Écrivez-nous depuis la page Aide et contact.',403);
       return {id:user.id,name:user.name};
     },
-    session(user) { const token=secret(); db.prepare('DELETE FROM sessions WHERE expires<?').run(Date.now()); db.prepare('INSERT INTO sessions VALUES(?,?,?)').run(hash(token),user.id,Date.now()+7*864e5);return token; },
+    session(user) { const token=secret(); db.prepare('DELETE FROM sessions WHERE expires<?').run(Date.now()); db.prepare('INSERT INTO sessions(hash,user_id,expires) VALUES(?,?,?)').run(hash(token),user.id,Date.now()+7*864e5);return token; },
     user(token) { return token?db.prepare('SELECT u.id,u.name FROM users u JOIN sessions s ON u.id=s.user_id WHERE s.hash=? AND s.expires>? AND COALESCE(u.disabled,0)=0').get(hash(token),Date.now()):null; },
+    twoFactor(userId) { return db.prepare('SELECT totp_secret secret,totp_pending pending,totp_step lastStep FROM users WHERE id=?').get(userId); },
+    setTwoFactor(userId,{secret,pending,lastStep}) { const f=this.twoFactor(userId);db.prepare('UPDATE users SET totp_secret=?,totp_pending=?,totp_step=? WHERE id=?').run(secret===undefined?f.secret:secret,pending===undefined?f.pending:pending,lastStep??f.lastStep,userId); },
+    unlockAdmin(token,until) { db.prepare('UPDATE sessions SET admin_until=? WHERE hash=?').run(until,hash(token??'')); },
+    adminUntil(token) { return db.prepare('SELECT admin_until FROM sessions WHERE hash=?').get(hash(token??''))?.admin_until??0; },
     logout(token) { db.prepare('DELETE FROM sessions WHERE hash=?').run(hash(token??'')); },
     pair(user) {
       db.prepare('DELETE FROM pairs WHERE user_id=? OR expires<?').run(user.id,Date.now());

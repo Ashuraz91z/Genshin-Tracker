@@ -10,7 +10,7 @@ const kindLabel={page:'Page',click:'Bouton',api:'Action serveur',error:'Navigate
 const statusLabel={open:'À traiter',answered:'Répondu',closed:'Fermé'};
 async function api(path,options={}) {
   const response=await fetch(path,{credentials:'same-origin',cache:'no-store',...options,headers:{'Content-Type':'application/json'}});
-  const result=await response.json();if(!response.ok){const error=new Error(result.error??'Une erreur est survenue.');error.status=response.status;throw error;}return result;
+  const result=await response.json();if(!response.ok){const error=new Error(result.error??'Une erreur est survenue.');error.status=response.status;error.twoFactor=result.twoFactor;throw error;}return result;
 }
 function access(u) {
   if(u.disabled)return ['Suspendu','bad'];
@@ -20,6 +20,32 @@ function access(u) {
   return ['Sans accès','muted'];
 }
 const tabs=[['overview','Vue d’ensemble'],['users','Utilisateurs'],['payments','Paiements'],['problems','Problèmes'],['usage','Utilisation'],['support','Support'],['audit','Journal']];
+
+// Shown instead of the panel until this session has entered a TOTP code (first visit: the app is paired here).
+function TwoFactor({mode,onDone}) {
+  const [setup,setSetup]=useState(null),[message,setMessage]=useState(null),[busy,setBusy]=useState(false);
+  useEffect(()=>{if(mode==='setup')api('/api/admin/2fa',{method:'POST',body:JSON.stringify({action:'setup'})}).then(setSetup).catch(e=>setMessage(e.message));},[mode]);
+  async function submit(event) {
+    event.preventDefault();setBusy(true);setMessage(null);
+    try{await api('/api/admin/2fa',{method:'POST',body:JSON.stringify({code:new FormData(event.currentTarget).get('code')})});onDone();}
+    catch(e){setMessage(e.message);event.currentTarget?.reset?.();}finally{setBusy(false);}
+  }
+  return <div className={styles.adminShell}><div className={styles.gate}>
+    <h1>{mode==='setup'?'Activer la double authentification':'Code de vérification'}</h1>
+    {mode==='setup'?<>
+      <p>Le panel admin demande un code à 6 chiffres en plus du mot de passe. Dans votre application d’authentification (Proton Pass, Google Authenticator, 2FAS…), ajoutez un compte avec cette clé, puis entrez le code affiché.</p>
+      {setup?<><code style={{fontSize:18,letterSpacing:2,wordBreak:'break-all'}}>{setup.secret.match(/.{1,4}/g).join(' ')}</code>
+        <a className="button secondary" href={setup.uri}>Ouvrir dans l’application (sur téléphone)</a>
+        <p><small>Cette clé ne sera plus affichée une fois activée. Gardez-la dans votre gestionnaire de mots de passe si vous voulez une sauvegarde.</small></p></>
+        :!message&&<p role="status">Préparation de la clé…</p>}
+    </>:<p>Entrez le code à 6 chiffres de votre application d’authentification. Il est redemandé toutes les 12 heures et à chaque nouvelle connexion.</p>}
+    <form className={styles.form} onSubmit={submit}>
+      <input name="code" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9 ]{6,7}" maxLength={7} required aria-label="Code à 6 chiffres" placeholder="123 456" autoFocus/>
+      <button className="button primary" disabled={busy}>{busy?'Vérification…':'Valider'}</button>
+    </form>
+    {message&&<p role="alert">{message}</p>}
+  </div></div>;
+}
 
 export default function Admin() {
   const [data,setData]=useState(null),[error,setError]=useState(null),[tab,setTab]=useState('overview'),[query,setQuery]=useState(''),[filter,setFilter]=useState('all');
@@ -67,6 +93,7 @@ export default function Admin() {
       openTickets:data.tickets.filter(t=>t.status==='open').length,maxDaily:Math.max(1,...data.daily.map(d=>d.visitors))};
   },[data]);
 
+  if(error?.twoFactor)return <TwoFactor mode={error.twoFactor} onDone={load}/>;
   if(error)return <div className={styles.adminShell}><div className={styles.gate}><h1>{error.status===401?'Connectez-vous':'Accès réservé'}</h1>
     <p>{error.status===401?'Connectez-vous avec le compte administrateur, puis revenez sur cette page.':error.status===403?'Ce compte n’est pas administrateur. Ajoutez son adresse e-mail (confirmée) à la variable ADMIN_EMAILS du serveur.':error.message}</p>
     <Link className="button primary" href="/app">Ouvrir le carnet</Link></div></div>;
