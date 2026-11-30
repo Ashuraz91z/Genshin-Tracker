@@ -8,6 +8,7 @@ import { createMailer, mails } from './mail.mjs';
 import { openStore, Problem, secret } from '../store.mjs';
 import { plans } from './plans.mjs';
 import { createYoutube } from './youtube.mjs';
+import { createInstagram } from './instagram.mjs';
 import { newSecret, check as checkTotp, uri as totpUri } from './totp.mjs';
 
 const networks=['x','youtube','instagram','tiktok','discord','reddit','autre'];
@@ -17,12 +18,14 @@ import { billingView, pickSubscription, prices, stripeClient, subscriptionState 
 
 const securityHeaders={'X-Content-Type-Options':'nosniff','Referrer-Policy':'same-origin','X-Frame-Options':'DENY',
   'Content-Security-Policy':"default-src 'none'; script-src 'self'; frame-ancestors 'none'; base-uri 'none'"};
-export function createApi({dbPath=resolve('data/tracker.sqlite'),publicUrl='',download=resolve('../dist/GenshinTracker-KameraFR-0.4.2.zip'),publicDirectory=resolve('public'),stripe=stripeClient(process.env.STRIPE_SECRET_KEY),mailer=createMailer(),publishableKey=process.env.STRIPE_PUBLISHABLE_KEY??'',adminEmails=process.env.ADMIN_EMAILS??'',internalEmails=process.env.INTERNAL_EMAILS??'',marketingEmails=process.env.MARKETING_EMAILS??'',google={},supportEmail=process.env.SUPPORT_EMAIL??'contact@genshin-tracker.com'}={}) {
+export function createApi({dbPath=resolve('data/tracker.sqlite'),publicUrl='',download=resolve('../dist/GenshinTracker-KameraFR-0.4.2.zip'),publicDirectory=resolve('public'),stripe=stripeClient(process.env.STRIPE_SECRET_KEY),mailer=createMailer(),publishableKey=process.env.STRIPE_PUBLISHABLE_KEY??'',adminEmails=process.env.ADMIN_EMAILS??'',internalEmails=process.env.INTERNAL_EMAILS??'',marketingEmails=process.env.MARKETING_EMAILS??'',google={},meta={},supportEmail=process.env.SUPPORT_EMAIL??'contact@genshin-tracker.com'}={}) {
   const publicOrigin=publicUrl?new URL(publicUrl).origin:null;
   if(publicOrigin && !publicOrigin.startsWith('https://') && !/^http:\/\/(localhost|127\.0\.0\.1|\[::1\])(?::\d+)?$/.test(publicOrigin))throw new Error('PUBLIC_URL doit utiliser HTTPS hors localhost.');
   mkdirSync(dirname(dbPath),{recursive:true,mode:0o700});
   const store=openStore(dbPath),rates=new Map(),secure=publicOrigin?.startsWith('https:');
-  const youtube=createYoutube({store,...google});
+  // Connected social accounts shown on /market (read-only stats), keyed by the name used in their routes.
+  const socials={youtube:createYoutube({store,...google}),instagram:createInstagram({store,...meta})};
+  const socialSetup={youtube:'GOOGLE_CLIENT_ID et GOOGLE_CLIENT_SECRET',instagram:'INSTAGRAM_APP_ID et INSTAGRAM_APP_SECRET'};
   const json=(status,body,headers={})=>Response.json(body,{status,headers:{...securityHeaders,'Cache-Control':'no-store',...headers}});
   // Without a Stripe key (self-hosting, tests) every account has full access.
   async function refreshBilling(userId,subscriptionId) {
@@ -280,23 +283,28 @@ export function createApi({dbPath=resolve('data/tracker.sqlite'),publicUrl='',do
         return new Response(null,{status:302,headers:{Location:to.href,'Cache-Control':'no-store','Referrer-Policy':'no-referrer','Set-Cookie':`gt_ref=${slug}; Path=/; Max-Age=2592000; SameSite=Lax${secure?'; Secure':''}`}});
       }
       const redirect=to=>new Response(null,{status:302,headers:{Location:to,'Cache-Control':'no-store'}});
-      if(method==='GET'&&path==='/api/market/youtube/callback') {
-        const params=new URL(request.url).searchParams;
+      const social=path.match(/^\/api\/market\/(youtube|instagram)\/(connect|callback|disconnect)$/);
+      if(method==='GET'&&social?.[2]==='callback') {
+        const [,name]=social,params=new URL(request.url).searchParams;
         try {
-          if(params.get('error'))throw new Error('Connexion annulée sur Google.');
-          const by=await youtube.finish(params.get('code')??'',params.get('state')??'',origin+'/api/market/youtube/callback');
-          store.record(by,'admin','youtube:connect',null,null);return redirect(origin+'/market?youtube=ok');
-        }catch(error){console.error('[youtube]',error.message);return redirect(origin+'/market?youtube='+encodeURIComponent(error.message));}
+          if(params.get('error'))throw new Error('Connexion annulée.');
+          const by=await socials[name].finish(params.get('code')??'',params.get('state')??'',origin+'/api/market/'+name+'/callback');
+          store.record(by,'admin',name+':connect',null,null);return redirect(origin+'/market?'+name+'=ok');
+        }catch(error){console.error('['+name+']',error.message);return redirect(origin+'/market?'+name+'='+encodeURIComponent(error.message));}
       }
       if(path==='/api/market'||path.startsWith('/api/market/')) {
         const u=requireUser();if(!isMarketer(u))throw new Problem('Accès réservé à l’équipe marketing.',403);
         const locked=await secondFactor(u,'/api/market');if(locked)return locked;
-        if(method==='GET'&&path==='/api/market')return json(200,{...store.marketOverview(),networks,origin,youtube:await youtube.stats({force:new URL(request.url).searchParams.has('refresh')})});
-        if(method==='GET'&&path==='/api/market/youtube/connect') {
-          if(!youtube.configured)throw new Problem('YouTube n’est pas configuré sur le serveur (GOOGLE_CLIENT_ID et GOOGLE_CLIENT_SECRET).',503);
-          return redirect(youtube.connectUrl(u.id,origin+'/api/market/youtube/callback',secret()));
+        if(method==='GET'&&path==='/api/market') {
+          const force=new URL(request.url).searchParams.has('refresh');
+          const [youtube,instagram]=await Promise.all([socials.youtube.stats({force}),socials.instagram.stats({force})]);
+          return json(200,{...store.marketOverview(),networks,origin,youtube,instagram});
         }
-        if(method==='POST'&&path==='/api/market/youtube/disconnect'){await youtube.disconnect();store.record(u.id,'admin','youtube:disconnect',null,null);return json(200,{ok:true});}
+        if(method==='GET'&&social?.[2]==='connect') {
+          const [,name]=social;if(!socials[name].configured)throw new Problem('Pas configuré sur le serveur ('+socialSetup[name]+').',503);
+          return redirect(socials[name].connectUrl(u.id,origin+'/api/market/'+name+'/callback',secret()));
+        }
+        if(method==='POST'&&social?.[2]==='disconnect'){const [,name]=social;await socials[name].disconnect();store.record(u.id,'admin',name+':disconnect',null,null);return json(200,{ok:true});}
         if(method==='POST'&&path==='/api/market/links') {
           const input=await body(),slug=String(input.slug??'').trim().toLowerCase(),target=String(input.target??'/').trim()||'/',label=String(input.label??'').trim().slice(0,80);
           need(/^[a-z0-9][a-z0-9-]{1,39}$/.test(slug),'Nom du lien : 2 à 40 caractères, lettres minuscules, chiffres et tirets.');
@@ -381,14 +389,14 @@ export function createApi({dbPath=resolve('data/tracker.sqlite'),publicUrl='',do
     }catch(error){console.error('[renewal]',error.message);}
     return sent;
   }
-  return {handle,store,sendRenewalReminders,close:()=>store.close()};
+  return {handle,store,sendRenewalReminders,keepSocialsAlive:()=>socials.instagram.keepAlive(),close:()=>store.close()};
 }
 const key=Symbol.for('genshin.api');
 export function getApi() {
   if(!globalThis[key]){
     globalThis[key]=createApi({dbPath:prepareDatabase(),publicUrl:process.env.PUBLIC_URL??'',download:process.env.DOWNLOAD_PATH??undefined});
     // ponytail: in-process timer, fine for one server; move to a cron if the site ever runs on several.
-    const run=()=>globalThis[key].sendRenewalReminders().catch(error=>console.error('[renewal]',error.message));
+    const run=()=>{globalThis[key].sendRenewalReminders().catch(error=>console.error('[renewal]',error.message));globalThis[key].keepSocialsAlive().catch(error=>console.error('[instagram] refresh',error.message));};
     setTimeout(run,60e3).unref();setInterval(run,6*36e5).unref();
   }
   return globalThis[key];

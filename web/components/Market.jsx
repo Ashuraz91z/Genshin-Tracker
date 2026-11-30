@@ -10,8 +10,8 @@ const sum=(rows,key)=>rows.reduce((total,row)=>total+(row[key]??0),0);
 export default function Market() {
   const [data,setData]=useState(null),[error,setError]=useState(null),[busy,setBusy]=useState(false),[notice,setNotice]=useState(null);
   const load=()=>api('/api/market').then(d=>{setData(d);setError(null);}).catch(e=>setError(e));
-  useEffect(()=>{load();const result=new URLSearchParams(location.search).get('youtube');
-    if(result){say(result==='ok'?'Chaîne YouTube connectée.':'YouTube : '+result,result!=='ok');history.replaceState(null,'','/market');}},[]);
+  useEffect(()=>{load();const params=new URLSearchParams(location.search);
+    for(const name of ['youtube','instagram']){const result=params.get(name);if(result){say(result==='ok'?names[name]+' connecté.':names[name]+' : '+result,result!=='ok');history.replaceState(null,'','/market');}}},[]);
   function say(text,isError=false){setNotice({text,error:isError});setTimeout(()=>setNotice(null),6000);}
 
   const view=useMemo(()=>{
@@ -27,11 +27,11 @@ export default function Market() {
     try{const next=await api('/api/market/links',{method:'POST',body:JSON.stringify(input)});setData(d=>({...d,...next}));form.reset();say('Lien créé : '+data.origin+'/go/'+input.slug.trim().toLowerCase());}
     catch(e){say(e.message,true);}finally{setBusy(false);}
   }
-  async function disconnect() {
-    if(!confirm('Déconnecter la chaîne YouTube ? Les stats ne seront plus relevées.'))return;
-    setBusy(true);try{await api('/api/market/youtube/disconnect',{method:'POST'});await load();say('Chaîne déconnectée.');}catch(e){say(e.message,true);}finally{setBusy(false);}
+  async function disconnect(name) {
+    if(!confirm('Déconnecter '+names[name]+' ? Les stats ne seront plus relevées.'))return;
+    setBusy(true);try{await api('/api/market/'+name+'/disconnect',{method:'POST'});await load();say(names[name]+' déconnecté.');}catch(e){say(e.message,true);}finally{setBusy(false);}
   }
-  const refreshYoutube=()=>{setBusy(true);api('/api/market?refresh=1').then(d=>{setData(d);say(d.youtube.error?'YouTube : '+d.youtube.error:'Stats YouTube actualisées.',!!d.youtube.error);}).catch(e=>say(e.message,true)).finally(()=>setBusy(false));};
+  const refresh=name=>{setBusy(true);api('/api/market?refresh=1').then(d=>{setData(d);say(d[name].error?names[name]+' : '+d[name].error:'Stats '+names[name]+' actualisées.',!!d[name].error);}).catch(e=>say(e.message,true)).finally(()=>setBusy(false));};
   const copy=url=>navigator.clipboard.writeText(url).then(()=>say('Lien copié.'),()=>say('Copie impossible : sélectionnez le lien à la main.',true));
 
   if(error?.twoFactor)return <TwoFactor base="/api/market" mode={error.twoFactor} onDone={load}/>;
@@ -49,7 +49,8 @@ export default function Market() {
         ['Comptes créés',sum(data.links,'signups'),'arrivés par un lien suivi'],['Abonnés',sum(data.links,'subscribers'),'abonnement payant en cours']]
         .map(([label,value,hint])=><div key={label} className={styles.kpi}><span>{label}</span><strong>{value}</strong><small>{hint}</small></div>)}</div>
 
-      <Youtube yt={data.youtube} busy={busy} onRefresh={refreshYoutube} onDisconnect={disconnect}/>
+      <Youtube yt={data.youtube} busy={busy} onRefresh={()=>refresh('youtube')} onDisconnect={()=>disconnect('youtube')}/>
+      <Instagram ig={data.instagram} busy={busy} onRefresh={()=>refresh('instagram')} onDisconnect={()=>disconnect('instagram')}/>
 
       <section className={styles.card}><h2>Visiteurs par jour (30 j)</h2>
         {view.daily.length?<div className={styles.chart} role="img" aria-label="Visiteurs venus des liens suivis, par jour">{view.daily.map(d=><div key={d.day} className={styles.bar} title={`${d.day} : ${d.visitors} visiteur(s), ${d.clicks} clic(s)`}><span style={{height:`${d.visitors/view.max*100}%`}}/></div>)}</div>
@@ -100,5 +101,23 @@ function Youtube({yt,busy,onRefresh,onDisconnect}) {
     {yt.top?.length>0&&<><h3>Vidéos les plus vues (30 j)</h3><div className={styles.tableWrap}><table className={styles.table}><thead><tr><th>Vidéo</th><th>Vues</th><th>Heures vues</th></tr></thead>
       <tbody>{yt.top.map(v=><tr key={v.id}><td><a href={'https://www.youtube.com/watch?v='+encodeURIComponent(v.id)} target="_blank" rel="noreferrer">{v.title} ↗</a></td><td>{number(v.views)}</td><td>{number(Math.round(v.minutes/60))}</td></tr>)}</tbody></table></div></>}
     <div className={styles.headerActions}><button className="button secondary" disabled={busy} onClick={onRefresh}>Actualiser YouTube</button><button className="text-button" disabled={busy} onClick={onDisconnect}>Déconnecter la chaîne</button></div>
+  </section>;
+}
+
+function Instagram({ig,busy,onRefresh,onDisconnect}) {
+  if(!ig?.configured)return <section className={styles.card}><h2>Instagram</h2><p className={styles.muted}>Pas encore configuré : il faut une app Meta sur le serveur (INSTAGRAM_APP_ID et INSTAGRAM_APP_SECRET).</p></section>;
+  if(!ig.connected)return <section className={styles.card}><h2>Instagram</h2><p className={styles.muted}>Connectez le compte Instagram (professionnel ou créateur) pour voir les vues, la portée et les abonnés. L’accès demandé est en lecture seule.</p>
+    <a className="button primary" href="/api/market/instagram/connect">Connecter Instagram</a></section>;
+  const daily=ig.daily??[],max=Math.max(1,...daily.map(d=>d.reach)),t=ig.totals??{},value=v=>v==null?'—':number(v);
+  return <section className={styles.card}><h2>Instagram · @{ig.username}</h2>
+    {ig.error&&<p className={styles.warning} role="status">Dernière mise à jour impossible : {ig.error}{ig.updated?' Chiffres du '+new Date(ig.updated).toLocaleString('fr-FR',{dateStyle:'short',timeStyle:'short'})+'.':''}</p>}
+    {ig.updated&&<div className={styles.kpis}>{[['Abonnés',number(ig.followers),`${ig.posts} publications`],['Vues 30 j',value(t.views),`portée : ${value(t.reach)} comptes`],
+      ['Visites du profil 30 j',value(t.profile_views),`clics sur le lien : ${value(t.website_clicks)}`],['Interactions 30 j',value(t.total_interactions),`${value(t.accounts_engaged)} comptes engagés`]]
+      .map(([label,v,hint])=><div key={label} className={styles.kpi}><span>{label}</span><strong>{v}</strong><small>{hint}</small></div>)}</div>}
+    {Object.values(t).some(v=>v==null)&&<p className={styles.legend}>« — » : Instagram ne fournit pas ce chiffre pour l’instant (souvent sous 100 abonnés).</p>}
+    {daily.length>0&&<><h3>Portée par jour</h3><div className={styles.chart} role="img" aria-label="Portée Instagram par jour sur 30 jours">{daily.map(d=><div key={d.day} className={styles.bar} title={`${d.day} : ${d.reach} compte(s) touché(s)`}><span style={{height:`${d.reach/max*100}%`}}/></div>)}</div></>}
+    {ig.recent?.length>0&&<><h3>Dernières publications</h3><div className={styles.tableWrap}><table className={styles.table}><thead><tr><th>Publication</th><th>Vues</th><th>Portée</th><th>J’aime</th><th>Commentaires</th></tr></thead>
+      <tbody>{ig.recent.map(m=><tr key={m.id}><td><a href={m.url} target="_blank" rel="noreferrer">{m.caption||'(sans légende)'} ↗</a><small>{new Date(m.at).toLocaleDateString('fr-FR')}</small></td><td>{value(m.views)}</td><td>{value(m.reach)}</td><td>{number(m.likes)}</td><td>{number(m.comments)}</td></tr>)}</tbody></table></div></>}
+    <div className={styles.headerActions}><button className="button secondary" disabled={busy} onClick={onRefresh}>Actualiser Instagram</button><button className="text-button" disabled={busy} onClick={onDisconnect}>Déconnecter</button></div>
   </section>;
 }
