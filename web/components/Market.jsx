@@ -10,8 +10,9 @@ const sum=(rows,key)=>rows.reduce((total,row)=>total+(row[key]??0),0);
 export default function Market() {
   const [data,setData]=useState(null),[error,setError]=useState(null),[busy,setBusy]=useState(false),[notice,setNotice]=useState(null);
   const load=()=>api('/api/market').then(d=>{setData(d);setError(null);}).catch(e=>setError(e));
-  useEffect(()=>{load();},[]);
-  const say=(text,isError=false)=>{setNotice({text,error:isError});setTimeout(()=>setNotice(null),4000);};
+  useEffect(()=>{load();const result=new URLSearchParams(location.search).get('youtube');
+    if(result){say(result==='ok'?'Chaîne YouTube connectée.':'YouTube : '+result,result!=='ok');history.replaceState(null,'','/market');}},[]);
+  function say(text,isError=false){setNotice({text,error:isError});setTimeout(()=>setNotice(null),6000);}
 
   const view=useMemo(()=>{
     if(!data)return null;
@@ -26,6 +27,11 @@ export default function Market() {
     try{const next=await api('/api/market/links',{method:'POST',body:JSON.stringify(input)});setData(d=>({...d,...next}));form.reset();say('Lien créé : '+data.origin+'/go/'+input.slug.trim().toLowerCase());}
     catch(e){say(e.message,true);}finally{setBusy(false);}
   }
+  async function disconnect() {
+    if(!confirm('Déconnecter la chaîne YouTube ? Les stats ne seront plus relevées.'))return;
+    setBusy(true);try{await api('/api/market/youtube/disconnect',{method:'POST'});await load();say('Chaîne déconnectée.');}catch(e){say(e.message,true);}finally{setBusy(false);}
+  }
+  const refreshYoutube=()=>{setBusy(true);api('/api/market?refresh=1').then(d=>{setData(d);say(d.youtube.error?'YouTube : '+d.youtube.error:'Stats YouTube actualisées.',!!d.youtube.error);}).catch(e=>say(e.message,true)).finally(()=>setBusy(false));};
   const copy=url=>navigator.clipboard.writeText(url).then(()=>say('Lien copié.'),()=>say('Copie impossible : sélectionnez le lien à la main.',true));
 
   if(error?.twoFactor)return <TwoFactor base="/api/market" mode={error.twoFactor} onDone={load}/>;
@@ -42,6 +48,8 @@ export default function Market() {
       <div className={styles.kpis}>{[['Clics 30 j',sum(data.daily,'clicks'),'robots et aperçus exclus'],['Visiteurs 30 j',sum(data.daily,'visitors'),'comptés une fois par jour'],
         ['Comptes créés',sum(data.links,'signups'),'arrivés par un lien suivi'],['Abonnés',sum(data.links,'subscribers'),'abonnement payant en cours']]
         .map(([label,value,hint])=><div key={label} className={styles.kpi}><span>{label}</span><strong>{value}</strong><small>{hint}</small></div>)}</div>
+
+      <Youtube yt={data.youtube} busy={busy} onRefresh={refreshYoutube} onDisconnect={disconnect}/>
 
       <section className={styles.card}><h2>Visiteurs par jour (30 j)</h2>
         {view.daily.length?<div className={styles.chart} role="img" aria-label="Visiteurs venus des liens suivis, par jour">{view.daily.map(d=><div key={d.day} className={styles.bar} title={`${d.day} : ${d.visitors} visiteur(s), ${d.clicks} clic(s)`}><span style={{height:`${d.visitors/view.max*100}%`}}/></div>)}</div>
@@ -73,4 +81,24 @@ export default function Market() {
     </section>
     {notice&&<div className={`toast ${notice.error?'error':''}`} role="status" aria-live="polite">{notice.text}</div>}
   </div>;
+}
+
+const number=n=>Number(n??0).toLocaleString('fr-FR');
+function Youtube({yt,busy,onRefresh,onDisconnect}) {
+  if(!yt?.configured)return <section className={styles.card}><h2>YouTube</h2><p className={styles.muted}>Pas encore configuré : il faut un identifiant OAuth Google sur le serveur (GOOGLE_CLIENT_ID et GOOGLE_CLIENT_SECRET).</p></section>;
+  if(!yt.connected)return <section className={styles.card}><h2>YouTube</h2><p className={styles.muted}>Connectez la chaîne pour voir les vues, la durée de visionnage et les abonnés. L’accès demandé est en lecture seule : le site ne peut rien publier ni modifier.</p>
+    <a className="button primary" href="/api/market/youtube/connect">Connecter la chaîne YouTube</a></section>;
+  const daily=yt.daily??[],max=Math.max(1,...daily.map(d=>d.views)),total=key=>daily.reduce((a,d)=>a+(d[key]??0),0);
+  return <section className={styles.card}><h2>YouTube · {yt.channel}</h2>
+    {yt.error&&<p className={styles.warning} role="status">Dernière mise à jour impossible : {yt.error}{yt.updated?' Chiffres du '+new Date(yt.updated).toLocaleString('fr-FR',{dateStyle:'short',timeStyle:'short'})+'.':''}</p>}
+    {yt.totals&&<div className={styles.kpis}>{[['Abonnés',number(yt.totals.subscribers),`${total('subscribersGained')-total('subscribersLost')>=0?'+':''}${total('subscribersGained')-total('subscribersLost')} sur 30 j`],
+      ['Vues 30 j',number(total('views')),`${number(yt.totals.views)} au total`],['Heures vues 30 j',number(Math.round(total('estimatedMinutesWatched')/60)),`${yt.totals.videos} vidéos`],
+      ...(yt.reach?[['Impressions 30 j',number(yt.reach.impressions),`${Number(yt.reach.ctr??0).toFixed(1)} % de clics`]]:[])]
+      .map(([label,value,hint])=><div key={label} className={styles.kpi}><span>{label}</span><strong>{value}</strong><small>{hint}</small></div>)}</div>}
+    {daily.length>0&&<><h3>Vues par jour</h3><div className={styles.chart} role="img" aria-label="Vues YouTube par jour sur 30 jours">{daily.map(d=><div key={d.day} className={styles.bar} title={`${d.day} : ${d.views} vue(s), +${d.subscribersGained} abonné(s)`}><span style={{height:`${d.views/max*100}%`}}/></div>)}</div>
+      <p className={styles.legend}>YouTube publie ses chiffres avec 2 à 3 jours de retard.</p></>}
+    {yt.top?.length>0&&<><h3>Vidéos les plus vues (30 j)</h3><div className={styles.tableWrap}><table className={styles.table}><thead><tr><th>Vidéo</th><th>Vues</th><th>Heures vues</th></tr></thead>
+      <tbody>{yt.top.map(v=><tr key={v.id}><td><a href={'https://www.youtube.com/watch?v='+encodeURIComponent(v.id)} target="_blank" rel="noreferrer">{v.title} ↗</a></td><td>{number(v.views)}</td><td>{number(Math.round(v.minutes/60))}</td></tr>)}</tbody></table></div></>}
+    <div className={styles.headerActions}><button className="button secondary" disabled={busy} onClick={onRefresh}>Actualiser YouTube</button><button className="text-button" disabled={busy} onClick={onDisconnect}>Déconnecter la chaîne</button></div>
+  </section>;
 }
