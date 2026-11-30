@@ -12,7 +12,7 @@ export function createVault(store,name,appSecret) {
     seal:v=>{const iv=randomBytes(12),c=createCipheriv('aes-256-gcm',key,iv),data=Buffer.concat([c.update(JSON.stringify(v)),c.final()]);set('token',[iv,c.getAuthTag(),data].map(b=>b.toString('base64url')).join('.'));},
     token:()=>{const raw=get('token');if(!raw)return null;try{const [iv,tag,data]=raw.split('.').map(x=>Buffer.from(x,'base64url')),d=createDecipheriv('aes-256-gcm',key,iv);d.setAuthTag(tag);return JSON.parse(Buffer.concat([d.update(data),d.final()]).toString());}catch{return null;}},
     // Single-use OAuth state, created by a signed-in staff member and checked on the provider's callback (which arrives without the session cookie).
-    startState:(state,userId)=>set('state',JSON.stringify({state,userId,until:Date.now()+6e5})),
-    takeState:state=>{const saved=JSON.parse(get('state')??'null');drop('state');if(!saved||saved.state!==state||saved.until<Date.now())throw new Error('Lien de connexion expiré. Recommencez depuis /market.');return saved.userId;},
+    startState:(state,userId,extra={})=>set('state',JSON.stringify({...extra,state,userId,until:Date.now()+6e5})),
+    takeState:state=>{const saved=JSON.parse(get('state')??'null');drop('state');if(!saved||saved.state!==state||saved.until<Date.now())throw new Error('Lien de connexion expiré. Recommencez depuis /market.');return saved;},
   };
 }

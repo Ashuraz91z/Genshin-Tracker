@@ -21,7 +21,7 @@ export function createYoutube({store,clientId=process.env.GOOGLE_CLIENT_ID??'',c
     return 'https://accounts.google.com/o/oauth2/v2/auth?'+new URLSearchParams({client_id:clientId,redirect_uri:redirectUri,response_type:'code',scope:scopes,access_type:'offline',prompt:'consent',state});
   }
     async function finish(code,state,redirectUri) {
-    const by=vault.takeState(state);
+    const by=vault.takeState(state).userId;
     const grant=await google('https://oauth2.googleapis.com/token',form({client_id:clientId,client_secret:clientSecret,code,redirect_uri:redirectUri,grant_type:'authorization_code'}));
     if(!grant.refresh_token)throw new Error('Google n’a pas renvoyé de jeton durable. Retirez l’accès de l’app dans votre compte Google, puis reconnectez.');
     const channel=(await google('https://www.googleapis.com/youtube/v3/channels?part=snippet&mine=true',{headers:{authorization:'Bearer '+grant.access_token}})).items?.[0];

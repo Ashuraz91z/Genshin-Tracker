@@ -20,7 +20,7 @@ export function createInstagram({store,appId=process.env.INSTAGRAM_APP_ID??'',ap
     return 'https://www.instagram.com/oauth/authorize?'+new URLSearchParams({client_id:appId,redirect_uri:redirectUri,response_type:'code',scope:scopes,state});
   }
   async function finish(code,state,redirectUri) {
-    const by=vault.takeState(state);
+    const by=vault.takeState(state).userId;
     const short=await call('https://api.instagram.com/oauth/access_token',{method:'POST',headers:{'content-type':'application/x-www-form-urlencoded'},
       body:new URLSearchParams({client_id:appId,client_secret:appSecret,grant_type:'authorization_code',redirect_uri:redirectUri,code:code.replace(/#_$/,'')})});
     const long=await graph('access_token',{grant_type:'ig_exchange_token',client_secret:appSecret},short.access_token);

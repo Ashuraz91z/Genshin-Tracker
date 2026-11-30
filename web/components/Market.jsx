@@ -11,7 +11,7 @@ export default function Market() {
   const [data,setData]=useState(null),[error,setError]=useState(null),[busy,setBusy]=useState(false),[notice,setNotice]=useState(null);
   const load=()=>api('/api/market').then(d=>{setData(d);setError(null);}).catch(e=>setError(e));
   useEffect(()=>{load();const params=new URLSearchParams(location.search);
-    for(const name of ['youtube','instagram']){const result=params.get(name);if(result){say(result==='ok'?names[name]+' connecté.':names[name]+' : '+result,result!=='ok');history.replaceState(null,'','/market');}}},[]);
+    for(const name of ['youtube','instagram','x']){const result=params.get(name);if(result){say(result==='ok'?names[name]+' connecté.':names[name]+' : '+result,result!=='ok');history.replaceState(null,'','/market');}}},[]);
   function say(text,isError=false){setNotice({text,error:isError});setTimeout(()=>setNotice(null),6000);}
 
   const view=useMemo(()=>{
@@ -31,7 +31,7 @@ export default function Market() {
     if(!confirm('Déconnecter '+names[name]+' ? Les stats ne seront plus relevées.'))return;
     setBusy(true);try{await api('/api/market/'+name+'/disconnect',{method:'POST'});await load();say(names[name]+' déconnecté.');}catch(e){say(e.message,true);}finally{setBusy(false);}
   }
-  const refresh=name=>{setBusy(true);api('/api/market?refresh=1').then(d=>{setData(d);say(d[name].error?names[name]+' : '+d[name].error:'Stats '+names[name]+' actualisées.',!!d[name].error);}).catch(e=>say(e.message,true)).finally(()=>setBusy(false));};
+  const refresh=name=>{setBusy(true);api('/api/market?refresh='+name).then(d=>{setData(d);say(d[name].error?names[name]+' : '+d[name].error:'Stats '+names[name]+' actualisées.',!!d[name].error);}).catch(e=>say(e.message,true)).finally(()=>setBusy(false));};
   const copy=url=>navigator.clipboard.writeText(url).then(()=>say('Lien copié.'),()=>say('Copie impossible : sélectionnez le lien à la main.',true));
 
   if(error?.twoFactor)return <TwoFactor base="/api/market" mode={error.twoFactor} onDone={load}/>;
@@ -51,6 +51,7 @@ export default function Market() {
 
       <Youtube yt={data.youtube} busy={busy} onRefresh={()=>refresh('youtube')} onDisconnect={()=>disconnect('youtube')}/>
       <Instagram ig={data.instagram} busy={busy} onRefresh={()=>refresh('instagram')} onDisconnect={()=>disconnect('instagram')}/>
+      <XStats x={data.x} busy={busy} onRefresh={()=>refresh('x')} onDisconnect={()=>disconnect('x')}/>
 
       <section className={styles.card}><h2>Visiteurs par jour (30 j)</h2>
         {view.daily.length?<div className={styles.chart} role="img" aria-label="Visiteurs venus des liens suivis, par jour">{view.daily.map(d=><div key={d.day} className={styles.bar} title={`${d.day} : ${d.visitors} visiteur(s), ${d.clicks} clic(s)`}><span style={{height:`${d.visitors/view.max*100}%`}}/></div>)}</div>
@@ -119,5 +120,25 @@ function Instagram({ig,busy,onRefresh,onDisconnect}) {
     {ig.recent?.length>0&&<><h3>Dernières publications</h3><div className={styles.tableWrap}><table className={styles.table}><thead><tr><th>Publication</th><th>Vues</th><th>Portée</th><th>J’aime</th><th>Commentaires</th></tr></thead>
       <tbody>{ig.recent.map(m=><tr key={m.id}><td><a href={m.url} target="_blank" rel="noreferrer">{m.caption||'(sans légende)'} ↗</a><small>{new Date(m.at).toLocaleDateString('fr-FR')}</small></td><td>{value(m.views)}</td><td>{value(m.reach)}</td><td>{number(m.likes)}</td><td>{number(m.comments)}</td></tr>)}</tbody></table></div></>}
     <div className={styles.headerActions}><button className="button secondary" disabled={busy} onClick={onRefresh}>Actualiser Instagram</button><button className="text-button" disabled={busy} onClick={onDisconnect}>Déconnecter</button></div>
+  </section>;
+}
+
+function XStats({x,busy,onRefresh,onDisconnect}) {
+  if(!x?.configured)return <section className={styles.card}><h2>X</h2><p className={styles.muted}>Pas encore configuré : il faut une app X sur le serveur (X_CLIENT_ID et X_CLIENT_SECRET).</p></section>;
+  if(!x.connected)return <section className={styles.card}><h2>X</h2><p className={styles.muted}>Connectez le compte X pour voir les abonnés et les impressions de vos derniers posts. L’accès demandé est en lecture seule. L’API d’X est payante à l’usage : les chiffres sont relus deux fois par jour au plus.</p>
+    <a className="button primary" href="/api/market/x/connect">Connecter X</a></section>;
+  const recent=x.recent??[],sum=key=>recent.reduce((a,p)=>a+(p[key]??0),0),value=v=>v==null?'—':number(v),history=x.history??[],max=Math.max(1,...history.map(h=>h.followers));
+  const first=history[0]?.followers,diff=first==null?null:x.followers-first;
+  return <section className={styles.card}><h2>X · @{x.username}</h2>
+    {x.error&&<p className={styles.warning} role="status">Dernière mise à jour impossible : {x.error}{x.updated?' Chiffres du '+new Date(x.updated).toLocaleString('fr-FR',{dateStyle:'short',timeStyle:'short'})+'.':''}</p>}
+    {x.updated&&<div className={styles.kpis}>{[['Abonnés',number(x.followers),diff==null||history.length<2?`${number(x.posts)} posts`:`${diff>=0?'+':''}${diff} depuis le ${new Date(history[0].day).toLocaleDateString('fr-FR')}`],
+      ['Impressions',number(sum('impressions')),`sur les ${recent.length} derniers posts`],['Clics sur le lien',value(recent.some(p=>p.linkClicks!=null)?sum('linkClicks'):null),'posts de moins de 30 j'],
+      ['Interactions',number(sum('likes')+sum('reposts')+sum('replies')),'j’aime, reposts et réponses']]
+      .map(([label,v,hint])=><div key={label} className={styles.kpi}><span>{label}</span><strong>{v}</strong><small>{hint}</small></div>)}</div>}
+    {history.length>1&&<><h3>Abonnés jour par jour</h3><div className={styles.chart} role="img" aria-label="Abonnés X relevés chaque jour">{history.map(h=><div key={h.day} className={styles.bar} title={`${h.day} : ${h.followers} abonné(s)`}><span style={{height:`${h.followers/max*100}%`}}/></div>)}</div>
+      <p className={styles.legend}>Relevé une fois par jour depuis la connexion du compte.</p></>}
+    {recent.length>0&&<><h3>Derniers posts</h3><div className={styles.tableWrap}><table className={styles.table}><thead><tr><th>Post</th><th>Impressions</th><th>Clics lien</th><th>J’aime</th><th>Reposts</th><th>Réponses</th></tr></thead>
+      <tbody>{recent.map(p=><tr key={p.id}><td><a href={'https://x.com/i/status/'+encodeURIComponent(p.id)} target="_blank" rel="noreferrer">{p.text} ↗</a><small>{new Date(p.at).toLocaleDateString('fr-FR')}</small></td><td>{value(p.impressions)}</td><td>{value(p.linkClicks)}</td><td>{number(p.likes)}</td><td>{number(p.reposts)}</td><td>{number(p.replies)}</td></tr>)}</tbody></table></div></>}
+    <div className={styles.headerActions}><button className="button secondary" disabled={busy} onClick={onRefresh}>Actualiser X</button><button className="text-button" disabled={busy} onClick={onDisconnect}>Déconnecter</button></div>
   </section>;
 }

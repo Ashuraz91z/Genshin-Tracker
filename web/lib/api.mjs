@@ -9,6 +9,7 @@ import { openStore, Problem, secret } from '../store.mjs';
 import { plans } from './plans.mjs';
 import { createYoutube } from './youtube.mjs';
 import { createInstagram } from './instagram.mjs';
+import { createX } from './x.mjs';
 import { newSecret, check as checkTotp, uri as totpUri } from './totp.mjs';
 
 const networks=['x','youtube','instagram','tiktok','discord','reddit','autre'];
@@ -18,14 +19,14 @@ import { billingView, pickSubscription, prices, stripeClient, subscriptionState 
 
 const securityHeaders={'X-Content-Type-Options':'nosniff','Referrer-Policy':'same-origin','X-Frame-Options':'DENY',
   'Content-Security-Policy':"default-src 'none'; script-src 'self'; frame-ancestors 'none'; base-uri 'none'"};
-export function createApi({dbPath=resolve('data/tracker.sqlite'),publicUrl='',download=resolve('../dist/GenshinTracker-KameraFR-0.4.2.zip'),publicDirectory=resolve('public'),stripe=stripeClient(process.env.STRIPE_SECRET_KEY),mailer=createMailer(),publishableKey=process.env.STRIPE_PUBLISHABLE_KEY??'',adminEmails=process.env.ADMIN_EMAILS??'',internalEmails=process.env.INTERNAL_EMAILS??'',marketingEmails=process.env.MARKETING_EMAILS??'',google={},meta={},supportEmail=process.env.SUPPORT_EMAIL??'contact@genshin-tracker.com'}={}) {
+export function createApi({dbPath=resolve('data/tracker.sqlite'),publicUrl='',download=resolve('../dist/GenshinTracker-KameraFR-0.4.2.zip'),publicDirectory=resolve('public'),stripe=stripeClient(process.env.STRIPE_SECRET_KEY),mailer=createMailer(),publishableKey=process.env.STRIPE_PUBLISHABLE_KEY??'',adminEmails=process.env.ADMIN_EMAILS??'',internalEmails=process.env.INTERNAL_EMAILS??'',marketingEmails=process.env.MARKETING_EMAILS??'',google={},meta={},twitter={},supportEmail=process.env.SUPPORT_EMAIL??'contact@genshin-tracker.com'}={}) {
   const publicOrigin=publicUrl?new URL(publicUrl).origin:null;
   if(publicOrigin && !publicOrigin.startsWith('https://') && !/^http:\/\/(localhost|127\.0\.0\.1|\[::1\])(?::\d+)?$/.test(publicOrigin))throw new Error('PUBLIC_URL doit utiliser HTTPS hors localhost.');
   mkdirSync(dirname(dbPath),{recursive:true,mode:0o700});
   const store=openStore(dbPath),rates=new Map(),secure=publicOrigin?.startsWith('https:');
   // Connected social accounts shown on /market (read-only stats), keyed by the name used in their routes.
-  const socials={youtube:createYoutube({store,...google}),instagram:createInstagram({store,...meta})};
-  const socialSetup={youtube:'GOOGLE_CLIENT_ID et GOOGLE_CLIENT_SECRET',instagram:'INSTAGRAM_APP_ID et INSTAGRAM_APP_SECRET'};
+  const socials={youtube:createYoutube({store,...google}),instagram:createInstagram({store,...meta}),x:createX({store,...twitter})};
+  const socialSetup={youtube:'GOOGLE_CLIENT_ID et GOOGLE_CLIENT_SECRET',instagram:'INSTAGRAM_APP_ID et INSTAGRAM_APP_SECRET',x:'X_CLIENT_ID et X_CLIENT_SECRET'};
   const json=(status,body,headers={})=>Response.json(body,{status,headers:{...securityHeaders,'Cache-Control':'no-store',...headers}});
   // Without a Stripe key (self-hosting, tests) every account has full access.
   async function refreshBilling(userId,subscriptionId) {
@@ -283,7 +284,7 @@ export function createApi({dbPath=resolve('data/tracker.sqlite'),publicUrl='',do
         return new Response(null,{status:302,headers:{Location:to.href,'Cache-Control':'no-store','Referrer-Policy':'no-referrer','Set-Cookie':`gt_ref=${slug}; Path=/; Max-Age=2592000; SameSite=Lax${secure?'; Secure':''}`}});
       }
       const redirect=to=>new Response(null,{status:302,headers:{Location:to,'Cache-Control':'no-store'}});
-      const social=path.match(/^\/api\/market\/(youtube|instagram)\/(connect|callback|disconnect)$/);
+      const social=path.match(/^\/api\/market\/(youtube|instagram|x)\/(connect|callback|disconnect)$/);
       if(method==='GET'&&social?.[2]==='callback') {
         const [,name]=social,params=new URL(request.url).searchParams;
         try {
@@ -297,8 +298,10 @@ export function createApi({dbPath=resolve('data/tracker.sqlite'),publicUrl='',do
         const locked=await secondFactor(u,'/api/market');if(locked)return locked;
         if(method==='GET'&&path==='/api/market') {
           const force=new URL(request.url).searchParams.has('refresh');
-          const [youtube,instagram]=await Promise.all([socials.youtube.stats({force}),socials.instagram.stats({force})]);
-          return json(200,{...store.marketOverview(),networks,origin,youtube,instagram});
+          // ?refresh=youtube (or instagram, x) forces one network only: X reads are billed.
+          const only=new URL(request.url).searchParams.get('refresh'),pull=name=>socials[name].stats({force:force&&(only===name||only==='1')});
+          const [youtube,instagram,x]=await Promise.all([pull('youtube'),pull('instagram'),pull('x')]);
+          return json(200,{...store.marketOverview(),networks,origin,youtube,instagram,x});
         }
         if(method==='GET'&&social?.[2]==='connect') {
           const [,name]=social;if(!socials[name].configured)throw new Problem('Pas configuré sur le serveur ('+socialSetup[name]+').',503);
