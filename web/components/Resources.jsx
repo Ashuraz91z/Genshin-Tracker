@@ -42,23 +42,24 @@ export function Currencies({data,prefs={}}) {
 
 // « À faire aujourd'hui » : une seule liste, monnaies et donjons, triée par niveau d'importance.
 // Les moras bloquent tout le reste quand la réserve est très basse (Urgent) ; sinon les donjons passent à égalité.
-const levels={urgent:'Urgent',important:'Important',advice:'Conseillé'},rank={urgent:0,important:1,advice:2},fromTone={bad:'urgent',warn:'important',info:'advice'};
-const avoid=(planner,domain)=>{const a=planner.domainFoes?.[domain]?.avoid;return a?.length?` Évitez une équipe ${a.join(' ou ')} : ennemis insensibles.`:'';};
+// Seulement l'urgent et ce qui est en priorité ; le reste (conseils, artéfacts, boss) reste dans le plan de farm (retour de Lucas, 02/12/2026).
+const levels={urgent:'Urgent',important:'Priorité'},rank={urgent:0,important:1},fromTone={bad:'urgent',warn:'important'};
+const avoid=(planner,domain)=>{const a=planner.domainFoes?.[domain]?.avoid;return a?.length?` Évitez ${a.join(' et ')} : ennemis insensibles.`:'';};
 const people=n=>n+(n>1?' personnages':' personnage');
 function farmTasks(farm,catalogue) {
   if(!farm||farm.day!==farm.today)return [];
   const {plan,planner}=farm,out=[],mat=k=>catalogue?.materials?.[k]?.name??k;
-  // Un donjon d'aptitudes et un d'armes, pour garder l'équilibre entre les deux.
-  ['talent','weapon'].map(k=>plan.today.find(g=>g.kind===k)).filter(Boolean).forEach((g,i)=>out.push({level:i?'advice':'important',img:g.image,title:`${g.place} · ${g.name}`,
-    text:`${g.kind==='talent'?'Livres d’aptitudes':'Matériaux d’arme'} pour ${people(g.who.length)}${g.short?` · il manque ${fmt(g.short.missing)} ${mat(g.short.key)}`:''}.${avoid(planner,g.domain)}`,estimate:g.estimate}));
-  const a=plan.artifacts[0];if(a)out.push({level:'advice',icon:'flower',title:`Artéfacts · ${a.place}`,text:`${a.sets.join(', ')} : pièces faibles ou manquantes chez ${people(a.who.length)}.${avoid(planner,a.key)}`});
-  const b=plan.other.find(g=>planner.drops?.[g.key]?.[0]?.b);if(b)out.push({level:'advice',img:b.image,title:`Boss · ${mat(b.key)}`,text:`Il en manque ${fmt(b.missing)} pour ${people(b.who.length)}.`,estimate:farmEstimate(planner.drops[b.key],b.missing)});
+  // Les donjons marqués « Priorité jusqu'à finir » dans le plan : le premier d'aptitudes et le premier d'armes.
+  ['talent','weapon'].map(k=>plan.today.find(g=>g.kind===k)).filter(Boolean).forEach(g=>out.push({level:'important',img:g.image,title:`${g.place} · ${g.name}`,
+    text:`${g.short?`Il manque ${fmt(g.short.missing)} ${mat(g.short.key)}.`:''}${avoid(planner,g.domain)}`.trim(),estimate:g.estimate}));
   return out;
 }
 export function Today({data,prefs={},onPrefs,farm,catalogue}) {
   // Les vœux sont déjà dans « Vos vœux à venir » : pas de doublon ici.
   const tips=useTips(data,prefs).tips.filter(t=>t.icon!=='IntertwinedFate'),markShop=()=>onPrefs?.({shopDone:monthKey()}).catch(()=>{});
-  const tasks=[...tips.filter(t=>t.tone!=='ok').map(t=>({...t,level:fromTone[t.tone]??'advice',img:`/assets/materials/${t.icon}.png`})),...farmTasks(farm,catalogue)].sort((a,b)=>rank[a.level]-rank[b.level]);
+  // L'échange du mois reste affiché jusqu'à « C'est fait pour ce mois ».
+  const level=t=>t.action==='shop'?'important':fromTone[t.tone];
+  const tasks=[...tips.filter(level).map(t=>({...t,more:undefined,level:level(t),img:`/assets/materials/${t.icon}.png`})),...farmTasks(farm,catalogue)].sort((a,b)=>rank[a.level]-rank[b.level]);
   if(!tasks.length&&!items.some(([key])=>data.materials?.[key]!==undefined))return null;
   const per=Object.keys(levels).map(l=>[l,tasks.filter(t=>t.level===l).length]).filter(([,n])=>n);
   return <section className={s.today} aria-label="À faire aujourd’hui">
