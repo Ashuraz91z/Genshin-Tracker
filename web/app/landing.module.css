@@ -51,7 +51,9 @@
 .demoSection :global(.landing-demo-text){max-width:68ch;margin:18px 0 22px;font-size:14px;line-height:1.75}
 .demoSection :global(.landing-demo-stage){min-height:640px}
 .demoSection :global(.landing-demo-stage[data-open=false]){max-height:860px;overflow:hidden;-webkit-mask-image:linear-gradient(#000 78%,transparent);mask-image:linear-gradient(#000 78%,transparent)}
-.demoSection :global(.landing-demo-foot){display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;margin-top:-28px;position:relative}
+.demoSection :global(.landing-demo-foot){display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;margin-top:20px;position:relative}
+/* Collapsed: the button sits on the faded edge of the preview. Open: it goes below the panel. */
+.demoSection :global(.landing-demo-stage[data-open=false]+.landing-demo-foot){margin-top:-28px}
 .demoSection :global(.landing-demo-loading){min-height:640px;border:1px solid var(--border);border-radius:20px;background:linear-gradient(100deg,transparent 30%,#ffffff08 50%,transparent 70%) 0 0/200% 100%,var(--surface);animation:shimmer 1.6s linear infinite}
 @keyframes shimmer{to{background-position:-200% 0,0 0}}
 .demoSection :global(.landing-demo-picked .character-card){border-color:var(--element);box-shadow:0 0 0 1px var(--element),0 12px 28px color-mix(in srgb,var(--element) 22%,transparent)}
