@@ -107,7 +107,26 @@ for stem, d in load('English', 'domains').items():
     tiers.setdefault(base, []).append([num, d['unlockRank'], top])
 tiers = {k: sorted(v, key=lambda x: x[1]) for k, v in tiers.items()}
 
+# Ennemis de l'épreuve la plus haute de chaque donjon, éléments conseillés et troubles, en français.
+# avoid : élément des ennemis insensibles à leur propre élément (slimes, mages de l'Abîme, hypostases, spectres, mages Cicin,
+# fleurs trompeuses). Les agents des Fatui ou les pilleurs de trésors n'y sont pas insensibles : ils ne comptent pas.
+immune = ('Slime', 'Abyss Mage', 'Hypostasis', 'Specter', 'Cicin', 'Whopperflower')
+element_fr = {'Pyro': 'Pyro', 'Hydro': 'Hydro', 'Anemo': 'Anémo', 'Electro': 'Électro', 'Cryo': 'Cryo', 'Geo': 'Géo', 'Dendro': 'Dendro'}
+foes = {}
+for stem, d in load('English', 'domains').items():
+    fr = fr_domains.get(stem, d)
+    base, num = fr['name'].rsplit(' ', 1)
+    if num.strip('IV') or not d.get('monsterList') or foes.get(base, {}).get('rank', -1) > (d.get('unlockRank') or 0):
+        continue
+    fr_names = {m['id']: m['name'] for m in fr.get('monsterList', [])}
+    foes[base] = {'rank': d.get('unlockRank') or 0, 'enemies': list(dict.fromkeys(fr_names.get(m['id'], m['name']) for m in d['monsterList'])),
+                  'use': [element_fr.get(e, e) for e in d.get('recommendedElements', [])],
+                  'avoid': sorted({element_fr[w] for m in d['monsterList'] if any(t in m['name'] for t in immune) for w in element_fr if w in m['name'].split()}),
+                  'disorder': fr.get('disorder', [])}
+for v in foes.values():
+    v.pop('rank')
+
 out = {'domainPlaces': places, 'domainTiers': tiers, 'materialDays': domains, 'characters': characters, 'weapons': weapons,
-       'artifactDomains': {k: sorted(v) for k, v in artifact_domains.items()}, 'drops': material_info}
+       'artifactDomains': {k: sorted(v) for k, v in artifact_domains.items()}, 'drops': material_info, 'domainFoes': foes}
 (root / 'web/public/assets/planner.json').write_text(json.dumps(out, ensure_ascii=False, separators=(',', ':')))
 print(len(characters), 'personnages,', len(weapons), 'armes,', len(domains), 'matériaux de donjon,', len(artifact_domains), 'sets')

@@ -43,14 +43,15 @@ export function Currencies({data,prefs={}}) {
 // « À faire aujourd'hui » : une seule liste, monnaies et donjons, triée par niveau d'importance.
 // Les moras bloquent tout le reste quand la réserve est très basse (Urgent) ; sinon les donjons passent à égalité.
 const levels={urgent:'Urgent',important:'Important',advice:'Conseillé'},rank={urgent:0,important:1,advice:2},fromTone={bad:'urgent',warn:'important',info:'advice'};
+const avoid=(planner,domain)=>{const a=planner.domainFoes?.[domain]?.avoid;return a?.length?` Évitez une équipe ${a.join(' ou ')} : ennemis insensibles.`:'';};
 const people=n=>n+(n>1?' personnages':' personnage');
 function farmTasks(farm,catalogue) {
   if(!farm||farm.day!==farm.today)return [];
   const {plan,planner}=farm,out=[],mat=k=>catalogue?.materials?.[k]?.name??k;
   // Un donjon d'aptitudes et un d'armes, pour garder l'équilibre entre les deux.
   ['talent','weapon'].map(k=>plan.today.find(g=>g.kind===k)).filter(Boolean).forEach((g,i)=>out.push({level:i?'advice':'important',img:g.image,title:`${g.place} · ${g.name}`,
-    text:`${g.kind==='talent'?'Livres d’aptitudes':'Matériaux d’arme'} pour ${people(g.who.length)}${g.short?` · il manque ${fmt(g.short.missing)} ${mat(g.short.key)}`:''}.`,estimate:g.estimate}));
-  const a=plan.artifacts[0];if(a)out.push({level:'advice',icon:'flower',title:`Artéfacts · ${a.place}`,text:`${a.sets.join(', ')} : pièces faibles ou manquantes chez ${people(a.who.length)}.`});
+    text:`${g.kind==='talent'?'Livres d’aptitudes':'Matériaux d’arme'} pour ${people(g.who.length)}${g.short?` · il manque ${fmt(g.short.missing)} ${mat(g.short.key)}`:''}.${avoid(planner,g.domain)}`,estimate:g.estimate}));
+  const a=plan.artifacts[0];if(a)out.push({level:'advice',icon:'flower',title:`Artéfacts · ${a.place}`,text:`${a.sets.join(', ')} : pièces faibles ou manquantes chez ${people(a.who.length)}.${avoid(planner,a.key)}`});
   const b=plan.other.find(g=>planner.drops?.[g.key]?.[0]?.b);if(b)out.push({level:'advice',img:b.image,title:`Boss · ${mat(b.key)}`,text:`Il en manque ${fmt(b.missing)} pour ${people(b.who.length)}.`,estimate:farmEstimate(planner.drops[b.key],b.missing)});
   return out;
 }
