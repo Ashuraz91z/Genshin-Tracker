@@ -99,3 +99,6 @@
   .finalCta{margin-bottom:56px;padding:40px 20px;border-radius:20px}
 }
 @media(max-width:420px){.brand span{display:none}}
+/* Character avatar instead of the name in the farm card */
+.farm li .farmWho{display:flex;align-items:center;gap:8px;margin-top:4px}
+.farm li .farmWho img{width:28px;height:28px;border-radius:50%;object-fit:cover;background:var(--input);border:1px solid var(--border);flex-shrink:0}
