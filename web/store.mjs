@@ -205,7 +205,7 @@ export function openStore(path) {
     },
     setTicketStatus(id,status) { need(['open','answered','closed'].includes(status),'Statut inconnu.');db.prepare('UPDATE tickets SET status=? WHERE id=?').run(status,id); },
     extendTrial(userId,days) {
-      need(Number.isInteger(days)&&days>=1&&days<=365,'Durée : 1 à 365 jours.');
+      need(Number.isInteger(days)&&days>=1&&days<=3650,'Durée : 1 jour à 10 ans.');
       const row=db.prepare('SELECT trial_ends FROM users WHERE id=?').get(userId);
       db.prepare('UPDATE users SET trial_ends=? WHERE id=?').run(new Date(Math.max(Date.parse(row.trial_ends)||0,Date.now())+days*864e5).toISOString(),userId);
     },

@@ -102,8 +102,11 @@ export default function Admin() {
           <td><Status u={u}/>{u.sub_until&&<small>Échéance {when(u.sub_until)}</small>}</td>
           <td>{u.devices} PC · {u.scans} scan(s)<small>Dernier : {ago(u.last_scan)}</small></td><td>{ago(u.last_seen)}</td>
           <td>{u.problems>0?<button className={`${styles.badge} ${styles.bad}`} onClick={()=>{setQuery(u.name);open('problems');}}>{u.problems} — voir</button>:<span className={styles.muted}>0</span>}</td>
-          <td><details className={styles.menu}><summary>Gérer</summary><div>
-            <button disabled={busy} onClick={()=>act(u,'extend',{days:7})}>Prolonger l’essai de 7 jours</button><button disabled={busy} onClick={()=>act(u,'extend',{days:30})}>Prolonger l’essai de 30 jours</button><button disabled={busy} onClick={()=>act(u,'extend',{days:365})}>Offrir 1 an</button>
+          <td><details className={styles.menu} name="user-menu"><summary>Gérer</summary><div>
+            <form className={styles.grant} onSubmit={e=>{e.preventDefault();const f=new FormData(e.currentTarget);act(u,'extend',{days:Number(f.get('n'))*Number(f.get('unit'))});}}>
+              <label>Offrir un accès gratuit<span><input name="n" type="number" min="1" max="999" defaultValue="1" required aria-label="Durée"/>
+              <select name="unit" defaultValue="365" aria-label="Unité"><option value="1">jour(s)</option><option value="30">mois</option><option value="365">an(s)</option></select></span></label>
+              <button disabled={busy}>Offrir</button></form>
             {u.stripe_customer&&<><button disabled={busy} onClick={()=>act(u,'billing')}>Revérifier sur Stripe</button><a href={'https://dashboard.stripe.com/customers/'+encodeURIComponent(u.stripe_customer)} target="_blank" rel="noreferrer">Ouvrir dans Stripe ↗</a></>}
             {u.email&&!u.email_verified&&<button disabled={busy} onClick={()=>act(u,'verify')}>Marquer l’e-mail comme confirmé</button>}
             <button onClick={()=>{setActor('u:'+u.id);setQuery('');open('activity');}}>Voir son activité</button><button disabled={busy} onClick={()=>act(u,'logout')}>Fermer ses sessions</button>
