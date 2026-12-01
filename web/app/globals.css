@@ -278,3 +278,5 @@ kbd{font:inherit;font-size:10px;border:1px solid var(--border);border-radius:4px
 .primos-guaranteed{align-self:end;font-size:12px}
 
 .dev-banner{position:sticky;top:0;z-index:1000;padding:4px 12px;background:#b45309;color:#fff;font:600 13px/1.4 system-ui,sans-serif;text-align:center}
+/* Bouton « Ajouter un artéfact » : en fin de barre, aligné sur le bas et la hauteur des champs. */
+.collection-toolbar>.toolbar-add{align-self:flex-end;min-height:48px;white-space:nowrap}
