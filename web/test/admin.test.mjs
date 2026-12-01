@@ -10,7 +10,7 @@ test('admin: access by confirmed e-mail, support thread, user actions, usage eve
   const folder=mkdtempSync(join(tmpdir(),'gt-admin-')),sent=[];
   const api=createApi({dbPath:join(folder,'t.sqlite'),mailer:async mail=>{sent.push(mail);},adminEmails:'boss@example.com',supportEmail:'support@example.com'});
   t.after(()=>{api.close();rmSync(folder,{recursive:true,force:true});});
-  const call=async(path,{method='GET',data,cookie}={})=>{const r=await api.handle(new Request('http://localhost'+path,{method,headers:{host:'localhost',origin:'http://localhost',...(cookie?{cookie}:{}),...(data?{'content-type':'application/json'}:{})},body:data&&JSON.stringify(data)}));
+  const call=async(path,{method='GET',data,cookie}={})=>{const r=await api.handle(new Request('http://localhost'+path,{method,headers:{host:'localhost',origin:'http://localhost','x-forwarded-for':'203.0.113.7',...(cookie?{cookie}:{}),...(data?{'content-type':'application/json'}:{})},body:data&&JSON.stringify(data)}));
     return {status:r.status,cookie:r.headers.get('set-cookie')?.split(';')[0],body:await r.json()};};
   const boss=await call('/api/register',{method:'POST',data:{name:'Boss',password:'long-password-1',email:'boss@example.com',terms:true}});
   const player=await call('/api/register',{method:'POST',data:{name:'Joueuse',password:'long-password-1',email:'joueuse@example.com',terms:true}});
@@ -34,7 +34,8 @@ test('admin: access by confirmed e-mail, support thread, user actions, usage eve
   assert.ok(overview.errors.some(e=>e.kind==='error'&&e.user==='Joueuse'));
   assert.ok(overview.errors.some(e=>e.name==='POST /api/import'&&e.status===400),'failed imports show up as problems');
   assert.ok(overview.activity.some(e=>e.name==='POST /api/import'&&e.user),'activity feed lists each event with its account');
-  assert.ok(overview.activity.some(e=>e.name==='GET /api/admin'&&e.status===403&&e.visitor!==undefined),'refused attempts on the admin are recorded');
+  assert.ok(overview.activity.some(e=>e.name==='GET /api/admin'&&e.status===403&&e.ip==='203.0.113.7'),'refused attempts on the admin are recorded');
+  assert.ok(overview.activity.filter(e=>!e.status||e.status<400).every(e=>e.ip==null),'normal activity never keeps the full IP');
   const ticket=overview.tickets.find(x=>x.subject==='Import');
   await call('/api/admin/tickets/'+ticket.id,{method:'POST',data:{body:'Essayez de rescanner.'},cookie:boss.cookie});
   assert.equal(sent.at(-1).to,'joueuse@example.com');

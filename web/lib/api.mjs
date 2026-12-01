@@ -7,6 +7,7 @@ import { need } from './scan.mjs';
 import { createMailer, mails } from './mail.mjs';
 import { openStore, Problem, secret } from '../store.mjs';
 import { plans } from './plans.mjs';
+import { suspect } from '../components/activity.mjs';
 import { createYoutube } from './youtube.mjs';
 import { createInstagram } from './instagram.mjs';
 import { createX } from './x.mjs';
@@ -75,7 +76,7 @@ export function createApi({dbPath=resolve('data/tracker.sqlite'),publicUrl='',do
       const user=store.user(session);ctx.userId=user?.id;
       const requireUser=()=>{if(!user)throw new Problem('Connectez-vous pour accéder à votre compte.',401);return user;};
       // Pseudonymous visitor (daily salted IP+UA hash), computed once: keys the global/anonymous limits so one actor cannot lock everyone out.
-      const ip=(request.headers.get('x-forwarded-for')??'').split(',')[0].trim()||request.headers.get('x-real-ip')||'';
+      const ip=clientIp(request);
       const visitor=store.visitor(ip,request.headers.get('user-agent')??''),who=visitor??'anon';ctx.visitor=visitor;
       async function body() {
         if(!(request.headers.get('content-type')??'').startsWith('application/json'))throw new Problem('Format JSON requis.',415);
@@ -240,7 +241,7 @@ export function createApi({dbPath=resolve('data/tracker.sqlite'),publicUrl='',do
       if(method==='POST' && path==='/api/events') {
         const input=await body();limit('events:'+(user?.id??who),300);
         need(Array.isArray(input.events)&&input.events.length<=50,'Événements invalides.');
-        for(const e of input.events)if(['click','page','error'].includes(e?.kind)&&typeof e.name==='string'&&e.name)store.record(user?.id,e.kind,e.name,null,typeof e.detail==='string'?e.detail:null,visitor);
+        for(const e of input.events)if(['click','page','error'].includes(e?.kind)&&typeof e.name==='string'&&e.name){const detail=typeof e.detail==='string'?e.detail:null;store.record(user?.id,e.kind,e.name,null,detail,visitor,suspect({kind:e.kind,name:e.name,detail})?ip:null);}
         return json(200,{ok:true});
       }
       if(path==='/api/support' && method==='GET')return json(200,{tickets:store.tickets(requireUser().id)});
@@ -375,11 +376,14 @@ export function createApi({dbPath=resolve('data/tracker.sqlite'),publicUrl='',do
     }
   }
   // Every write and every failure is logged as a usage event; reads that succeed (polling) are not.
+  // Caddy replaces X-Forwarded-For from untrusted clients, so its first entry is the real client.
+  const clientIp=request=>(request.headers.get('x-forwarded-for')??'').split(',')[0].trim()||request.headers.get('x-real-ip')||'';
   async function handle(request) {
     const ctx={},response=await route(request,ctx),{pathname}=new URL(request.url);
     // Admin reads are not logged when they succeed, but every refused attempt on them is.
     if(pathname!=='/api/events'&&(!pathname.startsWith('/api/admin')||response.status>=400)&&(request.method!=='GET'||response.status>=400))
-      try{store.record(ctx.userId,'api',request.method+' '+pathname.replace(/\/[A-Za-z0-9_-]{20,}/g,'/:id'),response.status,ctx.attempt!=null&&response.status>=400?`Pseudo « ${ctx.attempt} » : ${ctx.error}`:ctx.error,ctx.visitor);}catch(error){console.error('[events]',error.message);}
+      try{const name=request.method+' '+pathname.replace(/\/[A-Za-z0-9_-]{20,}/g,'/:id'),detail=ctx.attempt!=null&&response.status>=400?`Pseudo « ${ctx.attempt} » : ${ctx.error}`:ctx.error;
+        store.record(ctx.userId,'api',name,response.status,detail,ctx.visitor,suspect({kind:'api',name,status:response.status,detail})?clientIp(request):null);}catch(error){console.error('[events]',error.message);}
     return response;
   }
   // Re-checks each candidate with Stripe first: a reminder must never announce a renewal that will not happen.

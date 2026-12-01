@@ -34,7 +34,7 @@ export function openStore(path) {
     CREATE TABLE IF NOT EXISTS fixes(sig TEXT PRIMARY KEY,fixed_at INTEGER);
     CREATE TABLE IF NOT EXISTS meta(key TEXT PRIMARY KEY,value TEXT);`);
   // Pseudonymous visitor id (salted daily hash of IP + browser), added after the first release of events.
-  try{db.exec('ALTER TABLE events ADD COLUMN visitor TEXT');}catch(error){if(!/duplicate column/.test(error.message))throw error;}
+  for(const column of ['visitor TEXT','ip TEXT'])try{db.exec('ALTER TABLE events ADD COLUMN '+column);}catch(error){if(!/duplicate column/.test(error.message))throw error;}
   for(const column of ['terms_at TEXT','terms_version TEXT','email TEXT','email_verified INTEGER DEFAULT 0','newsletter INTEGER DEFAULT 0','newsletter_at TEXT','trial_ends TEXT','stripe_customer TEXT','stripe_subscription TEXT','sub_status TEXT','sub_plan TEXT','sub_until INTEGER','sub_checked INTEGER','sub_cancel INTEGER DEFAULT 0','sub_reminded INTEGER','disabled INTEGER DEFAULT 0','totp_secret TEXT','totp_pending TEXT','totp_step INTEGER DEFAULT 0','ref TEXT'])
     try{db.exec('ALTER TABLE users ADD COLUMN '+column);}catch(error){if(!/duplicate column/.test(error.message))throw error;}
   // Marketing: tracked short links (/go/slug) and their clicks, kept past the 90-day event purge.
@@ -172,7 +172,8 @@ export function openStore(path) {
     setBilling(userId,{customer=null,subscription=null,status=null,plan=null,until=null,cancel=false}) {
       db.prepare('UPDATE users SET stripe_customer=COALESCE(?,stripe_customer),stripe_subscription=?,sub_status=?,sub_plan=?,sub_until=?,sub_cancel=?,sub_checked=? WHERE id=?').run(customer,subscription,status,plan,until,cancel?1:0,Date.now(),userId);
     },
-    record(userId,kind,name,status=null,detail=null,visitor=null) { db.prepare('INSERT INTO events(at,user_id,kind,name,status,detail,visitor) VALUES(?,?,?,?,?,?,?)').run(Date.now(),userId??null,kind,String(name).slice(0,120),status,detail==null?null:String(detail).slice(0,500),visitor); },
+    // The full IP is kept only on suspicious events (security, deleted with them after 90 days).
+    record(userId,kind,name,status=null,detail=null,visitor=null,ip=null) { db.prepare('INSERT INTO events(at,user_id,kind,name,status,detail,visitor,ip) VALUES(?,?,?,?,?,?,?,?)').run(Date.now(),userId??null,kind,String(name).slice(0,120),status,detail==null?null:String(detail).slice(0,500),visitor,ip?String(ip).slice(0,64):null); },
     // Salted, rotating daily: the IP itself is never stored, only this hash.
     visitor(ip,agent) {
       if(!ip)return null;
@@ -250,7 +251,7 @@ export function openStore(path) {
       const fixes=Object.fromEntries(db.prepare('SELECT sig,fixed_at FROM fixes').all().map(f=>[f.sig,f.fixed_at]));
       const tickets=db.prepare('SELECT t.*,(SELECT COUNT(*) FROM ticket_messages m WHERE m.ticket_id=t.id) messages FROM tickets t ORDER BY (status=\'open\') DESC,updated DESC LIMIT 200').all();
       const audit=db.prepare(`SELECT at,user_id,name,detail FROM events WHERE kind='admin' ORDER BY at DESC LIMIT 200`).all().map(e=>({...e,user:names[e.user_id]??null}));
-      const activity=db.prepare('SELECT at,user_id,visitor,kind,name,status,detail FROM events ORDER BY at DESC LIMIT 2000').all().map(e=>({...e,user:names[e.user_id]??null}));
+      const activity=db.prepare('SELECT at,user_id,visitor,ip,kind,name,status,detail FROM events ORDER BY at DESC LIMIT 2000').all().map(e=>({...e,user:names[e.user_id]??null}));
       return {users,errors,scans,usage,daily,tickets,audit,fixes,activity,visitors:{d7:visitors(7),d30:visitors(30)}};
     },
     revoke(user,id) { db.prepare('DELETE FROM devices WHERE id=? AND user_id=?').run(id,user.id); },
