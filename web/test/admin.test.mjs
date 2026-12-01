@@ -33,6 +33,7 @@ test('admin: access by confirmed e-mail, support thread, user actions, usage eve
   assert.ok(overview.usage.some(u=>u.name==='Importer mon inventaire'&&u.users===1));
   assert.ok(overview.errors.some(e=>e.kind==='error'&&e.user==='Joueuse'));
   assert.ok(overview.errors.some(e=>e.name==='POST /api/import'&&e.status===400),'failed imports show up as problems');
+  assert.ok(overview.activity.some(e=>e.name==='POST /api/import'&&e.user),'activity feed lists each event with its account');
   const ticket=overview.tickets.find(x=>x.subject==='Import');
   await call('/api/admin/tickets/'+ticket.id,{method:'POST',data:{body:'Essayez de rescanner.'},cookie:boss.cookie});
   assert.equal(sent.at(-1).to,'joueuse@example.com');

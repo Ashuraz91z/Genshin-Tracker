@@ -7,7 +7,7 @@ import { api, TwoFactor } from './staff';
 const day=864e5,bad=['past_due','unpaid','incomplete'];
 const when=value=>value?new Date(value).toLocaleString('fr-FR',{dateStyle:'short',timeStyle:'short'}):'—';
 const ago=value=>{if(!value)return 'jamais';const m=Math.round((Date.now()-new Date(value))/6e4);return m<60?`il y a ${Math.max(m,1)} min`:m<1440?`il y a ${Math.round(m/60)} h`:`il y a ${Math.round(m/1440)} j`;};
-const kindLabel={page:'Page',click:'Bouton',api:'Action serveur',error:'Navigateur (non vérifié)'};
+const kindLabel={page:'Page',click:'Bouton',api:'Action serveur',error:'Navigateur (non vérifié)',admin:'Admin'};
 const statusLabel={open:'À traiter',answered:'Répondu',closed:'Fermé'};
 function access(u) {
   if(u.disabled)return ['Suspendu','bad'];
@@ -16,11 +16,11 @@ function access(u) {
   if(Date.parse(u.trial_ends)>Date.now())return [`Essai · ${Math.ceil((Date.parse(u.trial_ends)-Date.now())/day)} j`,'info'];
   return ['Sans accès','muted'];
 }
-const tabs=[['overview','Vue d’ensemble'],['users','Utilisateurs'],['payments','Paiements'],['problems','Problèmes'],['usage','Utilisation'],['support','Support'],['audit','Journal']];
+const tabs=[['overview','Vue d’ensemble'],['users','Utilisateurs'],['payments','Paiements'],['problems','Problèmes'],['usage','Utilisation'],['activity','Activité'],['support','Support'],['audit','Journal']];
 
 export default function Admin() {
   const [data,setData]=useState(null),[error,setError]=useState(null),[tab,setTab]=useState('overview'),[query,setQuery]=useState(''),[filter,setFilter]=useState('all');
-  const [ticketId,setTicketId]=useState(null),[ticket,setTicket]=useState(null),[busy,setBusy]=useState(false),[notice,setNotice]=useState(null),[usageKind,setUsageKind]=useState('click'),[internalOn,setInternalOn]=useState(false);
+  const [ticketId,setTicketId]=useState(null),[ticket,setTicket]=useState(null),[busy,setBusy]=useState(false),[notice,setNotice]=useState(null),[usageKind,setUsageKind]=useState('click'),[activityKind,setActivityKind]=useState('all'),[internalOn,setInternalOn]=useState(false);
   const load=()=>api('/api/admin').then(d=>{setData(d);setError(null);}).catch(e=>setError(e));
   useEffect(()=>{
     load();try{setInternalOn(localStorage.getItem('gt_internal')==='1');}catch{}const params=new URLSearchParams(location.search),id=params.get('ticket'),hash=location.hash.slice(1);
@@ -103,7 +103,7 @@ export default function Admin() {
             <button disabled={busy} onClick={()=>act(u,'extend',{days:7})}>Prolonger l’essai de 7 jours</button><button disabled={busy} onClick={()=>act(u,'extend',{days:30})}>Prolonger l’essai de 30 jours</button>
             {u.stripe_customer&&<><button disabled={busy} onClick={()=>act(u,'billing')}>Revérifier sur Stripe</button><a href={'https://dashboard.stripe.com/customers/'+encodeURIComponent(u.stripe_customer)} target="_blank" rel="noreferrer">Ouvrir dans Stripe ↗</a></>}
             {u.email&&!u.email_verified&&<button disabled={busy} onClick={()=>act(u,'verify')}>Marquer l’e-mail comme confirmé</button>}
-            <button disabled={busy} onClick={()=>act(u,'logout')}>Fermer ses sessions</button>
+            <button onClick={()=>{setQuery(u.name);open('activity');}}>Voir son activité</button><button disabled={busy} onClick={()=>act(u,'logout')}>Fermer ses sessions</button>
             {u.disabled?<button disabled={busy} onClick={()=>act(u,'enable')}>Réactiver le compte</button>:<button disabled={busy} className={styles.danger} onClick={()=>act(u,'disable')}>Suspendre le compte</button>}
             <button disabled={busy} className={styles.danger} onClick={()=>act(u,'delete')}>Supprimer le compte</button></div></details></td></tr>)}
       </tbody></table>{!users.length&&<p className={styles.empty}>Aucun compte ne correspond.</p>}</div></section>}
@@ -135,6 +135,12 @@ export default function Admin() {
       <section className={styles.card}><h2>Les plus utilisés (30 j)</h2>{(()=>{const rows=data.usage.filter(u=>u.kind===usageKind),max=Math.max(1,...rows.map(r=>r.count));return rows.length?<div className={styles.tableWrap}><table className={styles.table}><thead><tr><th>Nom</th><th>Utilisations</th><th>Utilisateurs</th><th>Dernière</th></tr></thead><tbody>
         {rows.map(r=><tr key={r.name}><td>{r.name}</td><td><span className={styles.meter}><span style={{width:`${r.count/max*100}%`}}/></span>{r.count}</td><td>{r.users}</td><td>{ago(r.last)}</td></tr>)}</tbody></table></div>:<p className={styles.empty}>Pas encore de données.</p>;})()}</section></section>}
 
+    {tab==='activity'&&<section className={styles.stack}><div className={styles.toolbar}>{search}
+      <div className={styles.segmented} role="radiogroup" aria-label="Type">{['all','page','click','api','error','admin'].map(k=><button key={k} role="radio" aria-checked={activityKind===k} onClick={()=>setActivityKind(k)}>{k==='all'?'Tout':kindLabel[k]}</button>)}</div></div>
+      <section className={styles.card}><h2>Tout ce qui se passe</h2><p className={styles.muted}>Les 1 000 derniers événements, du plus récent au plus ancien : pages vues, boutons cliqués, actions serveur, erreurs et actions de l’administration. Gardés 90 jours.</p>
+        {(()=>{const rows=data.activity.filter(e=>(activityKind==='all'||e.kind===activityKind)&&match(e.user??'visiteur',e.name,e.detail));return rows.length?<div className={styles.tableWrap}><table className={styles.table}><thead><tr><th>Quand</th><th>Qui</th><th>Type</th><th>Quoi</th><th>Détail</th></tr></thead><tbody>
+          {rows.map((e,i)=><tr key={i}><td>{when(e.at)}<small>{ago(e.at)}</small></td><td>{e.user_id?(e.user??'compte supprimé'):<span className={styles.muted}>visiteur</span>}</td>
+            <td><span className={`${styles.badge} ${e.kind==='error'||e.status>=400?styles.bad:''}`}>{kindLabel[e.kind]??e.kind}</span></td><td><code>{e.name}</code>{e.status&&<small>HTTP {e.status}</small>}</td><td>{e.detail??'—'}</td></tr>)}</tbody></table></div>:<p className={styles.empty}>Aucun événement ne correspond.</p>;})()}</section></section>}
     {tab==='audit'&&<section className={styles.card}><h2>Actions de l’administration</h2><p className={styles.muted}>Ce journal ne garde que les actions faites dans ce panel (réponses, suspensions, erreurs marquées corrigées). Il ne suit ni la navigation ni les e-mails des utilisateurs.</p>{data.audit?.length?<div className={styles.tableWrap}><table className={styles.table}><thead><tr><th>Quand</th><th>Admin</th><th>Action</th><th>Cible</th></tr></thead><tbody>
       {data.audit.map((a,i)=><tr key={i}><td>{when(a.at)}</td><td>{a.user??'compte supprimé'}</td><td><code>{a.name}</code></td><td>{a.detail}</td></tr>)}</tbody></table></div>:<p className={styles.empty}>Aucune action enregistrée.</p>}</section>}
     {tab==='support'&&<section className={styles.supportLayout}>
