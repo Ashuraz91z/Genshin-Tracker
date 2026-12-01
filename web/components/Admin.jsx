@@ -103,7 +103,7 @@ export default function Admin() {
           <td>{u.devices} PC · {u.scans} scan(s)<small>Dernier : {ago(u.last_scan)}</small></td><td>{ago(u.last_seen)}</td>
           <td>{u.problems>0?<button className={`${styles.badge} ${styles.bad}`} onClick={()=>{setQuery(u.name);open('problems');}}>{u.problems} — voir</button>:<span className={styles.muted}>0</span>}</td>
           <td><details className={styles.menu}><summary>Gérer</summary><div>
-            <button disabled={busy} onClick={()=>act(u,'extend',{days:7})}>Prolonger l’essai de 7 jours</button><button disabled={busy} onClick={()=>act(u,'extend',{days:30})}>Prolonger l’essai de 30 jours</button>
+            <button disabled={busy} onClick={()=>act(u,'extend',{days:7})}>Prolonger l’essai de 7 jours</button><button disabled={busy} onClick={()=>act(u,'extend',{days:30})}>Prolonger l’essai de 30 jours</button><button disabled={busy} onClick={()=>act(u,'extend',{days:365})}>Offrir 1 an</button>
             {u.stripe_customer&&<><button disabled={busy} onClick={()=>act(u,'billing')}>Revérifier sur Stripe</button><a href={'https://dashboard.stripe.com/customers/'+encodeURIComponent(u.stripe_customer)} target="_blank" rel="noreferrer">Ouvrir dans Stripe ↗</a></>}
             {u.email&&!u.email_verified&&<button disabled={busy} onClick={()=>act(u,'verify')}>Marquer l’e-mail comme confirmé</button>}
             <button onClick={()=>{setActor('u:'+u.id);setQuery('');open('activity');}}>Voir son activité</button><button disabled={busy} onClick={()=>act(u,'logout')}>Fermer ses sessions</button>
