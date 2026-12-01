@@ -223,7 +223,10 @@ test('pity and Paimon shop month are saved on the account, validated',async t=>{
   assert.equal((await request('/api/prefs',{method:'POST',cookie,data:{pity:62,guaranteed:true}})).status,200);
   const res=await request('/api/prefs',{method:'POST',cookie,data:{shopDone:'2026-12'}});
   assert.deepEqual(res.body.customizations.prefs,{pity:62,guaranteed:true,shopDone:'2026-12'});
-  assert.deepEqual((await request('/api/account',{cookie})).body.customizations.prefs,{pity:62,guaranteed:true,shopDone:'2026-12'});
-  for(const data of [{pity:90},{pity:'5'},{shopDone:'2026-13'},{other:1}])assert.equal((await request('/api/prefs',{method:'POST',cookie,data})).status,400);
+
+  const fc=await request('/api/prefs',{method:'POST',cookie,data:{target:'2027-02-14',sources:{welkin:{on:true},events:{amount:1600}}}});
+  assert.equal((await request('/api/account',{cookie})).body.customizations.prefs.pity,62);
+  assert.deepEqual(fc.body.customizations.prefs.sources,{welkin:{on:true},events:{amount:1600}});assert.equal(fc.body.customizations.prefs.target,'2027-02-14');
+  for(const data of [{pity:90},{pity:'5'},{shopDone:'2026-13'},{other:1},{target:'demain'},{sources:{nope:{on:true}}},{sources:{welkin:{amount:-1}}}])assert.equal((await request('/api/prefs',{method:'POST',cookie,data})).status,400);
   assert.equal((await request('/api/prefs',{method:'POST',data:{pity:1}})).status,401);
 });

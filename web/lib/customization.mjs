@@ -1,16 +1,24 @@
 import { need, validateScan } from './scan.mjs';
+import { sources } from './primos.mjs';
 export const artifactSlots=['flower','plume','sands','goblet','circlet'];
 export const mainStats={flower:['hp'],plume:['atk'],sands:['hp_','atk_','def_','eleMas','enerRech_'],goblet:['hp_','atk_','def_','eleMas','physical_dmg_','pyro_dmg_','hydro_dmg_','cryo_dmg_','electro_dmg_','anemo_dmg_','geo_dmg_','dendro_dmg_'],circlet:['hp_','atk_','def_','eleMas','critRate_','critDMG_','heal_']};
 export const substatLimits={hp:2000,atk:150,def:200,hp_:50,atk_:50,def_:60,enerRech_:50,eleMas:160,critRate_:25,critDMG_:50};
 export const minimumSubstats=(rarity,level)=>Math.min(4,Math.max(0,rarity-2)+Math.floor(level/4));
 export const maxArtifactLevel=rarity=>({1:4,2:4,3:12,4:16,5:20})[rarity];
 export const emptyCustomization=()=>({artifacts:[],teams:[],prefs:{}});
-// Réglages du joueur gardés sur son compte : pity saisie à la main (le scanner ne la lit pas) et mois des échanges à la Boutique de Paimon.
+// Réglages du joueur gardés sur son compte : pity saisie à la main (le scanner ne la lit pas), mois des échanges à la Boutique de Paimon,
+// et prévision de primogemmes (date visée, sources activées et montants).
 export function validatePrefs(input){
   need(input&&typeof input==='object'&&!Array.isArray(input),'Réglages invalides.');const out={};
   if('pity' in input){need(Number.isInteger(input.pity)&&input.pity>=0&&input.pity<=89,'Pity : un nombre entre 0 et 89.');out.pity=input.pity;}
   if('guaranteed' in input){need(typeof input.guaranteed==='boolean','Garantie invalide.');out.guaranteed=input.guaranteed;}
   if('shopDone' in input){need(input.shopDone===null||/^\d{4}-(0[1-9]|1[0-2])$/.test(input.shopDone),'Mois invalide.');out.shopDone=input.shopDone;}
+  if('target' in input){need(typeof input.target==='string'&&(/^b[0-3]$/.test(input.target)||/^\d{4}-\d{2}-\d{2}$/.test(input.target)&&!isNaN(new Date(input.target+'T00:00'))),'Date visée invalide.');out.target=input.target;}
+  if('sources' in input){const v=input.sources;need(v&&typeof v==='object'&&!Array.isArray(v),'Sources invalides.');out.sources={};
+    for(const [id,o] of Object.entries(v)){need(sources.some(s=>s.id===id)&&o&&typeof o==='object','Source inconnue.');const row={};
+      if('on' in o){need(typeof o.on==='boolean','Source invalide.');row.on=o.on;}
+      if('amount' in o){need(Number.isInteger(o.amount)&&o.amount>=0&&o.amount<=100000,'Montant : entier entre 0 et 100 000.');row.amount=o.amount;}
+      out.sources[id]=row;}}
   need(Object.keys(out).length>0,'Aucun réglage reçu.');return out;
 }
 // Valeur maximale d'une sous-stat sur un 5★ ; les 4 tirages possibles valent 70, 80, 90 et 100 % de ce maximum.
