@@ -102,3 +102,5 @@
 /* Character avatar instead of the name in the farm card */
 .farm li .farmWho{display:flex;align-items:center;gap:8px;margin-top:4px}
 .farm li .farmWho img{width:28px;height:28px;border-radius:50%;object-fit:cover;background:var(--input);border:1px solid var(--border);flex-shrink:0}
+/* Several characters sharing the same talent book, stacked */
+.avatars{display:flex;flex-shrink:0}.farm li .avatars img+img{margin-left:-8px}.farm li .farmWho img{border-color:var(--surface-high);border-width:2px}
