@@ -76,7 +76,7 @@ export function createApi({dbPath=resolve('data/tracker.sqlite'),publicUrl='',do
       const requireUser=()=>{if(!user)throw new Problem('Connectez-vous pour accéder à votre compte.',401);return user;};
       // Pseudonymous visitor (daily salted IP+UA hash), computed once: keys the global/anonymous limits so one actor cannot lock everyone out.
       const ip=(request.headers.get('x-forwarded-for')??'').split(',')[0].trim()||request.headers.get('x-real-ip')||'';
-      const visitor=store.visitor(ip,request.headers.get('user-agent')??''),who=visitor??'anon';
+      const visitor=store.visitor(ip,request.headers.get('user-agent')??''),who=visitor??'anon';ctx.visitor=visitor;
       async function body() {
         if(!(request.headers.get('content-type')??'').startsWith('application/json'))throw new Problem('Format JSON requis.',415);
         const limit=16*1024*1024;
@@ -92,7 +92,7 @@ export function createApi({dbPath=resolve('data/tracker.sqlite'),publicUrl='',do
       const limitLogin=input=>limit(path+':'+String(input?.name??'').trim().toLowerCase(),10);
       if(method==='POST' && ['/api/register','/api/login','/api/device/pair','/api/device/login','/api/password/forgot'].includes(path))limit(path+':'+who,path.endsWith('/login')?300:30);
       if(method==='POST' && ['/api/register','/api/login'].includes(path)) {
-        const input=await body();if(path==='/api/login')limitLogin(input);
+        const input=await body();if(path==='/api/login'){ctx.attempt=String(input?.name??'').slice(0,40);limitLogin(input);}
         if(path==='/api/register')need(input.terms===true,'Acceptez les conditions d’utilisation pour créer un compte.');
         if(path==='/api/register'&&admins.has(String(input.email??'').trim().toLowerCase()))store.releaseEmail(input.email);
         const account=path==='/api/register'?store.register(input.name,input.password,input.email,input.newsletter):store.login(input.name,input.password);
@@ -377,8 +377,9 @@ export function createApi({dbPath=resolve('data/tracker.sqlite'),publicUrl='',do
   // Every write and every failure is logged as a usage event; reads that succeed (polling) are not.
   async function handle(request) {
     const ctx={},response=await route(request,ctx),{pathname}=new URL(request.url);
-    if(pathname!=='/api/events'&&!pathname.startsWith('/api/admin')&&(request.method!=='GET'||response.status>=400))
-      try{store.record(ctx.userId,'api',request.method+' '+pathname.replace(/\/[A-Za-z0-9_-]{20,}/g,'/:id'),response.status,ctx.error);}catch(error){console.error('[events]',error.message);}
+    // Admin reads are not logged when they succeed, but every refused attempt on them is.
+    if(pathname!=='/api/events'&&(!pathname.startsWith('/api/admin')||response.status>=400)&&(request.method!=='GET'||response.status>=400))
+      try{store.record(ctx.userId,'api',request.method+' '+pathname.replace(/\/[A-Za-z0-9_-]{20,}/g,'/:id'),response.status,ctx.attempt!=null&&response.status>=400?`Pseudo « ${ctx.attempt} » : ${ctx.error}`:ctx.error,ctx.visitor);}catch(error){console.error('[events]',error.message);}
     return response;
   }
   // Re-checks each candidate with Stripe first: a reminder must never announce a renewal that will not happen.

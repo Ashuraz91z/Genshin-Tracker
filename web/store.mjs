@@ -250,7 +250,7 @@ export function openStore(path) {
       const fixes=Object.fromEntries(db.prepare('SELECT sig,fixed_at FROM fixes').all().map(f=>[f.sig,f.fixed_at]));
       const tickets=db.prepare('SELECT t.*,(SELECT COUNT(*) FROM ticket_messages m WHERE m.ticket_id=t.id) messages FROM tickets t ORDER BY (status=\'open\') DESC,updated DESC LIMIT 200').all();
       const audit=db.prepare(`SELECT at,user_id,name,detail FROM events WHERE kind='admin' ORDER BY at DESC LIMIT 200`).all().map(e=>({...e,user:names[e.user_id]??null}));
-      const activity=db.prepare('SELECT at,user_id,kind,name,status,detail FROM events ORDER BY at DESC LIMIT 1000').all().map(e=>({...e,user:names[e.user_id]??null}));
+      const activity=db.prepare('SELECT at,user_id,visitor,kind,name,status,detail FROM events ORDER BY at DESC LIMIT 2000').all().map(e=>({...e,user:names[e.user_id]??null}));
       return {users,errors,scans,usage,daily,tickets,audit,fixes,activity,visitors:{d7:visitors(7),d30:visitors(30)}};
     },
     revoke(user,id) { db.prepare('DELETE FROM devices WHERE id=? AND user_id=?').run(id,user.id); },

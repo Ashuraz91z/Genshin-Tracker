@@ -34,6 +34,7 @@ test('admin: access by confirmed e-mail, support thread, user actions, usage eve
   assert.ok(overview.errors.some(e=>e.kind==='error'&&e.user==='Joueuse'));
   assert.ok(overview.errors.some(e=>e.name==='POST /api/import'&&e.status===400),'failed imports show up as problems');
   assert.ok(overview.activity.some(e=>e.name==='POST /api/import'&&e.user),'activity feed lists each event with its account');
+  assert.ok(overview.activity.some(e=>e.name==='GET /api/admin'&&e.status===403&&e.visitor!==undefined),'refused attempts on the admin are recorded');
   const ticket=overview.tickets.find(x=>x.subject==='Import');
   await call('/api/admin/tickets/'+ticket.id,{method:'POST',data:{body:'Essayez de rescanner.'},cookie:boss.cookie});
   assert.equal(sent.at(-1).to,'joueuse@example.com');
@@ -80,4 +81,13 @@ test('admin hardening: e-mail squat released, admin actions logged, header-safe 
   await call('/api/admin/users/'+squatId,{method:'POST',data:{action:'disable'},cookie:boss.cookie});
   const {audit}=(await call('/api/admin',{cookie:boss.cookie})).body;
   assert.equal(audit[0].name,'user:disable');assert.equal(audit[0].user,'Boss');
+});
+
+test('activity: suspicious moves are flagged and CSV cells cannot run as formulas',async()=>{
+  const { suspect, toCsv } = await import('../components/activity.mjs');
+  assert.equal(suspect({kind:'api',name:'GET /api/admin',status:403}),'Tentative sur l’admin');
+  assert.equal(suspect({kind:'api',name:'POST /api/login',status:401}),'Connexion ratée');
+  assert.equal(suspect({kind:'page',name:'/.env'}),'Sonde (chemin piégé)');
+  assert.equal(suspect({kind:'click',name:'Sauvegarder'}),null);
+  assert.equal(toCsv([['=HYPERLINK("x")','a;b']]),'﻿"\'=HYPERLINK(""x"")";"a;b"');
 });
