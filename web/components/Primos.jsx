@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { number } from './Collection';
 import Select from './Select';
+import Icon from './Icon';
 import { baseRates, featuredFor, forecast, nextBanners, wishesToGuarantee } from '../lib/primos.mjs';
 const key='gt-primos',per={day:'par jour',month:'par mois',version:'par version'};
 const iso=d=>d.toISOString().slice(0,10),long=d=>d.toLocaleDateString('fr-FR',{day:'numeric',month:'long'});
@@ -24,9 +25,13 @@ export default function Primos({scanned,prefs={},onPrefs}) {
   const banners=nextBanners(),auto=/^b\d$/.test(state.target),target=auto?(banners[state.target[1]]??banners[0]).date:new Date(state.target+'T00:00');
   const up=featuredFor(target);
   const f=forecast({...state,target}),date=target.toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'}),need=wishesToGuarantee(state.pity,state.guaranteed);
-  return <section className="panel primos" aria-label="Prévision de primogemmes">
-    <div className="section-heading"><div><span className="eyebrow">VOS VŒUX À VENIR</span><h2>Primogemmes d’ici le {date}</h2></div></div>
-    <div className="primos-summary"><strong>≈ {number(f.wishes)} vœux</strong><span>{number(f.totalPrimos)} primogemmes + {number(f.totalFates)} pierres de la fatalité · dans {f.days} jour{f.days>1?'s':''}</span><span className={f.wishes>=need?'primos-ok':'primos-short'}>{f.wishes>=need?`5★ de la bannière garanti : il vous faut au pire ${need} vœux.`:`Pas encore garanti : il faut au pire ${need} vœux, il en manque ${need-f.wishes}.`}</span></div>
+  return <section className="primos-col" aria-label="Prévision de primogemmes">
+    <div className="primos-heading"><h2>Vos vœux à venir</h2><Icon name="star"/></div>
+    <div className="panel primos">
+    <div className="primos-summary"><strong>≈ {number(f.wishes)} vœux</strong>
+      <div className="primos-box"><span><Icon name="calendar"/>{number(f.totalPrimos)} primogemmes{f.totalFates?` + ${number(f.totalFates)} pierres de la fatalité`:''}</span><small>D’ici le {long(target)} · dans {f.days} jour{f.days>1?'s':''}</small></div>
+      <p className={`primos-note ${f.wishes>=need?'primos-ok':''}`}><Icon name={f.wishes>=need?'check':'info'}/><span>{f.wishes>=need?<>5★ de la bannière garanti : il vous faut au pire <strong>{need}</strong> vœux.</>:<>Pas encore garanti : il faut au pire {need} vœux, il en manque <strong>{need-f.wishes}</strong>.</>}</span></p></div>
+    <details className="primos-settings"><summary>Détail des revenus<Icon name="arrow"/></summary>
     <div className="primos-rates"><div><strong>Taux de base</strong><span>Identiques pour tous les joueurs (bannière personnage)</span></div>
       <ul><li>5★ : {baseRates.fiveStar.base} % par vœu ; la probabilité monte à partir du {baseRates.fiveStar.softPityFrom}e vœu, 100 % au {baseRates.fiveStar.hardPity}e.</li><li>4★ : {baseRates.fourStar.base} % par vœu, au moins un tous les {baseRates.fourStar.guaranteedEvery} vœux.</li><li>{baseRates.fiftyFifty}</li></ul>
       {up?<p className="primos-ok">Ups : {up.featured.join(' et ')} ({up.version}, vérifié le {up.checked}).</p>:<p className="muted">Ups : non renseignés pour cette date, à vérifier en jeu.</p>}</div>
@@ -44,5 +49,6 @@ export default function Primos({scanned,prefs={},onPrefs}) {
       <strong>{r.on?`+${number(r.primos)}${r.fates?` · +${r.fates*r.count} vœux`:''}`:'—'}</strong>
     </li>)}</ul>
     <p className="simulation-note">Montants estimés pour un joueur qui termine tout ; ils changent selon les versions, ajustez-les si besoin. Les événements de version varient trop pour être devinés : indiquez leur total quand la version est annoncée. Enregistré sur votre compte.</p>
+    </details></div>
   </section>;
 }

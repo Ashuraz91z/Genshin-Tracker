@@ -33,3 +33,13 @@ Fiche personnage élargie : arme à gauche, cinq emplacements d’artéfacts à 
 Les personnages s’ouvrent en pages complètes et l’inventaire affiche ses détails dans la page. Les vignettes d’équipement sont agrandies, sans petites capsules autour de chaque image. Le seul dialogue d’équipement est un formulaire de correction explicite : catalogue illustré, recherche, rareté/niveau, principale calculée et quatre sous-statistiques. Les corrections sont marquées « Saisie manuelle ».
 
 Équipes : bibliothèque des compositions, résultat de rotation en tête, équipements visibles et hypothèses proches du bouton de simulation. La personnalisation du script gcsim est secondaire et repliée sous « avancé ». Aucun score de puissance présenté comme des dégâts : les données insuffisantes bloquent le calcul, les limitations du moteur restent affichées. Cinq entrées de navigation, mises en page adaptées aux petits écrans.
+
+## Vue d’ensemble — maquette Stitch (1er décembre 2026)
+
+Maquette générée avec Stitch (projet « Genshin Tracker — Carnet », design system « Liquid Glass » aux couleurs du site) : `overview-stitch.png`, puis reproduite dans `web/components/Overview.jsx`.
+
+- En-tête : profil (pseudo, rang d’aventure, niveau du monde, date du relevé) sous le titre ; « Relier Kamera » seul bouton principal, actions secondaires dans un menu « Plus ».
+- Bande de six monnaies, chiffres en chasse fixe ; moras avec jauge vers la réserve conseillée.
+- « À faire aujourd’hui » (2/3) et « Vos vœux à venir » (1/3) ; réglages de la prévision repliés sous « Détail des revenus ».
+- Statistiques, éléments (pictogramme + libellé + nombre), équipement, état vide des personnages, puis Kamera et journal côte à côte.
+- Textes inventés par Stitch remplacés par les vraies données (version du jeu, version de l’application, latence, pourcentages fictifs retirés).
