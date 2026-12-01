@@ -15,8 +15,12 @@ export default function Resources({data}) {
   const profile=data.profile??{},owned=items.filter(([key])=>data.materials?.[key]!==undefined);
   if(!profile.nickname&&!profile.uid&&!owned.length)return null;
   const tips=currencyAdvice(data),moraTip=tips.find(t=>t.title==='Réserve de moras basse');
-  // Moras pour tous les personnages, vers la cible « Tous mes personnages ».
-  if(planner&&data.characters?.length){const m=moraNeeds(data,planner,goals.all.target);tips.push({tone:m.missing?(m.owned<m.needed/4?'bad':'warn'):'ok',title:m.missing?`Il manque ${number(m.missing)} moras pour vos personnages`:'Moras suffisants pour vos personnages',text:`${number(m.needed)} moras pour tous vos personnages (${goals.all.label.toLowerCase()} : ascension 6, aptitudes 10, hors EXP), ${number(m.owned)} possédés.`});}
+  // Moras pour tous les personnages, vers la cible « Tous mes personnages » : fusionné avec l'alerte de réserve s'il y en a une.
+  if(planner&&data.characters?.length){const m=moraNeeds(data,planner,goals.all.target),compact=n=>new Intl.NumberFormat('fr-FR',{notation:'compact',maximumFractionDigits:1}).format(n);
+    const line=m.missing?`Il manque ${compact(m.missing)} moras pour monter tous vos personnages (${compact(m.needed)} au total, hors EXP).`:`Assez de moras pour monter tous vos personnages (${compact(m.needed)}, hors EXP).`;
+    if(moraTip){moraTip.more=line;if(m.missing&&m.owned<m.needed/4)moraTip.tone='bad';}
+    else tips.push({tone:m.missing?(m.owned<m.needed/4?'bad':'warn'):'ok',icon:'Mora',title:m.missing?'Moras insuffisants pour vos personnages':'Moras suffisants pour vos personnages',text:line});}
+  const badge={bad:'Urgent',warn:'À surveiller',info:'Conseil',ok:'OK'};
   return <section className="panel" aria-label="Profil et monnaies du compte">
     <div className="section-heading"><div><span className="eyebrow">VOTRE COMPTE EN JEU</span><h2>{profile.nickname??'Profil'}</h2>
       {(profile.uid||profile.at||profile.adventureRank)&&<p>{[profile.adventureRank&&`Rang d’aventure ${profile.adventureRank}`,profile.worldLevel!==undefined&&`Niveau du monde ${profile.worldLevel}`,profile.uid&&`UID ${profile.uid}`,profile.at&&`relevé ${when(profile.at)}`].filter(Boolean).join(' · ')}</p>}</div></div>
@@ -24,6 +28,9 @@ export default function Resources({data}) {
       <img src={`/assets/materials/${key}.png`} alt={label} width="40" height="40"/><strong>{data.materials?.[key]===undefined?'—':number(data.materials[key])}</strong>
       {key==='Mora'&&moraTip&&<i className={s.gauge} aria-hidden="true"><b style={{width:Math.max(2,Math.min(100,data.materials.Mora/moraFloor(profile.adventureRank)*100))+'%'}}/></i>}</li>)}</ul>
     {tips.length>0&&<ul className={s.tips} aria-label="Conseils">{tips.map(t=><li key={t.title} className={s.tip} data-tone={t.tone}>
-      <strong>{t.title}</strong><p>{t.text}</p></li>)}</ul>}
+      <img src={`/assets/materials/${t.icon}.png`} alt="" width="32" height="32"/>
+      <div className={s.body}><div className={s.head}><strong>{t.title}</strong><span className={s.badge}>{badge[t.tone]}</span></div>
+        <p>{t.text}</p>{t.more&&<p>{t.more}</p>}
+        {t.meter!==undefined&&<div className={s.meter}><i aria-hidden="true"><b style={{width:Math.max(2,Math.min(100,t.meter*100))+'%'}}/></i>{t.meterLabel&&<small>{t.meterLabel}</small>}</div>}</div></li>)}</ul>}
   </section>;
 }
