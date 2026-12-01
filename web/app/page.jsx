@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { headers } from 'next/headers';
 import Icon from '../components/Icon';
+import LandingDemo, { HeroCards } from '../components/LandingDemo';
 import LegalLinks from '../components/LegalLinks';
 import styles from './landing.module.css';
 import { plans as allPlans, included as includedFr } from '../lib/plans.mjs';
@@ -20,25 +21,21 @@ const copy = {
     heroText: 'Importez votre compte avec le scanner Kamera FR, sans donner vos identifiants HoYoverse. Le carnet vous dit quels matériaux farmer selon le jour et votre objectif, combien de résine prévoir et quels artéfacts équiper.',
     heroCta: 'Commencer mon carnet gratuitement', seePricing: 'Voir les tarifs ↓',
     heroSmall: 'Sans carte bancaire · Sans identifiants HoYoverse · Résiliable en deux clics',
-    farmHead: 'À farmer aujourd’hui', farmFor: days => `${days.toLowerCase()}, dimanche`, available: 'Disponible', notToday: 'Pas aujourd’hui',
-    caption: 'Exemple de carnet : les livres et les personnages qui les partagent',
-    farmNames: ['Enseignement de la Compétition', 'Enseignement de la Justice', 'Enseignement de l’Ordre'],
-    days: ['Dimanche', 'Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi'],
-    possTitle: 'Ce que vous voyez en ouvrant le carnet', possText: 'Tout part de votre propre compte : vos personnages, votre inventaire, vos équipes. Captures du site avec un compte de démonstration.',
+    heroHint: 'Personnages d’un compte de démonstration. Cliquez sur l’un d’eux pour ouvrir son équipement.',
+    demoTitle: 'Essayez le carnet, sans créer de compte', demoText: 'Ce sont les vrais écrans du carnet, remplis avec un compte de démonstration. Changez de jour, ouvrez un personnage, lancez une simulation.',
+    demoTabs: ['Quoi farmer', 'Personnages', 'Équipes'], simNote: ' La simulation tourne dans votre navigateur : environ 8 Mo à télécharger au premier lancement.', demoNote: 'Compte de démonstration inventé pour l’exemple.', demoMore: 'Afficher tout', demoLess: 'Replier',
     features: [
       ['Le farm du jour, déjà trié.', 'Selon le jour et votre objectif (histoire, Abysse ou Théâtre), le carnet liste les livres et matériaux à récolter pour vos personnages, et vous dit par quoi commencer.', 'Section « Quoi farmer aujourd’hui » : livres d’aptitudes ouverts aujourd’hui, avec les personnages qui en ont besoin'],
       ['Vos artéfacts, pièce par pièce.', 'Le scanner relève chaque pièce avec ses sous-statistiques et sa valeur CRIT. Une pièce mal lue se corrige à la main en quelques secondes.', 'Artéfacts équipés sur Furina : quatre pièces Troupe dorée avec leurs sous-statistiques et leur valeur CRIT'],
       ['Vos équipes, chiffrées.', 'Le carnet estime les dégâts d’une rotation avec votre équipement actuel, puis avec les meilleures pièces de votre inventaire. Vous voyez ce que vous gagnez avant de farmer.', 'Estimation des dégâts de l’équipe Furina hyper : actuel, puis avec les meilleures pièces de votre inventaire (+10 %)'],
     ],
-    showEyebrow: 'LE CARNET, EN VRAI', showTitle: 'Tous vos personnages sur une page', showText: 'Chaque personnage avec son niveau, son arme et ses artéfacts, relevés par le scanner. Filtrez par élément, triez, ouvrez une fiche : tout est là.',
-    showAlt: 'Page Personnages du carnet : Furina, Mavuika, Arlecchino, Neuvillette et Zhongli avec leur niveau, leur arme et leurs cinq artéfacts', showCaption: 'Capture du site avec un compte de démonstration.', showCta: 'Créer mon carnet gratuitement',
     stepsTitle: 'Un scan suffit pour commencer', stepsText: 'Un premier relevé suffit pour commencer. Vous gardez la main sur les informations de votre carnet.', stepsLink: 'Découvrir la synchronisation',
     steps: [
       ['Importez votre collection', 'Utilisez Kamera FR sur PC Windows pour relever votre collection dans les menus du jeu. Reliez le scanner au site, ou importez le fichier d’inventaire (.json) qu’il a créé.'],
       ['Faites le point', 'Retrouvez les données relevées et corrigez les pièces incomplètes ou mal identifiées.'],
       ['Préparez la suite', 'Explorez vos équipements, composez une équipe et testez une rotation prise en charge.'],
     ],
-    priceEyebrow: 'TARIFS', priceTitle: (p) => `${p} par mois, après 14 jours d’essai`, priceText: 'Toutes les fonctions sont incluses dans les deux formules. Seule la durée change.',
+    priceTitle: (p) => `${p} par mois, après 14 jours d’essai`, priceText: 'Toutes les fonctions sont incluses dans les deux formules. Seule la durée change.',
     best: 'Le plus avantageux', startTrial: 'Commencer l’essai gratuit',
     plans: { year: { name: 'Annuel', period: 'par an', price: '14,99 €', note: 'Soit 1,25 € par mois : 37 % moins cher que le mensuel.' }, month: { name: 'Mensuel', period: 'par mois', price: '1,99 €', note: 'Sans engagement. Résiliable en deux clics.' } },
     includedTitle: 'Inclus dans chaque formule', included: includedFr,
@@ -72,25 +69,21 @@ const copy = {
     heroText: 'Import your account with the Kamera FR scanner, without giving your HoYoverse login. The notebook tells you which materials to farm for the day and your goal, how much resin to plan for, and which artifacts to equip.',
     heroCta: 'Start my notebook for free', seePricing: 'See pricing ↓',
     heroSmall: 'No credit card · No HoYoverse login · Cancel in two clicks',
-    farmHead: 'To farm today', farmFor: days => `${days}, Sunday`, available: 'Available', notToday: 'Not today',
-    caption: 'Example notebook: books and the characters who share them',
-    farmNames: ['Teachings of Contention', 'Teachings of Justice', 'Teachings of Order'],
-    days: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
-    possTitle: 'What you see when you open the notebook', possText: 'Everything starts from your own account: characters, inventory, teams. Site captures made with a demo account.',
+    heroHint: 'Characters from a demo account. Click one to open its gear.',
+    demoTitle: 'Try the notebook, no account needed', demoText: 'These are the notebook’s real screens, filled with a demo account. Change the day, open a character, run a simulation.',
+    demoTabs: ['What to farm', 'Characters', 'Teams'], simNote: ' The simulation runs in your browser: about 8 MB to download the first time.', demoNote: 'Made-up demo account. The notebook itself is in French.', demoMore: 'Show everything', demoLess: 'Collapse',
     features: [
       ['Today’s farm, already sorted.', 'Based on the day and your goal (story, Abyss or Theater), the notebook lists the books and materials to gather for your characters, and tells you where to start.', '“Farm today” section: talent books open today, with the characters who need them'],
       ['Your artifacts, piece by piece.', 'The scanner records every piece with its substats and its CRIT value. A misread piece is fixed by hand in seconds.', 'Artifacts equipped on Furina: four Gilded Dreams pieces with their substats and CRIT value'],
       ['Your teams, quantified.', 'The notebook estimates a rotation’s damage with your current gear, then with the best pieces from your inventory. You see what you gain before you farm.', 'Damage estimate for the Furina hyperbloom team: current, then with the best pieces from your inventory (+10%)'],
     ],
-    showEyebrow: 'THE NOTEBOOK, FOR REAL', showTitle: 'All your characters on one page', showText: 'Each character with its level, weapon and artifacts, recorded by the scanner. Filter by element, sort, open a profile: it is all there.',
-    showAlt: 'Notebook characters page: Furina, Mavuika, Arlecchino, Neuvillette and Zhongli with their level, weapon and five artifacts', showCaption: 'Site capture made with a demo account.', showCta: 'Create my notebook for free',
     stepsTitle: 'One scan is enough to start', stepsText: 'A first scan is enough to start. You stay in control of your notebook’s information.', stepsLink: 'Discover syncing',
     steps: [
       ['Import your collection', 'Use Kamera FR on a Windows PC to record your collection from the game’s menus. Connect the scanner to the site, or import the inventory file (.json) it created.'],
       ['Review the results', 'Check the recorded data and fix incomplete or misidentified pieces.'],
       ['Plan what comes next', 'Browse your gear, build a team and test a supported rotation.'],
     ],
-    priceEyebrow: 'PRICING', priceTitle: (p) => `${p} per month, after a 14-day trial`, priceText: 'All features are included in both plans. Only the duration changes.',
+    priceTitle: (p) => `${p} per month, after a 14-day trial`, priceText: 'All features are included in both plans. Only the duration changes.',
     best: 'Best value', startTrial: 'Start free trial',
     plans: { year: { name: 'Annual', period: 'per year', price: '€14.99', note: 'That is €1.25 a month: 37% cheaper than monthly.' }, month: { name: 'Monthly', period: 'per month', price: '€1.99', note: 'No commitment. Cancel in two clicks.' } },
     includedTitle: 'Included in every plan', included: [
@@ -136,10 +129,7 @@ export default async function Page() {
   const L = href => localePath(locale, href);
   const plans = [...allPlans].reverse();
   const priceOf = id => c.plans[id].price;
-  const dayIndex = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].indexOf(new Intl.DateTimeFormat('en-US', { timeZone: 'Europe/Paris', weekday: 'short' }).format(new Date(Date.now() - 4 * 36e5)));
-  const today = dayIndex; // domains reset at 4:00 (EU server)
-  const farm = [['TeachingsOfContention', c.farmNames[0], ['Mavuika', 'Mualani', 'Iansan', 'Skirk'], [1, 4]], ['TeachingsOfJustice', c.farmNames[1], ['Furina', 'Clorinde', 'Escoffier', 'Charlotte'], [2, 5]], ['TeachingsOfOrder', c.farmNames[2], ['Arlecchino', 'Wriothesley', 'Emilie', 'Chevreuse'], [3, 6]]];
-  const featureImages = [['farm', 1936, 1160], ['artefacts', 1366, 1700], ['equipe', 880, 626]];
+  const demoTabs = ['farm', 'characters', 'teams'].map((id, i) => ({ id, label: c.demoTabs[i], text: c.features[i][1] + (id === 'teams' ? c.simNote : '') }));
   const jsonLd = JSON.stringify([
     { '@context': 'https://schema.org', '@type': 'WebApplication', name: 'Genshin Tracker', url: site + (locale === 'en' ? '/en' : ''), inLanguage: locale, applicationCategory: 'GameApplication', operatingSystem: 'Web, Windows (Kamera FR scanner)', description: c.description, license: 'https://www.gnu.org/licenses/agpl-3.0.html',
       publisher: { '@type': 'Organization', name: 'Lux Audere', url: 'https://lux-audere.com' },
@@ -152,12 +142,10 @@ export default async function Page() {
     <a className="skip" href="#contenu">{c.skip}</a>
     <header className={styles.header}><Link href={L('/')} className={styles.brand} aria-label={c.brandAria}><img src="/assets/mark.svg" width="36" height="36" alt="" /><span>GENSHIN<small>TRACKER</small></span></Link><nav aria-label={c.navAria}><a href="#possibilites">{c.nav.possibilities}</a><a href="#comment">{c.nav.how}</a><a href="#tarifs">{c.nav.pricing}</a><Link href={L('/roadmap')}>{c.nav.roadmap}</Link></nav><div className={styles.headerActions}><Link href={L('/app?connexion')} className="text-button">{c.login}</Link><Link href={L('/app')} className="button primary">{c.trial} <Icon name="chevron" /></Link></div></header>
     <main id="contenu" className={styles.main}>
-      <section className={styles.hero} aria-labelledby="hero-title"><div className={styles.copy}><h1 id="hero-title">{c.heroTitle}</h1><p>{c.heroText}</p><div className={styles.actions}><Link href={L('/app')} className="button primary">{c.heroCta} <Icon name="chevron" /></Link><a href="#tarifs" className="text-button">{c.seePricing}</a></div><small>{c.heroSmall}</small></div><div className={styles.visual}><div className={styles.orbit} aria-hidden="true" /><div className={styles.portraits} aria-hidden="true"><img src="/assets/hero/Mavuika.webp" alt="" width="480" height="640" /><img src="/assets/hero/Furina.webp" alt="" width="480" height="640" fetchPriority="high" /><img src="/assets/hero/Arlecchino.webp" alt="" width="480" height="640" /></div><div className={styles.farm}><div className={styles.farmHead}><strong>{c.farmHead}</strong><span>{c.days[today]}</span></div><ul>{farm.map(([key, name, who, open]) => { const ready = today === 0 || open.includes(today); return <li key={key} className={ready ? styles.ready : undefined}><img src={`/assets/materials/${key}.png`} alt="" width="36" height="36" /><div><strong>{name}</strong><span className={styles.farmWho}><span className={styles.avatars}>{who.map(n => <img key={n} src={`/assets/portraits/${n}.png`} alt={n} title={n} width="28" height="28" />)}</span>{c.farmFor(open.map(d => c.days[d]).join(', '))}</span></div><em>{ready ? c.available : c.notToday}</em></li>; })}</ul></div><span className={styles.caption}>{c.caption}</span></div></section>
-      <section id="possibilites" className={styles.section} aria-labelledby="possibilites-title"><h2 id="possibilites-title">{c.possTitle}</h2><p>{c.possText}</p>
-        <div className={styles.features}>{c.features.map(([title, text, alt], i) => { const [key, width, height] = featureImages[i]; return <article className={styles.feature} key={key}><div><h3>{title}</h3><p>{text}</p></div><img src={`/assets/hero/${key}.webp`} alt={alt} width={width} height={height} loading="lazy" /></article>; })}</div></section>
-      <section className={styles.showcase} aria-labelledby="showcase-title"><span className="eyebrow">{c.showEyebrow}</span><h2 id="showcase-title">{c.showTitle}</h2><p>{c.showText}</p><figure><img src="/assets/hero/carnet.webp" alt={c.showAlt} width="2000" height="1139" loading="lazy" /><figcaption>{c.showCaption}</figcaption></figure><Link href={L('/app')} className="button primary">{c.showCta} <Icon name="chevron" /></Link></section>
+      <section className={styles.hero} aria-labelledby="hero-title"><div className={styles.copy}><h1 id="hero-title">{c.heroTitle}</h1><p>{c.heroText}</p><div className={styles.actions}><Link href={L('/app')} className="button primary">{c.heroCta} <Icon name="chevron" /></Link><a href="#tarifs" className="text-button">{c.seePricing}</a></div><small>{c.heroSmall}</small></div><div className={styles.visual}><HeroCards hint={c.heroHint} /></div></section>
+      <section id="possibilites" className={styles.demoSection} aria-labelledby="demo-title"><div id="demo" className={styles.demoIntro}><h2 id="demo-title">{c.demoTitle}</h2><p>{c.demoText}</p></div><LandingDemo tabs={demoTabs} note={c.demoNote} more={c.demoMore} less={c.demoLess} /></section>
       <section id="comment" className={styles.stepsSection}><div><h2>{c.stepsTitle}</h2><p>{c.stepsText}</p><Link href={L('/sync')} className="text-button">{c.stepsLink}</Link></div><ol className={styles.steps}>{c.steps.map(([title, text]) => <li key={title}><strong>{title}</strong><p>{text}</p></li>)}</ol></section>
-      <section id="tarifs" className={styles.section} aria-labelledby="tarifs-title"><span className="eyebrow">{c.priceEyebrow}</span><h2 id="tarifs-title">{c.priceTitle(monthPrice)}</h2><p>{c.priceText}</p>
+      <section id="tarifs" className={styles.section} aria-labelledby="tarifs-title"><h2 id="tarifs-title">{c.priceTitle(monthPrice)}</h2><p>{c.priceText}</p>
         <div className={styles.pricing}>{plans.map(plan => <article key={plan.id} className={`${styles.plan} ${plan.featured ? styles.planFeatured : ''}`}>{plan.featured && <span className={styles.planBadge}>{c.best}</span>}<h3>{c.plans[plan.id].name}</h3><p className={styles.planPrice}><strong>{priceOf(plan.id)}</strong> {c.plans[plan.id].period}</p><p>{c.plans[plan.id].note}</p><Link href={L('/app')} className={`button ${plan.featured ? 'primary' : 'secondary'}`}>{c.startTrial} <Icon name="chevron" /></Link></article>)}
           <div className={styles.included}><h3>{c.includedTitle}</h3><ul>{c.included.map(item => <li key={item}><Icon name="star" />{item}</li>)}</ul><small>{c.vat} <Link href={L('/conditions-utilisation')}>{c.terms}</Link></small></div></div></section>
       <section className={styles.faq} aria-labelledby="faq-title"><div><h2 id="faq-title">{c.faqTitle}</h2>{c.faq.map(([question, answer]) => <details key={question}><summary>{question}</summary><p>{answer}</p></details>)}</div><aside className={styles.faqAside}><span className={styles.symbol}><Icon name="bulb" /></span><h3>{c.asideTitle}</h3><p>{c.asideText}</p><Link href={L('/aide')} className="button secondary">{c.asideCta} <Icon name="chevron" /></Link></aside></section>
