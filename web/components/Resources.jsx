@@ -31,7 +31,7 @@ export function Currencies({data,prefs={}}) {
   if(!items.some(([key])=>m[key]!==undefined))return null;
   return <ul className={s.grid} aria-label="Monnaies du compte">{items.map(([key,label,color])=>{const value=m[key];
     return <li key={key} className={s.item} style={{'--c':color}} data-tone={key==='Mora'?moraTip?.tone:undefined}>
-      <div className={s.top}><span className={s.label}>{label}</span><span className={s.icon}><img src={`/assets/materials/${key}.png`} alt="" width="20" height="20"/></span></div>
+      <div className={s.top}><span className={s.label}>{label}</span><span className={s.icon}><img src={`/assets/materials/${key}.png`} alt="" width="36" height="36"/></span></div>
       <div className={s.value}><strong data-empty={value===undefined||undefined}>{value===undefined?'—':number(value)}</strong>
         {key==='Primogem'&&value>=160&&<small>≈ {number(Math.floor(value/160))} vœux</small>}
         {key==='Mora'&&value!==undefined&&<small>{Math.min(100,Math.round(value/floor*100))} %</small>}</div>
@@ -41,7 +41,8 @@ export function Currencies({data,prefs={}}) {
 
 // « À faire aujourd'hui » : conseils sur les monnaies, un par ligne.
 export function Today({data,prefs={},onPrefs}) {
-  const {tips}=useTips(data,prefs),markShop=()=>onPrefs?.({shopDone:monthKey()}).catch(()=>{});
+  // Les vœux sont déjà dans « Vos vœux à venir » : pas de doublon ici.
+  const tips=useTips(data,prefs).tips.filter(t=>t.icon!=='IntertwinedFate'),markShop=()=>onPrefs?.({shopDone:monthKey()}).catch(()=>{});
   const alerts=tips.filter(t=>t.tone!=='ok').length;
   if(!tips.length&&!items.some(([key])=>data.materials?.[key]!==undefined))return null;
   return <section className={s.today} aria-label="À faire aujourd’hui">

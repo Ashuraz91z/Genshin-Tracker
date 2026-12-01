@@ -29,7 +29,7 @@ export default function Primos({scanned,prefs={},onPrefs}) {
     <div className="primos-heading"><h2>Vos vœux à venir</h2><Icon name="star"/></div>
     <div className="panel primos">
     <div className="primos-summary"><strong>≈ {number(f.wishes)} vœux</strong>
-      <div className="primos-box"><span><Icon name="calendar"/>{number(f.totalPrimos)} primogemmes{f.totalFates?` + ${number(f.totalFates)} pierres de la fatalité`:''}</span><small>D’ici le {long(target)} · dans {f.days} jour{f.days>1?'s':''}</small></div>
+      <div className="primos-box"><span><Icon name="calendar"/>{number(f.totalPrimos)} primogemmes{f.totalFates?` + ${number(f.totalFates)} pierres de la fatalité`:''}</span><small>{number(state.primos)} actuelles + {number(f.totalPrimos-state.primos)} à gagner{f.rows.some(r=>r.on&&r.primos)?` (${f.rows.filter(r=>r.on&&r.primos).map(r=>r.name.replace(/ \(.*\)$/,'')).join(', ')})`:''}</small><small>D’ici le {long(target)} · dans {f.days} jour{f.days>1?'s':''}</small></div>
       <p className={`primos-note ${f.wishes>=need?'primos-ok':''}`}><Icon name={f.wishes>=need?'check':'info'}/><span>{f.wishes>=need?<>5★ de la bannière garanti : il vous faut au pire <strong>{need}</strong> vœux.</>:<>Pas encore garanti : il faut au pire {need} vœux, il en manque <strong>{need-f.wishes}</strong>.</>}</span></p></div>
     <details className="primos-settings"><summary>Détail des revenus<Icon name="arrow"/></summary>
     <div className="primos-rates"><div><strong>Taux de base</strong><span>Identiques pour tous les joueurs (bannière personnage)</span></div>
