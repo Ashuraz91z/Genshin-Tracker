@@ -20,7 +20,7 @@ const copy = {
     heroText: 'Importez votre compte avec le scanner Kamera FR, sans donner vos identifiants HoYoverse. Le carnet vous dit quels matériaux farmer selon le jour et votre objectif, combien de résine prévoir et quels artéfacts équiper.',
     heroCta: 'Commencer mon carnet gratuitement', seePricing: 'Voir les tarifs ↓',
     heroSmall: 'Sans carte bancaire · Sans identifiants HoYoverse · Résiliable en deux clics',
-    farmHead: 'À farmer aujourd’hui', farmFor: (who, days) => `Pour ${who} · ${days}, dimanche`, available: 'Disponible', notToday: 'Pas aujourd’hui',
+    farmHead: 'À farmer aujourd’hui', farmFor: (who, days) => `Pour ${who} · ${days.toLowerCase()}, dimanche`, available: 'Disponible', notToday: 'Pas aujourd’hui',
     caption: 'Exemple de carnet avec trois personnages',
     farmNames: ['Enseignement de la Compétition', 'Enseignement de la Justice', 'Enseignement de l’Ordre'],
     days: ['Dimanche', 'Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi'],
@@ -54,6 +54,7 @@ const copy = {
       ['Le code est-il vraiment libre ?', 'Oui, sous licence AGPL-3.0. Vous payez le service hébergé, la synchronisation et la conservation de vos données, pas le code.'],
     ],
     asideTitle: 'Une autre question ?', asideText: 'Écrivez-nous depuis la page d’aide : une personne vous répond, en français.', asideCta: 'Poser ma question',
+    ctaTitle: 'Votre prochain farm, déjà trié', ctaText: 'Créez votre carnet, lancez un premier scan et voyez tout de suite quoi farmer aujourd’hui.',
     footerTag: 'Votre aventure, à votre rythme.', footerFree: 'Le code reste libre.', footerHosted: (m, y) => `Le service hébergé : essai gratuit de 14 jours, puis ${m} par mois ou ${y} par an.`,
     projectTitle: 'Le projet', github: 'GitHub du projet ↗', donate: 'Soutenir le projet (don) ↗', roadmapIdeas: 'Roadmap et idées', siteLicense: 'Licence du site · AGPL-3.0',
     kameraFrom: 'Kamera FR, adapté d’', scannerLicense: 'Licence du scanner · MIT', infoTitle: 'Informations',
@@ -111,6 +112,7 @@ const copy = {
       ['Is the code really free?', 'Yes, under the AGPL-3.0 license. You pay for the hosted service, the sync and keeping your data, not for the code.'],
     ],
     asideTitle: 'Another question?', asideText: 'Write to us from the help page: a real person answers, in French.', asideCta: 'Ask my question',
+    ctaTitle: 'Your next farm, already sorted', ctaText: 'Create your notebook, run a first scan and see right away what to farm today.',
     footerTag: 'Your adventure, at your own pace.', footerFree: 'The code stays free.', footerHosted: (m, y) => `The hosted service: 14-day free trial, then ${m} a month or ${y} a year.`,
     projectTitle: 'The project', github: 'Project on GitHub ↗', donate: 'Support the project (donate) ↗', roadmapIdeas: 'Roadmap and ideas', siteLicense: 'Site license · AGPL-3.0',
     kameraFrom: 'Kamera FR, adapted from ', scannerLicense: 'Scanner license · MIT', infoTitle: 'Information',
@@ -159,6 +161,7 @@ export default async function Page() {
         <div className={styles.pricing}>{plans.map(plan => <article key={plan.id} className={`${styles.plan} ${plan.featured ? styles.planFeatured : ''}`}>{plan.featured && <span className={styles.planBadge}>{c.best}</span>}<h3>{c.plans[plan.id].name}</h3><p className={styles.planPrice}><strong>{priceOf(plan.id)}</strong> {c.plans[plan.id].period}</p><p>{c.plans[plan.id].note}</p><Link href={L('/app')} className={`button ${plan.featured ? 'primary' : 'secondary'}`}>{c.startTrial} <Icon name="chevron" /></Link></article>)}
           <div className={styles.included}><h3>{c.includedTitle}</h3><ul>{c.included.map(item => <li key={item}><Icon name="star" />{item}</li>)}</ul><small>{c.vat} <Link href={L('/conditions-utilisation')}>{c.terms}</Link></small></div></div></section>
       <section className={styles.faq} aria-labelledby="faq-title"><div><h2 id="faq-title">{c.faqTitle}</h2>{c.faq.map(([question, answer]) => <details key={question}><summary>{question}</summary><p>{answer}</p></details>)}</div><aside className={styles.faqAside}><span className={styles.symbol}><Icon name="bulb" /></span><h3>{c.asideTitle}</h3><p>{c.asideText}</p><Link href={L('/aide')} className="button secondary">{c.asideCta} <Icon name="chevron" /></Link></aside></section>
+      <section className={styles.finalCta} aria-labelledby="cta-title"><h2 id="cta-title">{c.ctaTitle}</h2><p>{c.ctaText}</p><Link href={L('/app')} className="button primary">{c.heroCta} <Icon name="chevron" /></Link><small>{c.heroSmall}</small></section>
     </main><footer id="site-footer" className={styles.footer}>
       <div className={styles.footerTop}>
         <div className={styles.footerIntro}><Link href={L('/')} className={styles.footerBrand}><img src="/assets/mark.svg" alt="" width="32" height="32" /><span>Genshin Tracker</span></Link><p>{c.footerTag}</p><p>{c.footerFree}<br />{c.footerHosted(monthPrice, yearPrice)}</p></div>

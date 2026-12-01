@@ -81,3 +81,21 @@
 @media(max-width:900px){.features{gap:56px;margin-top:36px}.feature{grid-template-columns:1fr;gap:22px}.feature:nth-child(even)>div{order:0}.feature img{max-height:420px}}
 .headerActions{display:flex;align-items:center;gap:22px;white-space:nowrap}
 @media(max-width:600px){.headerActions{gap:12px}.headerActions .text-button{font-size:11px}}
+
+/* Sticky header: the trial button stays in reach on a long page. Full-width backdrop via box-shadow + clip-path. */
+.header{position:sticky;top:0;z-index:20;padding-top:16px;padding-bottom:16px;background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:blur(14px);box-shadow:0 0 0 100vmax color-mix(in srgb,var(--bg) 82%,transparent);clip-path:inset(0 -100vmax)}
+.section,.stepsSection{scroll-margin-top:100px}
+/* Closing call to action after the FAQ */
+.finalCta{display:flex;flex-direction:column;align-items:center;text-align:center;gap:16px;margin:0 0 90px;padding:56px 32px;border:1px solid color-mix(in srgb,var(--gold) 35%,var(--border));border-radius:28px;background:radial-gradient(120% 140% at 50% 0%,color-mix(in srgb,var(--gold) 16%,transparent),transparent 60%),var(--surface);box-shadow:var(--shadow)}
+.finalCta h2{font-size:clamp(28px,3.3vw,40px);letter-spacing:-1.5px;line-height:1.2}
+.finalCta p{max-width:480px;font-size:15px}
+.finalCta .button{margin-top:8px}
+.finalCta small{font-size:11px;color:var(--muted)}
+/* Mobile: brand + actions on one row, nav on one row, header not sticky (too tall for a phone). */
+@media(max-width:600px){
+  .header{position:static;flex-wrap:wrap;padding:14px 20px 4px;gap:8px 12px}
+  .header nav{flex-wrap:nowrap;justify-content:space-between;gap:14px;overflow-x:auto;white-space:nowrap}
+  .header nav a{padding:10px 0}
+  .finalCta{margin-bottom:56px;padding:40px 20px;border-radius:20px}
+}
+@media(max-width:420px){.brand span{display:none}}
