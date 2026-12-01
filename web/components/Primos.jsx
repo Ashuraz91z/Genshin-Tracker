@@ -12,7 +12,7 @@ export default function Primos({scanned}) {
   // A new Kamera scan refreshes the current primogems and fates once; manual edits stay until the next scan.
   useEffect(()=>{if(!scanned?.at)return;setState(s=>{if(s.scanAt===scanned.at)return s;
     const next={...s,primos:scanned.primos??s.primos,fates:scanned.fates??s.fates,scanAt:scanned.at};try{localStorage.setItem(key,JSON.stringify(next));}catch{}return next;});},[scanned?.at,scanned?.primos,scanned?.fates]);
-  const save=next=>{setState(next);try{localStorage.setItem(key,JSON.stringify(next));}catch{}};
+  const save=next=>{setState(next);try{localStorage.setItem(key,JSON.stringify(next));}catch{}window.dispatchEvent(new Event(key));};
   const set=(field,value)=>save({...state,[field]:value}),source=(id,field,value)=>save({...state,settings:{...state.settings,[id]:{...state.settings[id],[field]:value}}});
   const banners=nextBanners(),auto=/^b\d$/.test(state.target),target=auto?(banners[state.target[1]]??banners[0]).date:new Date(state.target+'T00:00');
   const up=featuredFor(target);

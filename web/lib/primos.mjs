@@ -41,6 +41,18 @@ export function nextBanners(now=new Date(),count=4) {
 }
 // Worst case for the banner's 5★: 90 wishes to hard pity, twice if the 50/50 is not guaranteed.
 export const wishesToGuarantee=(pity=0,guaranteed=false)=>Math.max(0,(guaranteed?90:180)-pity);
+// Chance d'un 5★ au vœu numéro n depuis le dernier : 0,6 %, puis +6 points par vœu dès la pity douce (74), 100 % à 90.
+// ponytail: modèle communautaire du 50/50 classique ; la « Radiance » (5.0+) qui réduit les pertes n'est pas comptée, donc l'estimation est prudente.
+const rateAt=n=>n>=90?1:n<74?0.006:Math.min(1,0.006+0.06*(n-73));
+export function fiveStarChances(wishes,pity=0,guaranteed=false) {
+  let none=1,featured=0,states=[{pity,guaranteed,p:1}];
+  for(let i=0;i<wishes;i++){none*=1-rateAt(pity+i+1);const next=[];
+    for(const st of states){const r=rateAt(st.pity+1);
+      if(st.guaranteed)featured+=st.p*r;else{featured+=st.p*r/2;next.push({pity:0,guaranteed:true,p:st.p*r/2});}
+      next.push({pity:st.pity+1,guaranteed:st.guaranteed,p:st.p*(1-r)});}
+    states=next;}
+  return {any:1-none,featured};
+}
 // Taux de base de la bannière personnage : identiques pour tous les joueurs (wiki Genshin, guides communautaires).
 export const baseRates={fiveStar:{base:0.6,softPityFrom:74,hardPity:90},fourStar:{base:5.1,guaranteedEvery:10},
   fiftyFifty:'Un 5★ sur deux est le personnage à l’affiche ; si on perd, le suivant est garanti.'};
