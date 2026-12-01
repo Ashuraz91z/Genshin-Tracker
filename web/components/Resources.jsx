@@ -42,36 +42,44 @@ export function Currencies({data,prefs={}}) {
 
 // « À faire aujourd'hui » : une seule liste, monnaies et donjons, triée par niveau d'importance.
 // Les moras bloquent tout le reste quand la réserve est très basse (Urgent) ; sinon les donjons passent à égalité.
-// Seulement l'urgent et ce qui est en priorité ; le reste (conseils, artéfacts, boss) reste dans le plan de farm (retour de Lucas, 02/12/2026).
+// Seulement l'urgent et ce que le joueur a mis en priorité dans le plan de farm ; le reste y reste (retours de Lucas, 02/12/2026).
 const levels={urgent:'Urgent',important:'Priorité'},rank={urgent:0,important:1},fromTone={bad:'urgent',warn:'important'};
-const avoid=(planner,domain)=>{const a=planner.domainFoes?.[domain]?.avoid;return a?.length?` Évitez ${a.join(' et ')} : ennemis insensibles.`:'';};
-const people=n=>n+(n>1?' personnages':' personnage');
+// Met les chiffres en gras pour qu'on les repère sans tout lire.
+const emph=text=>String(text).split(/(\d(?:[\d\s\u202f.,]*\d)?(?:\s?[M%](?![\p{L}]))?)/u).map((p,i)=>i%2?<b key={i}>{p}</b>:p);
 function farmTasks(farm,catalogue) {
   if(!farm||farm.day!==farm.today)return [];
-  const {plan,planner}=farm,out=[],mat=k=>catalogue?.materials?.[k]?.name??k;
-  // Les donjons marqués « Priorité jusqu'à finir » dans le plan : le premier d'aptitudes et le premier d'armes.
-  ['talent','weapon'].map(k=>plan.today.find(g=>g.kind===k)).filter(Boolean).forEach(g=>out.push({level:'important',img:g.image,title:`${g.place} · ${g.name}`,
-    text:`${g.short?`Il manque ${fmt(g.short.missing)} ${mat(g.short.key)}.`:''}${avoid(planner,g.domain)}`.trim(),estimate:g.estimate}));
-  return out;
+  const {plan,planner,pinned}=farm,mat=k=>catalogue?.materials?.[k]?.name??k,on=g=>pinned.includes(g.key),foes=d=>planner.domainFoes?.[d]?.avoid??[];
+  return [
+    ...plan.today.filter(on).map(g=>({key:g.key,img:g.image,title:g.place,sub:g.name,missing:g.short&&[g.short.missing,mat(g.short.key)],avoid:foes(g.domain),estimate:g.estimate,who:g.who})),
+    ...plan.artifacts.filter(on).map(g=>({key:g.key,icon:'flower',title:g.place,sub:g.sets.join(', '),avoid:foes(g.key),who:g.who})),
+    ...plan.other.filter(on).map(g=>({key:g.key,img:g.image,title:mat(g.key),sub:'Boss et ressources du monde',missing:[g.missing,''],estimate:farmEstimate(planner.drops?.[g.key],g.missing),who:g.who}))
+  ].map(t=>({...t,level:'important',chosen:true}));
 }
 export function Today({data,prefs={},onPrefs,farm,catalogue}) {
   // Les vœux sont déjà dans « Vos vœux à venir » : pas de doublon ici.
   const tips=useTips(data,prefs).tips.filter(t=>t.icon!=='IntertwinedFate'),markShop=()=>onPrefs?.({shopDone:monthKey()}).catch(()=>{});
   // L'échange du mois reste affiché jusqu'à « C'est fait pour ce mois ».
   const level=t=>t.action==='shop'?'important':fromTone[t.tone];
-  const tasks=[...tips.filter(level).map(t=>({...t,more:undefined,level:level(t),img:`/assets/materials/${t.icon}.png`})),...farmTasks(farm,catalogue)].sort((a,b)=>rank[a.level]-rank[b.level]);
-  if(!tasks.length&&!items.some(([key])=>data.materials?.[key]!==undefined))return null;
+  const tasks=[...tips.filter(level).map(t=>({...t,key:t.title,level:level(t),img:`/assets/materials/${t.icon}.png`})),...farmTasks(farm,catalogue)].sort((a,b)=>rank[a.level]-rank[b.level]);
+  if(!tasks.length&&!farm&&!items.some(([key])=>data.materials?.[key]!==undefined))return null;
   const per=Object.keys(levels).map(l=>[l,tasks.filter(t=>t.level===l).length]).filter(([,n])=>n);
+  const face=k=>{const c=catalogue?.characters?.[k];return c?.portrait?<img key={k} src={c.portrait} width="24" height="24" alt={c.name} title={c.name}/>:null;};
   return <section className={s.today} aria-label="À faire aujourd’hui">
     <div className={s.heading}><div><h2>À faire aujourd’hui</h2>{per.map(([l,n])=><span key={l} className={s.count} data-level={l}>{n} {levels[l].toLocaleLowerCase('fr')}{n>1?'s':''}</span>)}</div><span className={s.reset}>Nouvelle journée à 4 h, heure du serveur</span></div>
-    {tasks.length?<ul className={s.tips}>{tasks.map(t=><li key={t.title} className={s.tip} data-level={t.level}>
+    {tasks.length>0&&<ul className={s.tips}>{tasks.map(t=><li key={t.key} className={s.tip} data-level={t.level}>
       <span className={s.tipIcon}>{t.img?<img src={t.img} alt="" width="24" height="24"/>:<Icon name={t.icon}/>}</span>
-      <div className={s.body}><div className={s.head}><strong>{t.title}</strong><span className={s.badge}>{levels[t.level]}</span>{t.badge&&<span className={s.note}>{t.badge}</span>}</div>
-        <p>{t.text}</p>{t.more&&<p>{t.more}</p>}
-        {t.estimate&&estimate(t.estimate)&&<small className={s.estimate}>{estimate(t.estimate)}</small>}
+      <div className={s.body}><div className={s.head}><strong>{t.title}</strong><span className={s.badge} title={t.chosen?'Vous l’avez mis en priorité dans le plan de farm':t.level==='urgent'?'Bloque la progression de vos personnages':undefined}>{t.chosen?'Votre priorité':levels[t.level]}</span>{t.badge&&<span className={s.note}>{t.badge}</span>}</div>
+        {t.sub&&<span className={s.sub}>{t.sub}</span>}
+        {t.text&&<p>{emph(t.text)}</p>}
+        {(t.missing||t.avoid?.length>0||t.estimate)&&<div className={s.facts}>
+          {t.missing&&<span>Il manque <b>{fmt(t.missing[0])}</b> {t.missing[1]}</span>}
+          {t.avoid?.length>0&&<span className={s.avoid}>Évitez {t.avoid.join(' et ')} : ennemis insensibles</span>}
+          {t.estimate&&estimate(t.estimate)&&<span className={s.estimate}>{estimate(t.estimate)}</span>}</div>}
+        {t.who?.length>0&&<span className={s.who}><em>Pour</em>{t.who.slice(0,8).map(face)}{t.who.length>8&&<small>+{t.who.length-8}</small>}</span>}
         {t.meter!==undefined&&<div className={s.meter}><i aria-hidden="true"><b style={{width:Math.max(2,Math.min(100,t.meter*100))+'%'}}/></i>{t.meterLabel&&<small>{t.meterLabel}</small>}</div>}
-        {t.action==='shop'&&<button type="button" className={s.done} onClick={markShop}>C’est fait pour ce mois</button>}</div></li>)}</ul>
-      :<p className={s.calm}><Icon name="check"/>Rien d’urgent aujourd’hui.</p>}
+        {t.action==='shop'&&<button type="button" className={s.done} onClick={markShop}>C’est fait pour ce mois</button>}</div></li>)}</ul>}
+    {farm&&!farmTasks(farm,catalogue).length&&<p className={s.calm}><Icon name="star"/><span>Choisissez vos donjons, boss ou artéfacts avec <b>Mettre en priorité</b> dans le plan de farm : ils s’afficheront ici chaque jour où ils sont ouverts.</span></p>}
+    {!farm&&!tasks.length&&<p className={s.calm}><Icon name="check"/>Rien d’urgent aujourd’hui.</p>}
     {farm&&<a className={s.more} href="#farm">Plan de farm détaillé<Icon name="arrow"/></a>}
   </section>;
 }

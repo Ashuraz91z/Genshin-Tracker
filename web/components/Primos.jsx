@@ -29,7 +29,10 @@ export default function Primos({scanned,prefs={},onPrefs}) {
     <div className="primos-heading"><h2>Vos vœux à venir</h2><Icon name="star"/></div>
     <div className="panel primos">
     <div className="primos-summary"><strong>≈ {number(f.wishes)} vœux</strong>
-      <div className="primos-box"><span><Icon name="calendar"/>{number(f.totalPrimos)} primogemmes{f.totalFates?` + ${number(f.totalFates)} pierres de la fatalité`:''}</span><small>{number(state.primos)} actuelles{f.rows.filter(r=>r.on&&r.primos).map(r=>` + ${number(r.primos)} ${r.id==='commissions'?`de commissions (${r.amount} par jour)`:r.name.replace(/ \(.*\)$/,'')}`).join('')}</small><small>D’ici le {long(target)} · dans {f.days} jour{f.days>1?'s':''}</small></div>
+      <div className="primos-box"><span className="primos-when"><Icon name="calendar"/>D’ici le {long(target)} · dans {f.days} jour{f.days>1?'s':''}</span>
+        <dl><div><dt>Primogemmes actuelles</dt><dd>{number(state.primos)}</dd></div>
+          {f.rows.filter(r=>r.on&&r.primos).map(r=><div key={r.id}><dt>{r.id==='commissions'?`Commissions (${r.amount} / jour)`:r.name.replace(/ \(.*\)$/,'')}</dt><dd>+ {number(r.primos)}</dd></div>)}
+          <div className="primos-total"><dt>Total</dt><dd>{number(f.totalPrimos)}{f.totalFates?` + ${number(f.totalFates)} pierres`:''}</dd></div></dl></div>
       <p className={`primos-note ${f.wishes>=need?'primos-ok':''}`}><Icon name={f.wishes>=need?'check':'info'}/><span>{f.wishes>=need?<>5★ de la bannière garanti : il vous faut au pire <strong>{need}</strong> vœux.</>:<>Pas encore garanti : il faut au pire {need} vœux, il en manque <strong>{need-f.wishes}</strong>.</>}</span></p></div>
     <details className="primos-settings"><summary>Détail des revenus<Icon name="arrow"/></summary>
     <div className="primos-rates"><div><strong>Taux de base</strong><span>Identiques pour tous les joueurs (bannière personnage)</span></div>

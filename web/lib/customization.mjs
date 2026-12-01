@@ -19,6 +19,8 @@ export function validatePrefs(input){
       if('on' in o){need(typeof o.on==='boolean','Source invalide.');row.on=o.on;}
       if('amount' in o){need(Number.isInteger(o.amount)&&o.amount>=0&&o.amount<=100000,'Montant : entier entre 0 et 100 000.');row.amount=o.amount;}
       out.sources[id]=row;}}
+  // Donjons, boss ou artéfacts que le joueur met lui-même en priorité dans le plan de farm (clés de matériau ou nom de donjon).
+  if('farmPriority' in input){const v=input.farmPriority;need(Array.isArray(v)&&v.length<=40&&v.every(k=>typeof k==='string'&&k.length>0&&k.length<=120&&!/[\u0000-\u001f<>]/.test(k)),'Priorités invalides.');out.farmPriority=[...new Set(v)];}
   need(Object.keys(out).length>0,'Aucun réglage reçu.');return out;
 }
 // Valeur maximale d'une sous-stat sur un 5★ ; les 4 tirages possibles valent 70, 80, 90 et 100 % de ce maximum.

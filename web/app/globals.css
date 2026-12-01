@@ -308,8 +308,16 @@ kbd{font:inherit;font-size:10px;border:1px solid var(--border);border-radius:4px
 .primos-col .panel.primos::before{content:"";position:absolute;right:-32px;top:-32px;width:144px;height:144px;border-radius:50%;background:var(--gold);opacity:.1;filter:blur(32px);pointer-events:none}
 .primos-col .primos-summary{position:relative;gap:12px;margin-bottom:0}
 .primos-col .primos-summary>strong{font-size:38px;font-weight:800;letter-spacing:-1px;line-height:1.1}
-.primos-box{display:grid;gap:2px;padding:12px;border-radius:12px;background:var(--input)}
-.primos-box span{font-size:13px!important;display:flex;align-items:center;gap:7px;font-size:13px;font-weight:500;color:var(--text)}.primos-box svg{width:15px;height:15px;color:var(--gold)}
+.primos-box{display:grid;gap:10px;padding:12px 14px;border-radius:12px;background:var(--input)}
+.primos-when{display:flex;align-items:center;gap:7px;font-size:12px!important;font-weight:500;color:var(--muted)!important}
+.primos-box dl{margin:0;display:grid;gap:6px}
+.primos-box dl>div{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.primos-box dt{font-size:13px;color:var(--muted)}
+.primos-box dd{margin:0;font:600 13px ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--text);white-space:nowrap}
+.primos-box .primos-total{padding-top:8px;border-top:1px solid var(--line)}
+.primos-box .primos-total dt{font-weight:600;color:var(--text)}
+.primos-box .primos-total dd{font-size:15px;font-weight:700}
+.primos-box>span{display:flex;align-items:center;gap:7px}.primos-box svg{width:15px;height:15px;color:var(--gold)}
 .primos-box small{font:11px ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--muted)}
 .primos-note{display:flex;gap:8px;align-items:flex-start;margin:0;padding:10px;border-radius:12px;background:color-mix(in srgb,var(--surface-high) 50%,transparent);font-size:12px;line-height:1.55;color:var(--muted)}
 .primos-note svg{width:16px;height:16px;margin-top:2px;color:#f5b942}.primos-note.primos-ok svg{color:var(--mint)}.primos-note strong{font-size:inherit;letter-spacing:0;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--text)}

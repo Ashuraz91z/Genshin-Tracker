@@ -13,8 +13,8 @@ import s from './Overview.module.css';
 const glyph={Pyro:'pyro',Hydro:'hydro',Anémo:'anemo',Électro:'electro',Cryo:'cryo',Géo:'geo',Dendro:'dendro'};
 
 export default function Overview({data,catalogue,account,customize,pair,devices,activity,characterCards}) {
-  const farm=useFarmPlan(data,catalogue,account.customizations?.teams??[]);
   const prefs=account.customizations?.prefs??{},onPrefs=p=>customize('prefs',p),known=!!data.updatedAt;
+  const farm=useFarmPlan(data,catalogue,account.customizations?.teams??[],prefs,onPrefs);
   const stats=[['users',data.characters.length,'Personnages','/characters'],['sword',data.weapons.length,'Armes','/inventory'],['flower',data.artifacts.length,'Artéfacts','/inventory'],['box',Object.keys(data.materials).length,'Matériaux','/inventory']];
   const equipment=[['star','5 étoiles',data.artifacts.filter(a=>a.rarity===5).length,'Artéfacts 5★'],['sword','Équipées',data.weapons.filter(w=>w.location).length,'Armes équipées'],['flower','Sets',new Set(data.artifacts.map(a=>a.setKey)).size,'Sets relevés']];
   return <section className={`overview-content ${s.overview}`}>

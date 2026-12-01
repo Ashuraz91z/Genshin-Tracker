@@ -121,6 +121,10 @@
 :global(:root:not([data-theme=dark])) .farmLater li{background:color-mix(in srgb,var(--tone) 14%,#fff)}
 }
 
-/* « Priorité jusqu’à finir » : premier donjon de chaque groupe (retour de Lucas, 01/12/2026). */
-.priority{justify-self:start;display:inline-block;margin-bottom:6px;padding:2px 8px;border-radius:7px;font-size:11px;font-weight:700;white-space:nowrap;color:color-mix(in srgb,#f5b942 70%,var(--text));background:color-mix(in srgb,#f5b942 16%,transparent)}
-.avoid{display:block;margin-top:6px;font-size:12px;line-height:1.45;color:var(--red);font-weight:600}
+/* Bouton « Mettre en priorité » : le joueur choisit ce qui monte dans « À faire aujourd’hui » (retour de Lucas, 02/12/2026). */
+.pin{justify-self:start;display:inline-flex;align-items:center;gap:6px;min-height:32px;margin-bottom:8px;padding:4px 10px;border-radius:999px;border:1px dashed var(--line);background:transparent;color:var(--muted);font-size:12px;font-weight:600;cursor:pointer;transition:background .15s,border-color .15s,color .15s}
+.pin svg{width:14px;height:14px}
+.pin:hover,.pin:focus-visible{border-color:#f5b942;color:var(--text)}
+.pin[aria-pressed=true]{border-style:solid;border-color:color-mix(in srgb,#f5b942 55%,transparent);background:color-mix(in srgb,#f5b942 16%,transparent);color:color-mix(in srgb,#f5b942 70%,var(--text))}
+.avoid{justify-self:start;display:block;margin-top:6px;padding:4px 8px;border-radius:8px;font-size:12px;line-height:1.45;font-weight:700;color:var(--red);background:color-mix(in srgb,#ff6b6b 18%,transparent);border:1px solid color-mix(in srgb,#ff6b6b 35%,transparent)}
+.farmList small.avoid{color:var(--red)}
