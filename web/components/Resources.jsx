@@ -2,15 +2,16 @@
 import { number } from './Collection';
 import Icon from './Icon';
 import { currencyAdvice, moraFloor, monthKey } from '../lib/advice.mjs';
-import { moraNeeds, goals } from '../lib/planner.mjs';
+import { moraNeeds, goals, farmEstimate } from '../lib/planner.mjs';
 import usePlanner from './usePlanner';
+import { estimate } from './FarmToday';
 import s from './Resources.module.css';
 
 // Read by Kamera on the Paimon menu, the wish screen and the character screen.
 // Couleur d'accent par monnaie (celle de l'objet en jeu).
 const items=[['Primogem','Primogemmes','#7cc4ff'],['IntertwinedFate','Pierres de la fatalité','#c9a4ff'],['AcquaintFate','Pierres de la destinée','#ff9fc6'],
   ['MasterlessStarglitter','Astéries libres','#ffd36e'],['MasterlessStardust','Astrions libres','#ff9d6e'],['Mora','Moras','#e7bf7c']];
-const badge={bad:'Urgent',warn:'À surveiller',info:'Conseil',ok:'OK'};
+const fmt=n=>n.toLocaleString('fr-FR');
 
 // prefs : réglages gardés sur le compte (pity saisie dans la prévision de primogemmes, mois des échanges à la boutique).
 function useTips(data,prefs) {
@@ -39,20 +40,36 @@ export function Currencies({data,prefs={}}) {
     </li>;})}</ul>;
 }
 
-// « À faire aujourd'hui » : conseils sur les monnaies, un par ligne.
-export function Today({data,prefs={},onPrefs}) {
+// « À faire aujourd'hui » : une seule liste, monnaies et donjons, triée par niveau d'importance.
+// Les moras bloquent tout le reste quand la réserve est très basse (Urgent) ; sinon les donjons passent à égalité.
+const levels={urgent:'Urgent',important:'Important',advice:'Conseillé'},rank={urgent:0,important:1,advice:2},fromTone={bad:'urgent',warn:'important',info:'advice'};
+const people=n=>n+(n>1?' personnages':' personnage');
+function farmTasks(farm,catalogue) {
+  if(!farm||farm.day!==farm.today)return [];
+  const {plan,planner}=farm,out=[],mat=k=>catalogue?.materials?.[k]?.name??k;
+  // Un donjon d'aptitudes et un d'armes, pour garder l'équilibre entre les deux.
+  ['talent','weapon'].map(k=>plan.today.find(g=>g.kind===k)).filter(Boolean).forEach((g,i)=>out.push({level:i?'advice':'important',img:g.image,title:`${g.place} · ${g.name}`,
+    text:`${g.kind==='talent'?'Livres d’aptitudes':'Matériaux d’arme'} pour ${people(g.who.length)}${g.short?` · il manque ${fmt(g.short.missing)} ${mat(g.short.key)}`:''}.`,estimate:g.estimate}));
+  const a=plan.artifacts[0];if(a)out.push({level:'advice',icon:'flower',title:`Artéfacts · ${a.place}`,text:`${a.sets.join(', ')} : pièces faibles ou manquantes chez ${people(a.who.length)}.`});
+  const b=plan.other.find(g=>planner.drops?.[g.key]?.[0]?.b);if(b)out.push({level:'advice',img:b.image,title:`Boss · ${mat(b.key)}`,text:`Il en manque ${fmt(b.missing)} pour ${people(b.who.length)}.`,estimate:farmEstimate(planner.drops[b.key],b.missing)});
+  return out;
+}
+export function Today({data,prefs={},onPrefs,farm,catalogue}) {
   // Les vœux sont déjà dans « Vos vœux à venir » : pas de doublon ici.
   const tips=useTips(data,prefs).tips.filter(t=>t.icon!=='IntertwinedFate'),markShop=()=>onPrefs?.({shopDone:monthKey()}).catch(()=>{});
-  const alerts=tips.filter(t=>t.tone!=='ok').length;
-  if(!tips.length&&!items.some(([key])=>data.materials?.[key]!==undefined))return null;
+  const tasks=[...tips.filter(t=>t.tone!=='ok').map(t=>({...t,level:fromTone[t.tone]??'advice',img:`/assets/materials/${t.icon}.png`})),...farmTasks(farm,catalogue)].sort((a,b)=>rank[a.level]-rank[b.level]);
+  if(!tasks.length&&!items.some(([key])=>data.materials?.[key]!==undefined))return null;
+  const per=Object.keys(levels).map(l=>[l,tasks.filter(t=>t.level===l).length]).filter(([,n])=>n);
   return <section className={s.today} aria-label="À faire aujourd’hui">
-    <div className={s.heading}><div><h2>À faire aujourd’hui</h2>{tips.length>0&&<span className={s.count}>{alerts} alerte{alerts>1?'s':''}</span>}</div><span className={s.reset}>Nouvelle journée à 4 h, heure du serveur</span></div>
-    {tips.length?<ul className={s.tips}>{tips.map(t=><li key={t.title} className={s.tip} data-tone={t.tone}>
-      <span className={s.tipIcon}><img src={`/assets/materials/${t.icon}.png`} alt="" width="24" height="24"/></span>
-      <div className={s.body}><div className={s.head}><strong>{t.title}</strong><span className={s.badge}>{t.badge??badge[t.tone]}</span></div>
+    <div className={s.heading}><div><h2>À faire aujourd’hui</h2>{per.map(([l,n])=><span key={l} className={s.count} data-level={l}>{n} {levels[l].toLocaleLowerCase('fr')}{n>1?'s':''}</span>)}</div><span className={s.reset}>Nouvelle journée à 4 h, heure du serveur</span></div>
+    {tasks.length?<ul className={s.tips}>{tasks.map(t=><li key={t.title} className={s.tip} data-level={t.level}>
+      <span className={s.tipIcon}>{t.img?<img src={t.img} alt="" width="24" height="24"/>:<Icon name={t.icon}/>}</span>
+      <div className={s.body}><div className={s.head}><strong>{t.title}</strong><span className={s.badge}>{levels[t.level]}</span>{t.badge&&<span className={s.note}>{t.badge}</span>}</div>
         <p>{t.text}</p>{t.more&&<p>{t.more}</p>}
+        {t.estimate&&estimate(t.estimate)&&<small className={s.estimate}>{estimate(t.estimate)}</small>}
         {t.meter!==undefined&&<div className={s.meter}><i aria-hidden="true"><b style={{width:Math.max(2,Math.min(100,t.meter*100))+'%'}}/></i>{t.meterLabel&&<small>{t.meterLabel}</small>}</div>}
         {t.action==='shop'&&<button type="button" className={s.done} onClick={markShop}>C’est fait pour ce mois</button>}</div></li>)}</ul>
-      :<p className={s.calm}><Icon name="check"/>Rien d’urgent sur vos monnaies aujourd’hui.</p>}
+      :<p className={s.calm}><Icon name="check"/>Rien d’urgent aujourd’hui.</p>}
+    {farm&&<a className={s.more} href="#farm">Plan de farm détaillé<Icon name="arrow"/></a>}
   </section>;
 }

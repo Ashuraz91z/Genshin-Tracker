@@ -71,3 +71,10 @@ test('estimateRank reads the minimum adventure rank from ascensions', async () =
   assert.equal(estimateRank({characters:[{ascension:6}]}),50);
   assert.equal(estimateRank({characters:[],weapons:[]}),0);
 });
+
+test('domainEstimate converts missing books into domain runs at tier IV', async () => {
+  const { domainEstimate } = await import('../lib/planner.mjs');
+  // 9 philosophies (4★) = 81 enseignements ; un combat ≈ 2,2 + 1,97×3 + 0,23×9 = 10,18 → 8 combats.
+  assert.deepEqual(domainEstimate('talent',[{missing:9,rarity:4}],'IV'),{runs:8,resin:160,days:1});
+  assert.equal(domainEstimate('talent',[{missing:9,rarity:4}],'III'),null);
+});

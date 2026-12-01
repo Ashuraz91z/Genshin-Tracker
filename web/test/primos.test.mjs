@@ -4,13 +4,16 @@ import { forecast, resetsBetween } from '../lib/primos.mjs';
 test('primogem forecast counts days, monthly resets and versions', () => {
   assert.equal(resetsBetween(new Date(2026,10,19),new Date(2027,0,16),16),2); // 16 Dec, 16 Jan
   assert.equal(resetsBetween(new Date(2026,10,16),new Date(2026,11,15),16),0);
-  const f=forecast({primos:1600,fates:2,target:new Date(2027,0,1)},new Date(2026,10,19,15));
+  const on=Object.fromEntries(['abyss','theater','stygian','bargains'].map(id=>[id,{on:true}]));
+  const f=forecast({primos:1600,fates:2,target:new Date(2027,0,1),settings:on},new Date(2026,10,19,15));
   assert.equal(f.days,43);
   const by=Object.fromEntries(f.rows.map(r=>[r.id,r]));
   assert.equal(by.commissions.primos,2580);assert.equal(by.welkin.primos,0);
   assert.equal(by.abyss.count,1);assert.equal(by.theater.count,2);assert.equal(by.stygian.count,1);
   assert.equal(by.bargains.fates,10);
   assert.equal(f.wishes,Math.floor(f.totalPrimos/160)+12);
+  const plain=forecast({primos:1600,target:new Date(2027,0,1)},new Date(2026,10,19,15));
+  assert.equal(plain.totalPrimos,1600+2580,'by default only daily commissions are counted');
 });
 import { featuredFor, nextBanners, wishesToGuarantee } from '../lib/primos.mjs';
 test('featured banner lookup returns the ups only inside their dates', () => {

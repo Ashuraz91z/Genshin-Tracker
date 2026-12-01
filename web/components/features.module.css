@@ -120,3 +120,6 @@
 :global(:root:not([data-theme=dark])) .farmList .farmTime{background:color-mix(in srgb,var(--tone) 24%,#fff)}
 :global(:root:not([data-theme=dark])) .farmLater li{background:color-mix(in srgb,var(--tone) 14%,#fff)}
 }
+
+/* « Priorité jusqu’à finir » : premier donjon de chaque groupe (retour de Lucas, 01/12/2026). */
+.priority{justify-self:start;display:inline-block;margin-bottom:6px;padding:2px 8px;border-radius:7px;font:700 10px ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.05em;text-transform:uppercase;color:color-mix(in srgb,#f5b942 70%,var(--text));background:color-mix(in srgb,#f5b942 16%,transparent)}

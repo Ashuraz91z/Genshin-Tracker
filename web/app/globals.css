@@ -323,3 +323,6 @@ kbd{font:inherit;font-size:10px;border:1px solid var(--border);border-radius:4px
 .primos-col .primos-inputs{grid-template-columns:minmax(0,1fr)}
 @media(prefers-reduced-motion:reduce){.more-menu>summary svg,.primos-settings>summary svg{transition:none}}
 .primos-col .primos-sources li{grid-template-columns:minmax(0,1fr) auto}.primos-col .primos-amount{grid-column:1/-1;order:3}
+.overview-content .preview-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:1200px){.overview-content .preview-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:700px){.overview-content .preview-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}

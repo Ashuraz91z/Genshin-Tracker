@@ -6,15 +6,19 @@ import s from './features.module.css';
 import { number } from './Collection';
 import { elements, elementName } from '../lib/collection.mjs';
 const tabs=[['characters','Personnages'],['weapons','Armes'],['artifacts','Sets d’artéfacts']];
-const hidden=key=>/^(Traveler|Manekin)/.test(key);
+// Le Voyageur est toujours débloqué (personnage principal) : une seule fiche « Voyageur », Lumine masquée.
+const hidden=key=>/^(Traveler|Manekin|Lumine$)/.test(key);
 export default function GameCollection({data,catalogue}) {
   const [tab,setTab]=useState('characters'),[f,setF]=useState({owned:'',rarity:'',element:'',weapon:'',minC:'0',maxC:'6',minR:'1',search:''});
   const set=(k,v)=>setF(p=>({...p,[k]:v}));
   const owned={characters:new Map(data.characters.map(c=>[c.key,c])),weapons:new Map(),artifacts:new Map()};
+  owned.characters.set('Aether',data.characters.find(c=>c.key.startsWith('Traveler'))??{key:'Aether',constellation:0,unscanned:true});
+  for(const k of owned.characters.keys())if(hidden(k))owned.characters.delete(k);
+  const catalogueOf=t=>t==='characters'&&catalogue.characters?.Aether?{...catalogue.characters,Aether:{...catalogue.characters.Aether,name:'Voyageur'}}:catalogue[t];
   for(const w of data.weapons){const best=owned.weapons.get(w.key);if(!best||w.refinement>best.refinement)owned.weapons.set(w.key,{...w,copies:(best?.copies??0)+1});else best.copies++;}
   for(const a of data.artifacts){const e=owned.artifacts.get(a.setKey)??{pieces:0,maxed:0};e.pieces++;if(a.rarity===5&&a.level===20)e.maxed++;owned.artifacts.set(a.setKey,e);}
   const q=f.search.trim().toLocaleLowerCase('fr'),weaponTypes=[...new Set(Object.values(catalogue.weapons??{}).map(w=>w.weapon).filter(Boolean))].sort();
-  const all=Object.entries(catalogue[tab]??{}).filter(([k])=>tab!=='characters'||!hidden(k));
+  const all=Object.entries(catalogueOf(tab)??{}).filter(([k])=>tab!=='characters'||!hidden(k));
   const rows=all.filter(([key,r])=>{const mine=owned[tab].get(key);
     if(f.owned==='yes'&&!mine||f.owned==='no'&&mine)return false;
     if(q&&!r.name.toLocaleLowerCase('fr').includes(q))return false;
@@ -22,7 +26,7 @@ export default function GameCollection({data,catalogue}) {
     if(tab==='characters'){if(f.element&&elementName(r.element)!==f.element||f.weapon&&r.weapon!==f.weapon)return false;if(mine&&(mine.constellation<Number(f.minC)||mine.constellation>Number(f.maxC)))return false;if(!mine&&f.minC!=='0')return false;}
     if(tab==='weapons'){if(f.weapon&&r.weapon!==f.weapon)return false;if(mine&&mine.refinement<Number(f.minR))return false;if(!mine&&f.minR!=='1')return false;}
     return true;}).sort((a,b)=>(b[1].rarity??0)-(a[1].rarity??0)||a[1].name.localeCompare(b[1].name,'fr'));
-  const count=(t,pred=()=>true)=>Object.entries(catalogue[t]??{}).filter(([k])=>(t!=='characters'||!hidden(k))&&pred(k)).length;
+  const count=(t,pred=()=>true)=>Object.entries(catalogueOf(t)??{}).filter(([k])=>(t!=='characters'||!hidden(k))&&pred(k)).length;
   const fiveStars=count('weapons',k=>catalogue.weapons[k].rarity===5);
   const summary=[[`${owned.characters.size} / ${count('characters')}`,'personnages possédés'],[data.characters.filter(c=>c.constellation===6).length,'personnages C6'],[`${[...owned.weapons.keys()].filter(k=>catalogue.weapons?.[k]?.rarity===5).length} / ${fiveStars}`,'armes 5★ différentes'],[`${owned.artifacts.size} / ${count('artifacts')}`,'sets d’artéfacts représentés']];
   const pct=Math.round(100*owned[tab].size/Math.max(1,all.length));
@@ -42,6 +46,6 @@ export default function GameCollection({data,catalogue}) {
       <p className="muted">{number(rows.length)} résultat(s) · {pct} % de cette catégorie possédée. {f.minC!=='0'||f.minR!=='1'?'Un filtre de constellation ou de raffinement masque les éléments manquants.':''}</p>
       <div className={s.bar}><i style={{width:pct+'%'}}/></div></div>
     <div className={s.cards} style={{marginTop:16}}>{rows.map(([key,r])=>{const mine=owned[tab].get(key),img=r.portrait??r.image??Object.values(r.pieces??{})[0]?.image;const body=<>{img&&<img src={img} width="72" height="72" alt="" loading="lazy" className={mine?'':s.missing}/>}<strong>{r.name}</strong><small>{'★'.repeat(r.rarity??0)}</small><small>{!mine?'Non possédé':tab==='characters'?`C${mine.constellation} · Niv. ${mine.level}`:tab==='weapons'?`R${mine.refinement}${mine.copies>1?` · ×${mine.copies}`:''}`:`${mine.pieces} pièce(s) · ${mine.maxed} 5★ +20`}</small></>;
-      return tab==='characters'&&mine?<Link key={key} className={`${s.card} elemental-card`} data-element={tab==='characters'?elementName(r.element):undefined} href={'/characters/'+encodeURIComponent(key)}>{body}</Link>:<div key={key} className={`${s.card} elemental-card`} data-element={tab==='characters'?elementName(r.element):undefined}>{body}</div>;})}</div>
+      return tab==='characters'&&mine&&!mine.unscanned?<Link key={key} className={`${s.card} elemental-card`} data-element={tab==='characters'?elementName(r.element):undefined} href={'/characters/'+encodeURIComponent(mine.key)}>{body}</Link>:<div key={key} className={`${s.card} elemental-card`} data-element={tab==='characters'?elementName(r.element):undefined}>{body}</div>;})}</div>
   </section>;
 }

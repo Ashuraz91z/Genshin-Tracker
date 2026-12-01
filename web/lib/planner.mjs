@@ -78,7 +78,7 @@ export function goalPlan(data,catalogue,planner,keys,target,day=new Date().getDa
     if(domain&&(pieces.length<5||pieces.some(a=>critValue(a)<15))){const g=push(artifacts,domain,c.key,{place:domain.split(' : ').pop(),sets:[]});const set=catalogue.artifacts?.[main]?.name??main;if(!g.sets.includes(set))g.sets.push(set);}
   }
   for(const w of weapons){const m=planner.weapons?.[w.key]?.material,info=m&&planner.materialDays[m];if(info)family(push(dated,m,w.location,{kind:'weapon',...info,place:info.domain.split(' : ').pop(),needs:{}}),weaponNeeds(w,planner.weapons[w.key]));}
-  for(const g of Object.values(dated)){const miss=shortfall(g.needs,data.materials).filter(n=>n.missing).map(n=>({...n,rarity:catalogue.materials?.[n.key]?.rarity??0})).sort((a,b)=>b.rarity-a.rarity||b.missing-a.missing);g.short=miss[0]??null;g.tier=domainTier(planner.domainTiers?.[g.domain],g.short?.rarity,rank);delete g.needs;}
+  for(const g of Object.values(dated)){const miss=shortfall(g.needs,data.materials).filter(n=>n.missing).map(n=>({...n,rarity:catalogue.materials?.[n.key]?.rarity??0})).sort((a,b)=>b.rarity-a.rarity||b.missing-a.missing);g.short=miss[0]??null;g.tier=domainTier(planner.domainTiers?.[g.domain],g.short?.rarity,rank);g.estimate=domainEstimate(g.kind,miss,g.tier&&!g.tier[2]?g.tier[0]:null);delete g.needs;}
   for(const g of Object.values(artifacts))g.tier=domainTier(planner.domainTiers?.[g.key],5,rank);
   // À nombre de personnages égal, le plus rare d'abord (c'est lui qui bloque), puis le plus gros manque.
   const byWho=(a,b)=>b.who.length-a.who.length||(b.short?.rarity??0)-(a.short?.rarity??0)||(b.short?.missing??0)-(a.short?.missing??0);
@@ -90,6 +90,17 @@ export function moraNeeds(data,planner,target=goals.all.target,keys) {
   const chars=keys?data.characters.filter(c=>keys.includes(c.key)):data.characters;
   const needed=chars.reduce((sum,c)=>sum+(characterNeeds(c,planner?.characters?.[c.key],target).Mora??0),0),owned=data.materials?.Mora??0;
   return {needed,owned,missing:Math.max(0,needed-owned)};
+}
+// Donjons d'aptitudes et d'armes, épreuve IV : moyenne de matériaux par combat selon la rareté (moyennes communautaires).
+// shortcut: seule l'épreuve IV est chiffrée ; à étendre si les joueurs sous RA 45 en ont besoin.
+const domainDrops={talent:{2:2.2,3:1.97,4:0.23},weapon:{2:2.2,3:2.4,4:0.64,5:0.07}};
+// Manques convertis dans la rareté la plus basse (3 objets donnent 1 objet de la rareté supérieure), puis divisés par ce que rapporte un combat de 20 résine.
+export function domainEstimate(kind,missing=[],tier) {
+  const drops=domainDrops[kind];if(!drops||tier!=='IV'||!missing.length)return null;
+  const low=Math.min(...Object.keys(drops).map(Number)),unit=r=>3**(r-low);
+  const need=missing.reduce((a,m)=>a+m.missing*unit(m.rarity),0),perRun=Object.entries(drops).reduce((a,[r,n])=>a+n*unit(Number(r)),0);
+  if(!need)return null;const runs=Math.ceil(need/perRun);
+  return {runs,resin:runs*20,days:Math.ceil(runs*20/180)};
 }
 // Moyennes genshin-db au niveau du monde 8 (RA 55+). Boss normal : 40 résine ; la résine remonte de 180 par jour.
 export function farmEstimate(sources=[],missing) {

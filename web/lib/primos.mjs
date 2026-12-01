@@ -1,15 +1,16 @@
 // Free primogem income, as editable estimates: amounts change between game versions.
 // kind: per day, per reset on a day of the month, or per 42-day version.
+// Par défaut seules les commissions comptent : le reste ne peut pas être suivi par le scan (retour de Lucas, 01/12/2026).
 export const sources=[
   {id:'commissions',name:'Commissions quotidiennes',amount:60,per:'day',on:true},
   {id:'welkin',name:'Bénédiction de la lune',amount:90,per:'day',on:false},
-  {id:'abyss',name:'Profondeurs spiralées (36 étoiles)',amount:800,per:'month',day:16,on:true},
-  {id:'theater',name:'Théâtre imaginarium',amount:1000,per:'month',day:1,on:true},
-  {id:'stygian',name:'Assaut stygien',amount:450,per:'version',on:true},
-  {id:'version',name:'Maintenance et codes du live',amount:900,per:'version',on:true},
-  {id:'events',name:'Événements et quêtes de version',amount:0,per:'version',on:true},
+  {id:'abyss',name:'Profondeurs spiralées (36 étoiles)',amount:800,per:'month',day:16,on:false},
+  {id:'theater',name:'Théâtre imaginarium',amount:1000,per:'month',day:1,on:false},
+  {id:'stygian',name:'Assaut stygien',amount:450,per:'version',on:false},
+  {id:'version',name:'Maintenance et codes du live',amount:900,per:'version',on:false},
+  {id:'events',name:'Événements et quêtes de version',amount:0,per:'version',on:false},
   {id:'pass',name:'Passe de combat (Hymne gnostique)',amount:680,fates:4,per:'version',on:false},
-  {id:'bargains',name:'Boutique de Paimon (poussière)',amount:0,fates:5,per:'month',day:1,on:true}
+  {id:'bargains',name:'Boutique de Paimon (poussière)',amount:0,fates:5,per:'month',day:1,on:false}
 ];
 const dayMs=864e5;
 // Resets strictly after `from` and up to `to` (inclusive) on a given day of the month.
