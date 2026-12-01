@@ -11,7 +11,7 @@ function validEmail(email) {
 }
 import { Problem, need, validateScan } from './lib/scan.mjs';
 import { billingView } from './lib/billing.mjs';
-import { emptyCustomization, projectInventory, validateArtifactEdit, validateTeam } from './lib/customization.mjs';
+import { emptyCustomization, projectInventory, validateArtifactEdit, validatePrefs, validateTeam } from './lib/customization.mjs';
 export { Problem, validateScan } from './lib/scan.mjs';
 
 export function openStore(path) {
@@ -291,6 +291,12 @@ export function openStore(path) {
     removeTeam(user,id) {
       db.exec('BEGIN IMMEDIATE');
       try{const custom=customization(user.id);need(custom.teams.some(t=>t.id===id),'Équipe introuvable.');custom.teams=custom.teams.filter(t=>t.id!==id);saveCustomization(user.id,custom);db.exec('COMMIT');}
+      catch(error){db.exec('ROLLBACK');throw error;}
+      return this.account(user);
+    },
+    savePrefs(user,input) {
+      const prefs=validatePrefs(input);db.exec('BEGIN IMMEDIATE');
+      try{const custom=customization(user.id);custom.prefs={...custom.prefs,...prefs};saveCustomization(user.id,custom);db.exec('COMMIT');}
       catch(error){db.exec('ROLLBACK');throw error;}
       return this.account(user);
     },

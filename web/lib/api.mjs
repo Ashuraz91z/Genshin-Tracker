@@ -234,6 +234,7 @@ export function createApi({dbPath=resolve('data/tracker.sqlite'),publicUrl='',do
       if(method==='POST' && path==='/api/import'){const u=requireUser();await paid(u.id);const input=await body();input.scanId??=secret();input.capturedAt??=new Date().toISOString();return json(200,store.sync(u.id,'Import manuel',input,undefined,input.replaceInventory===true));}
       if(method==='POST'&&path==='/api/manual-artifacts'){const u=requireUser();await paid(u.id);const input=await body(),catalogue=JSON.parse(await readFile(join(publicDirectory,'assets/catalogue.json'),'utf8'));return json(200,store.saveArtifact(u,input,catalogue));}
       if(method==='DELETE'&&/^\/api\/manual-artifacts\/[^/]+$/.test(path)){const u=requireUser();await paid(u.id);return json(200,store.removeArtifact(u,decodeURIComponent(path.split('/').pop())));}
+      if(method==='POST'&&path==='/api/prefs'){const u=requireUser();return json(200,store.savePrefs(u,await body()));}
       if(method==='POST'&&path==='/api/teams'){const u=requireUser();await paid(u.id);return json(200,store.saveTeam(u,await body()));}
       if(method==='DELETE'&&/^\/api\/teams\/[^/]+$/.test(path)){const u=requireUser();await paid(u.id);return json(200,store.removeTeam(u,decodeURIComponent(path.split('/').pop())));}
       if(method==='POST' && path==='/api/events') {

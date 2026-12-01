@@ -217,3 +217,13 @@ test('a UID already linked to another account ends a trial account and refuses i
   assert.ok(ends('SecondCompte')<=Date.now());assert.ok(ends('PremierCompte')>Date.now());
   assert.equal(db.prepare('SELECT COUNT(*) n FROM uid_conflicts').get().n,1);db.close();
 });
+
+test('pity and Paimon shop month are saved on the account, validated',async t=>{
+  const {request,register}=await setup(t);const cookie=await register('Pity');
+  assert.equal((await request('/api/prefs',{method:'POST',cookie,data:{pity:62,guaranteed:true}})).status,200);
+  const res=await request('/api/prefs',{method:'POST',cookie,data:{shopDone:'2026-12'}});
+  assert.deepEqual(res.body.customizations.prefs,{pity:62,guaranteed:true,shopDone:'2026-12'});
+  assert.deepEqual((await request('/api/account',{cookie})).body.customizations.prefs,{pity:62,guaranteed:true,shopDone:'2026-12'});
+  for(const data of [{pity:90},{pity:'5'},{shopDone:'2026-13'},{other:1}])assert.equal((await request('/api/prefs',{method:'POST',cookie,data})).status,400);
+  assert.equal((await request('/api/prefs',{method:'POST',data:{pity:1}})).status,401);
+});

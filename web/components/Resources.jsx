@@ -1,6 +1,5 @@
 'use client';
 import { number, when } from './Collection';
-import { useEffect, useState } from 'react';
 import { currencyAdvice, moraFloor, monthKey } from '../lib/advice.mjs';
 import { moraNeeds, goals } from '../lib/planner.mjs';
 import usePlanner from './usePlanner';
@@ -11,19 +10,10 @@ import s from './Resources.module.css';
 const items=[['Primogem','Primogemmes','#7cc4ff'],['IntertwinedFate','Pierres de la fatalité','#c9a4ff'],['AcquaintFate','Pierres de la destinée','#ff9fc6'],
   ['MasterlessStarglitter','Astéries libres','#ffd36e'],['MasterlessStardust','Astrions libres','#ff9d6e'],['Mora','Moras','#e7bf7c']];
 
-const shopKey='gt-shop-done';
-// Pity saisie dans la prévision de primogemmes (même navigateur) et mois des échanges à la boutique.
-function useLocal() {
-  const [local,setLocal]=useState({});
-  useEffect(()=>{const read=()=>{try{const p=JSON.parse(localStorage.getItem('gt-primos')??'null');
-    setLocal({wish:p&&p.pity!==undefined?{pity:p.pity,guaranteed:!!p.guaranteed}:undefined,shopDone:localStorage.getItem(shopKey)??undefined});}catch{}};
-    read();window.addEventListener('gt-primos',read);window.addEventListener('storage',read);return()=>{window.removeEventListener('gt-primos',read);window.removeEventListener('storage',read);};},[]);
-  const markShop=()=>{try{localStorage.setItem(shopKey,monthKey());}catch{}setLocal(l=>({...l,shopDone:monthKey()}));};
-  return [local,markShop];
-}
-
-export default function Resources({data}) {
-  const planner=usePlanner(),[local,markShop]=useLocal();
+// prefs : réglages gardés sur le compte (pity saisie dans la prévision de primogemmes, mois des échanges à la boutique).
+export default function Resources({data,prefs={},onPrefs}) {
+  const planner=usePlanner(),markShop=()=>onPrefs?.({shopDone:monthKey()}).catch(()=>{});
+  const local={wish:prefs.pity!==undefined?{pity:prefs.pity,guaranteed:!!prefs.guaranteed}:undefined,shopDone:prefs.shopDone??undefined};
   const profile=data.profile??{},owned=items.filter(([key])=>data.materials?.[key]!==undefined);
   if(!profile.nickname&&!profile.uid&&!owned.length)return null;
   const tips=currencyAdvice(data,local),moraTip=tips.find(t=>t.title==='Réserve de moras basse');

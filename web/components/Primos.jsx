@@ -1,18 +1,23 @@
 'use client';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { number } from './Collection';
 import Select from './Select';
 import { baseRates, featuredFor, forecast, nextBanners, wishesToGuarantee } from '../lib/primos.mjs';
 const key='gt-primos',per={day:'par jour',month:'par mois',version:'par version'};
 const iso=d=>d.toISOString().slice(0,10),long=d=>d.toLocaleDateString('fr-FR',{day:'numeric',month:'long'});
-// ponytail: saved in this browser only; move to account customizations if people want it on every device.
-export default function Primos({scanned}) {
+// Pity et garantie : sur le compte (prefs). Le reste (sources, date visée) reste dans ce navigateur.
+export default function Primos({scanned,prefs={},onPrefs}) {
   const [state,setState]=useState({primos:0,fates:0,pity:0,guaranteed:false,target:'b0',settings:{}});
   useEffect(()=>{try{const saved=JSON.parse(localStorage.getItem(key));if(saved)setState(s=>({...s,...saved}));}catch{}},[]);
   // A new Kamera scan refreshes the current primogems and fates once; manual edits stay until the next scan.
   useEffect(()=>{if(!scanned?.at)return;setState(s=>{if(s.scanAt===scanned.at)return s;
     const next={...s,primos:scanned.primos??s.primos,fates:scanned.fates??s.fates,scanAt:scanned.at};try{localStorage.setItem(key,JSON.stringify(next));}catch{}return next;});},[scanned?.at,scanned?.primos,scanned?.fates]);
-  const save=next=>{setState(next);try{localStorage.setItem(key,JSON.stringify(next));}catch{}window.dispatchEvent(new Event(key));};
+  // Pity du compte prioritaire ; une pity déjà saisie dans ce navigateur est envoyée une fois sur le compte.
+  useEffect(()=>{if(prefs.pity!==undefined)setState(s=>({...s,pity:prefs.pity,guaranteed:!!prefs.guaranteed}));
+    else{try{const saved=JSON.parse(localStorage.getItem(key));if(saved?.pity)onPrefs?.({pity:saved.pity,guaranteed:!!saved.guaranteed}).catch(()=>{});}catch{}}},[prefs.pity,prefs.guaranteed]);
+  const timer=useRef();
+  const save=next=>{setState(next);try{localStorage.setItem(key,JSON.stringify(next));}catch{}
+    if(next.pity!==state.pity||next.guaranteed!==state.guaranteed){clearTimeout(timer.current);timer.current=setTimeout(()=>onPrefs?.({pity:next.pity,guaranteed:next.guaranteed}).catch(()=>{}),600);}};
   const set=(field,value)=>save({...state,[field]:value}),source=(id,field,value)=>save({...state,settings:{...state.settings,[id]:{...state.settings[id],[field]:value}}});
   const banners=nextBanners(),auto=/^b\d$/.test(state.target),target=auto?(banners[state.target[1]]??banners[0]).date:new Date(state.target+'T00:00');
   const up=featuredFor(target);

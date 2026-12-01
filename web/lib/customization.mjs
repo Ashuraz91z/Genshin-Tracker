@@ -4,7 +4,15 @@ export const mainStats={flower:['hp'],plume:['atk'],sands:['hp_','atk_','def_','
 export const substatLimits={hp:2000,atk:150,def:200,hp_:50,atk_:50,def_:60,enerRech_:50,eleMas:160,critRate_:25,critDMG_:50};
 export const minimumSubstats=(rarity,level)=>Math.min(4,Math.max(0,rarity-2)+Math.floor(level/4));
 export const maxArtifactLevel=rarity=>({1:4,2:4,3:12,4:16,5:20})[rarity];
-export const emptyCustomization=()=>({artifacts:[],teams:[]});
+export const emptyCustomization=()=>({artifacts:[],teams:[],prefs:{}});
+// Réglages du joueur gardés sur son compte : pity saisie à la main (le scanner ne la lit pas) et mois des échanges à la Boutique de Paimon.
+export function validatePrefs(input){
+  need(input&&typeof input==='object'&&!Array.isArray(input),'Réglages invalides.');const out={};
+  if('pity' in input){need(Number.isInteger(input.pity)&&input.pity>=0&&input.pity<=89,'Pity : un nombre entre 0 et 89.');out.pity=input.pity;}
+  if('guaranteed' in input){need(typeof input.guaranteed==='boolean','Garantie invalide.');out.guaranteed=input.guaranteed;}
+  if('shopDone' in input){need(input.shopDone===null||/^\d{4}-(0[1-9]|1[0-2])$/.test(input.shopDone),'Mois invalide.');out.shopDone=input.shopDone;}
+  need(Object.keys(out).length>0,'Aucun réglage reçu.');return out;
+}
 // Valeur maximale d'une sous-stat sur un 5★ ; les 4 tirages possibles valent 70, 80, 90 et 100 % de ce maximum.
 // Source : note Obsidian « 11 — Artéfacts, statistiques et paliers » (wiki Genshin, 24 nov. 2026). Mêmes pour tous les joueurs.
 export const substatRolls={hp:298.75,atk:19.45,def:23.15,hp_:5.83,atk_:5.83,def_:7.29,enerRech_:6.48,eleMas:23.31,critRate_:3.89,critDMG_:7.77};
