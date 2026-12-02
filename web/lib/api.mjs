@@ -362,7 +362,7 @@ export function createApi({dbPath=resolve('data/tracker.sqlite'),publicUrl='',do
         }
         throw new Problem('Route introuvable.',404);
       }
-      if(method==='GET' && path==='/api/catalogue')return new Response(await readFile(join(publicDirectory,new URL(request.url).searchParams.get('lang')==='en'?'assets/catalogue.en.json':'assets/catalogue.json')),{headers:{...securityHeaders,'Content-Type':'application/json','Cache-Control':'public,max-age=3600'}});
+      if(method==='GET' && path==='/api/catalogue')return new Response(await (new URL(request.url).searchParams.get('lang')==='en'?readFile(join(publicDirectory,'assets/catalogue.en.json')):readFile(join(publicDirectory,'assets/catalogue.json'))),{headers:{...securityHeaders,'Content-Type':'application/json','Cache-Control':'public,max-age=3600'}});
       if(method==='GET' && path==='/api/download') {
         const info=await stat(/* turbopackIgnore: true */ download).catch(()=>null);
         if(!info?.isFile())throw new Problem('Le paquet Windows n’est pas disponible sur ce serveur.',404);
