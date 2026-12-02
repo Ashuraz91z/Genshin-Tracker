@@ -103,7 +103,7 @@ export function scenarioData(mode,keys,data,catalogue,metadata,planner,options={
     // Le scénario « maximum » ne doit pas être pire que l'inventaire : une pièce réelle remplace le profil farmé si elle a plus de CRIT.
     const upgrade=o.artifacts!=='farmed';
     const owned=upgrade?inventoryPieces(set,mains,data.artifacts,usedPieces):[];
-    const picked=slots.map((s,j)=>{const x=owned[j],f=farmedPiece(set,s,mains[s],key);return x&&(mode==='inventory'||critValue(x.piece)>critValue(f))?x:null;});
+    const picked=slots.map((s,j)=>{const x=owned[j],f=farmedPiece(set,s,mains[s],key);return x&&(mode==='inventory'||(x.a.setKey===set&&critValue(x.piece)>critValue(f)))?x:null;});
     picked.forEach(x=>{if(x){usedPieces.add(x.i);next.artifacts=next.artifacts.filter(a=>a!==copies[x.i]);}});
     next.artifacts.push(...slots.map((s,j)=>picked[j]?{...picked[j].piece,location:key}:farmedPiece(set,s,mains[s],key)));
   }

@@ -11,7 +11,7 @@ import { analyzeTeam, scenarioData, weaponChoices, defaultWeapon } from '../lib/
 // [mode, nom, question, ce qui est pris en compte]
 const tiers=[['current','Aujourd’hui','Ce que fait votre équipe telle qu’elle est.',['Niveaux, aptitudes et constellations scannés','Armes et artéfacts actuellement équipés']],
   ['inventory','Avec ce que vous avez','Ce qu’elle ferait en montant ce que vous possédez déjà, sans nouveau vœu.',['Personnages niveau 90, aptitudes niveau 10','Meilleure arme de votre inventaire, montée au 90','Meilleurs artéfacts de votre inventaire, renforcés (ou farmés si vous n’en avez pas)','Constellations actuelles']],
-  ['ideal','Au maximum du jeu','Son plafond si vous aviez tout : utile pour savoir quoi viser.',['Meilleure arme du jeu pour chacun','Constellations et raffinements réglables ci-dessous','Artéfacts bien farmés (≈ 40 de valeur CRIT par pièce)']]];
+  ['ideal','Au maximum du jeu','Son plafond si vous aviez tout : utile pour savoir quoi viser.',['Meilleure arme du jeu pour chacun','Constellations et raffinements réglables ci-dessous','Artéfacts bien farmés, ou les vôtres s’ils sont meilleurs']]];
 function run(config,iterations,onProgress,t){
   return new Promise((resolve,reject)=>{const w=new Worker('/simulator/worker.js'),timer=setTimeout(()=>{w.terminate();reject(Error(t('Simulation interrompue après 60 secondes.')));},60000);
     w.onerror=e=>{clearTimeout(timer);w.terminate();reject(Error(t('Le moteur n’a pas pu démarrer : {reason}',{reason:e.message??t('navigateur incompatible')})));};

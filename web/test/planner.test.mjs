@@ -82,4 +82,6 @@ test('ideal scenario keeps an owned piece that beats the generic farmed profile'
  const strong={setKey:'GladiatorsFinale',slotKey:'flower',rarity:5,level:20,mainStatKey:'hp',location:'',lock:false,substats:[{key:'critRate_',value:10.5},{key:'critDMG_',value:21}]};
  const d=scenarioData('ideal',['Bennett'],{...data,artifacts:[strong]},catalogue,metadata,planner,{constellation:0});
  assert.ok(d.artifacts.some(a=>a.location==='Bennett'&&a.slotKey==='flower'&&a.substats.some(s=>s.key==='critDMG_'&&s.value===21)),'owned flower kept');
+ const other=scenarioData('ideal',['Bennett'],{...data,artifacts:[{...strong,setKey:'WanderersTroupe'}]},catalogue,metadata,planner,{constellation:0});
+ assert.ok(!other.artifacts.some(a=>a.location==='Bennett'&&a.substats.some(s=>s.key==='critDMG_'&&s.value===21)),'other-set piece not used at maximum');
 });
