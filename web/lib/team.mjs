@@ -90,10 +90,11 @@ export function scenarioData(mode,keys,data,catalogue,metadata,planner,options={
   for(const key of keys.filter(Boolean)){
     const char=next.characters.find(c=>c.key===key);if(!char)continue;const o=options[key]??{};
     Object.assign(char,{level:90,ascension:6,talent:{auto:10,skill:10,burst:10}});
-    if(mode==='ideal')char.constellation=Number(o.constellation??options.constellation??char.constellation);
+    // Le plafond ne descend jamais sous ce que le joueur possède déjà (constellations, raffinement d'une arme qu'il a).
+    if(mode==='ideal')char.constellation=Math.max(char.constellation??0,Number(o.constellation??options.constellation??0));
     const pick=o.weapon?weaponChoices(key,data,catalogue,metadata,mode).find(w=>mode==='ideal'?w.key===o.weapon:String(w.index)===String(o.weapon)):defaultWeapon(key,data,catalogue,metadata,planner,mode,taken);
     next.weapons.forEach(w=>{if(w.location===key)w.location='';});
-    if(pick){if(mode==='ideal')next.weapons.push({key:pick.key,level:90,ascension:6,refinement:Number(o.refinement??options.refinement??1),location:key,lock:false});else{taken.push(pick.index);Object.assign(next.weapons[pick.index],{level:90,ascension:6,location:key});}}
+    if(pick){if(mode==='ideal')next.weapons.push({key:pick.key,level:90,ascension:6,refinement:Math.max(Number(o.refinement??options.refinement??1),...data.weapons.filter(w=>w.key===pick.key).map(w=>w.refinement??1)),location:key,lock:false});else{taken.push(pick.index);Object.assign(next.weapons[pick.index],{level:90,ascension:6,location:key});}}
     const current=data.artifacts.filter(a=>a.location===key),bySlot=Object.fromEntries(slots.map(s=>[s,current.find(a=>a.slotKey===s)]));
     next.artifacts=next.artifacts.filter(a=>a.location!==key);
     const counts={};current.forEach(a=>counts[a.setKey]=(counts[a.setKey]??0)+1);

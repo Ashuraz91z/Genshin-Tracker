@@ -83,5 +83,8 @@ test('ideal scenario keeps an owned piece that beats the generic farmed profile'
  const d=scenarioData('ideal',['Bennett'],{...data,artifacts:[strong]},catalogue,metadata,planner,{constellation:0});
  assert.ok(d.artifacts.some(a=>a.location==='Bennett'&&a.slotKey==='flower'&&a.substats.some(s=>s.key==='critDMG_'&&s.value===21)),'owned flower kept');
  const other=scenarioData('ideal',['Bennett'],{...data,artifacts:[{...strong,setKey:'WanderersTroupe'}]},catalogue,metadata,planner,{constellation:0});
+ const floor=scenarioData('ideal',['Bennett'],{...data,weapons:[{key:'SkywardBlade',level:90,ascension:6,refinement:5,location:'Bennett'}]},catalogue,metadata,planner,{constellation:0,Bennett:{weapon:'SkywardBlade'}});
+ assert.equal(floor.characters.find(c=>c.key==='Bennett').constellation,6,'owned constellations kept at maximum');
+ assert.equal(floor.weapons.find(w=>w.location==='Bennett').refinement,5,'owned refinement kept at maximum');
  assert.ok(!other.artifacts.some(a=>a.location==='Bennett'&&a.substats.some(s=>s.key==='critDMG_'&&s.value===21)),'other-set piece not used at maximum');
 });
