@@ -33,7 +33,7 @@ export default function Primos({scanned,prefs={},onPrefs}) {
     <div className="primos-summary"><strong>{t('≈ {n} vœux',{n:number(f.wishes,t.tag)})}</strong>
       <div className="primos-box"><span className="primos-when"><Icon name="calendar"/>{t(f.days>1?'D’ici le {date} · dans {n} jours':'D’ici le {date} · dans {n} jour',{date:long(target,t.tag),n:f.days})}</span>
         <dl><div><dt>{t('Primogemmes actuelles')}</dt><dd>{number(state.primos,t.tag)}</dd></div>
-          {f.rows.filter(r=>r.on&&r.primos).map(r=><div key={r.id}><dt>{r.id==='commissions'?t('Commissions ({n} / jour)',{n:r.amount}):t(r.name.replace(/ \(.*\)$/,''))}</dt><dd>+ {number(r.primos,t.tag)}</dd></div>)}
+          {f.rows.filter(r=>r.on&&r.primos).map(r=><div key={r.id}><dt>{t(r.name.replace(/ \(.*\)$/,''))}</dt><dd>+ {number(r.primos,t.tag)}</dd></div>)}
           <div className="primos-total"><dt>{t('Total')}</dt><dd>{number(f.totalPrimos,t.tag)}{f.totalFates?t(' + {n} pierres',{n:number(f.totalFates,t.tag)}):''}</dd></div></dl></div>
       <p className={`primos-note ${f.wishes>=need?'primos-ok':''}`}><Icon name={f.wishes>=need?'check':'info'}/><span>{f.wishes>=need?t.rich('5★ de la bannière garanti : il vous faut au pire {n} vœux.',{n:<strong>{need}</strong>}):t.rich('Pas encore garanti : il faut au pire {need} vœux, il en manque {n}.',{need,n:<strong>{need-f.wishes}</strong>})}</span></p></div>
     <details className="primos-settings"><summary>{t('Détail des revenus')}<Icon name="arrow"/></summary>

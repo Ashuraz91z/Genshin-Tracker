@@ -1,8 +1,9 @@
 // Free primogem income, as editable estimates: amounts change between game versions.
 // kind: per day, per reset on a day of the month, or per 42-day version.
-// Par défaut seules les commissions comptent : le reste ne peut pas être suivi par le scan (retour de Lucas, 01/12/2026).
+// Par défaut seuls les revenus quotidiens comptent (quêtes 4 × 10 + récompense de Katheryne 20) : le reste ne peut pas être suivi par le scan (retour de Lucas, 01/12/2026).
 export const sources=[
-  {id:'commissions',name:'Commissions quotidiennes',amount:60,per:'day',on:true},
+  {id:'quests',name:'Quêtes quotidiennes',amount:40,per:'day',on:true},
+  {id:'daily',name:'Récompense quotidienne',amount:20,per:'day',on:true},
   {id:'welkin',name:'Bénédiction de la lune',amount:90,per:'day',on:false},
   {id:'abyss',name:'Profondeurs spiralées (36 étoiles)',amount:800,per:'month',day:16,on:false},
   {id:'theater',name:'Théâtre imaginarium',amount:1000,per:'month',day:1,on:false},

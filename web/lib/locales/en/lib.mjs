@@ -11,7 +11,7 @@ const exact = {
   'beaucoup de personnages utilisables, niveau 80 et aptitudes 6': 'lots of usable characters, level 80 and talents at 6',
 
   // ---- primos.mjs
-  'Commissions quotidiennes': 'Daily Commissions', 'Bénédiction de la lune': 'Blessing of the Welkin Moon', 'Profondeurs spiralées (36 étoiles)': 'Spiral Abyss (36 stars)',
+  'Quêtes quotidiennes': 'Daily Commissions', 'Récompense quotidienne': 'Daily Reward', 'Bénédiction de la lune': 'Blessing of the Welkin Moon', 'Profondeurs spiralées (36 étoiles)': 'Spiral Abyss (36 stars)',
   'Théâtre imaginarium': 'Imaginarium Theater', 'Assaut stygien': 'Stygian Onslaught', 'Maintenance et codes du live': 'Maintenance and livestream codes',
   'Événements et quêtes de version': 'Events and version quests', 'Passe de combat (Hymne gnostique)': 'Battle Pass (Gnostic Hymn)', 'Boutique de Paimon (poussière)': 'Paimon’s Bargains (Stardust)',
   'Nouvelle version': 'New version', 'Phase 2': 'Phase 2', '7.2 · Phase 2': '7.2 · Phase 2',

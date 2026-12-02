@@ -8,12 +8,12 @@ test('primogem forecast counts days, monthly resets and versions', () => {
   const f=forecast({primos:1600,fates:2,target:new Date(2027,0,1),settings:on},new Date(2026,10,19,15));
   assert.equal(f.days,43);
   const by=Object.fromEntries(f.rows.map(r=>[r.id,r]));
-  assert.equal(by.commissions.primos,2580);assert.equal(by.welkin.primos,0);
+  assert.equal(by.quests.primos,1720);assert.equal(by.daily.primos,860);assert.equal(by.welkin.primos,0);
   assert.equal(by.abyss.count,1);assert.equal(by.theater.count,2);assert.equal(by.stygian.count,1);
   assert.equal(by.bargains.fates,10);
   assert.equal(f.wishes,Math.floor(f.totalPrimos/160)+12);
   const plain=forecast({primos:1600,target:new Date(2027,0,1)},new Date(2026,10,19,15));
-  assert.equal(plain.totalPrimos,1600+2580,'by default only daily commissions are counted');
+  assert.equal(plain.totalPrimos,1600+2580,'by default only daily quests and reward are counted');
 });
 import { featuredFor, nextBanners, wishesToGuarantee } from '../lib/primos.mjs';
 test('featured banner lookup returns the ups only inside their dates', () => {
