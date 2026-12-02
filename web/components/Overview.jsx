@@ -20,8 +20,9 @@ export default function Overview({data,catalogue,account,customize,pair,devices,
   const equipment=[['star','5 étoiles',data.artifacts.filter(a=>a.rarity===5).length,'Artéfacts 5★'],['sword','Équipées',data.weapons.filter(w=>w.location).length,'Armes équipées'],['flower','Sets',new Set(data.artifacts.map(a=>a.setKey)).size,'Sets relevés']];
   return <section className={`overview-content ${s.overview}`}>
     <Currencies data={data} prefs={prefs}/>
-    <div className={s.split}><Today data={data} prefs={prefs} onPrefs={onPrefs} farm={farm} catalogue={catalogue}/>
-      <Primos prefs={prefs} onPrefs={onPrefs} scanned={data.materials?.Primogem!==undefined?{primos:data.materials.Primogem,fates:data.materials.IntertwinedFate,at:data.watermarks?.materials??data.profile?.at}:null}/></div>
+    {/* Sans primogemmes relevées, la prévision des vœux n'a rien à montrer : on la retire. */}
+    <div className={`${s.split} ${data.materials?.Primogem===undefined?s.single:''}`}><Today data={data} prefs={prefs} onPrefs={onPrefs} farm={farm} catalogue={catalogue}/>
+      {data.materials?.Primogem!==undefined&&<Primos prefs={prefs} onPrefs={onPrefs} scanned={{primos:data.materials.Primogem,fates:data.materials.IntertwinedFate,at:data.watermarks?.materials??data.profile?.at}}/>}</div>
     <FarmPlan data={data} catalogue={catalogue} farm={farm}/>
     <div className={s.stats}>{stats.map(([icon,count,name,href],i)=><Link href={t.L(href)} className={s.stat} key={name} data-i={i}><span className={s.statIcon}><Icon name={icon}/></span><span><strong>{known?number(count,t.tag):'—'}</strong><small>{t(name)}</small></span></Link>)}</div>
     <div className={s.pair}>
