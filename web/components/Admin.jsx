@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from 'react';
 import styles from './support.module.css';
 import { api, TwoFactor } from './staff';
 import { suspect, toCsv } from './activity.mjs';
+import Icon from './Icon';
 
 const day=864e5,bad=['past_due','unpaid','incomplete'];
 const when=value=>value?new Date(value).toLocaleString('fr-FR',{dateStyle:'short',timeStyle:'short'}):'—';
@@ -17,7 +18,7 @@ function access(u) {
   if(Date.parse(u.trial_ends)>Date.now())return [`Essai · ${Math.ceil((Date.parse(u.trial_ends)-Date.now())/day)} j`,'info'];
   return ['Sans accès','muted'];
 }
-const tabs=[['overview','Vue d’ensemble'],['users','Utilisateurs'],['payments','Paiements'],['problems','Problèmes'],['usage','Utilisation'],['activity','Activité'],['support','Support'],['audit','Journal']];
+const tabs=[['overview','Vue d’ensemble','dashboard'],['users','Utilisateurs','users'],['payments','Paiements','lock'],['problems','Problèmes','info'],['usage','Utilisation','monitor'],['activity','Activité','eye'],['support','Support','bulb'],['audit','Journal','clock']];
 
 export default function Admin() {
   const [data,setData]=useState(null),[error,setError]=useState(null),[tab,setTab]=useState('overview'),[query,setQuery]=useState(''),[filter,setFilter]=useState('all');
@@ -78,12 +79,16 @@ export default function Admin() {
   const search=<input type="search" className={styles.search} value={query} onChange={e=>setQuery(e.target.value)} placeholder="Filtrer par pseudo ou e-mail…" aria-label="Filtrer par pseudo ou e-mail"/>;
   const Status=({u})=>{const [label,tone]=access(u);return <><span className={`${styles.badge} ${styles[tone]}`}>{label}</span>{u.shared_uid&&<span className={`${styles.badge} ${styles.bad}`} title={'UID déjà relié à un autre compte : '+u.shared_uid}>UID partagé</span>}</>;};
 
-  return <div className={styles.adminShell}>
-    <header className={styles.adminHeader}><div><span className="eyebrow">GENSHIN TRACKER</span><h1>Administration</h1></div>
-      <div className={styles.headerActions}><button className="button secondary" disabled={busy} onClick={()=>load().then(()=>say('Données actualisées.'))}>Actualiser</button><Link className="text-button" href="/market">Marketing ↗</Link><Link className="text-button" href="/app">Retour au carnet ↗</Link></div></header>
+  return <div className="app-shell"><aside className="sidebar">
+    <Link className="brand" href="/app"><img src="/assets/mark.svg" width="38" height="38" alt=""/><span>GENSHIN<span className="brand-small">TRACKER</span></span></Link>
+    <div className="sidebar-label">ADMINISTRATION</div>
+    <nav aria-label="Rubriques">{tabs.map(([id,label,icon])=><button key={id} className={`nav-item ${styles.navButton} ${tab===id?'active':''}`} aria-current={tab===id?'page':undefined} onClick={()=>open(id)}><Icon name={icon}/>{label}
+      {id==='payments'&&view.failing.length>0&&<span className={styles.count}>{view.failing.length}</span>}{id==='support'&&view.openTickets>0&&<span className={styles.count}>{view.openTickets}</span>}{id==='problems'&&view.errors24>0&&<span className={styles.count}>{view.errors24}</span>}</button>)}</nav>
+    <div className={styles.sideLinks}><Link className="text-button" href="/market">Marketing ↗</Link><Link className="text-button" href="/app">Retour au carnet ↗</Link></div></aside>
+  <div className="workspace"><header className="topbar"><div className="breadcrumb">Administration <span>/</span><strong>{tabs.find(([id])=>id===tab)[1]}</strong></div>
+    <div className="top-actions"><button className="button secondary" disabled={busy} onClick={()=>load().then(()=>say('Données actualisées.'))}><Icon name="refresh"/>Actualiser</button></div></header>
+  <main className={styles.adminMain}>
     {(!data.stripe||data.stripeError||!data.mail)&&<p className={styles.warning} role="status">{!data.stripe&&'Stripe non configuré : les paiements ne sont pas suivis. '}{data.stripeError&&'Stripe : '+data.stripeError+' '}{!data.mail&&'SMTP non configuré : les réponses au support ne partent pas par e-mail.'}</p>}
-    <div className={styles.tabs} role="tablist" aria-label="Rubriques">{tabs.map(([id,label])=><button key={id} role="tab" aria-selected={tab===id} onClick={()=>open(id)}>{label}
-      {id==='payments'&&view.failing.length>0&&<span className={styles.count}>{view.failing.length}</span>}{id==='support'&&view.openTickets>0&&<span className={styles.count}>{view.openTickets}</span>}{id==='problems'&&view.errors24>0&&<span className={styles.count}>{view.errors24}</span>}</button>)}</div>
 
     {tab==='overview'&&<section className={styles.stack}>
       <div className={styles.kpis}>{[['Comptes',data.users.length,`+${view.new7} cette semaine`],['Visiteurs 7 j',data.visitors?.d7??0,`${data.visitors?.d30??0} sur 30 j`],['Actifs 7 j',view.active7,'ont utilisé le site'],['Abonnés',view.subscribed,`${view.trial} en essai`],
@@ -126,11 +131,11 @@ export default function Admin() {
     {tab==='problems'&&<section className={styles.stack}><div className={styles.toolbar}>{search}</div>
       <section className={styles.card}><h2>Erreurs des 30 derniers jours</h2><p className={styles.muted}>Actions refusées ou en échec côté serveur (dont imports et synchronisations), et erreurs JavaScript dans les navigateurs. Les mauvais mots de passe ne sont pas comptés. Vos propres tests sont exclus.</p>
         {(()=>{const groups=view.groups.filter(g=>match(...g.users,g.name,g.detail));return groups.length?<div className={styles.tableWrap}><table className={styles.table}><thead><tr><th>Où</th><th>Erreur</th><th>Fois</th><th>Qui</th><th>Première</th><th>Dernière</th><th>Statut</th></tr></thead><tbody>
-          {groups.map((g,i)=><tr key={i}><td><span className={styles.badge}>{kindLabel[g.kind]}</span><small>{g.name}</small></td><td>{g.status&&<code>{g.status}</code>} {g.detail??'—'}</td><td>{g.count}</td><td>{[...g.users].join(', ')||'visiteur'}</td><td>{when(g.first)}</td><td>{ago(g.last)}</td>
+          {groups.map((g,i)=><tr key={i}><td><span className={styles.badge}>{kindLabel[g.kind]}</span><small>{g.name}</small></td><td>{g.status&&<code>{g.status}</code>} {g.detail??'—'}</td><td>{g.count}</td><td className={styles.nowrap}>{[...g.users].join(', ')||'visiteur'}</td><td className={styles.nowrap}>{when(g.first)}</td><td className={styles.nowrap}>{ago(g.last)}</td>
             <td><span className={`${styles.badge} ${g.state==='fixed'?styles.ok:styles.bad}`}>{{open:'Ouverte',fixed:'Corrigée',back:'Réapparue'}[g.state]}</span><br/><button className="text-button" disabled={busy} onClick={()=>fixError(g,g.state!=='fixed')}>{g.state==='fixed'?'Rouvrir':'Marquer corrigée'}</button></td></tr>)}</tbody></table></div>:<p className={styles.empty}>Rien à signaler.</p>;})()}</section>
       <section className={styles.card}><h2>Scans et imports à vérifier</h2><p className={styles.muted}>Relevés reçus avec des erreurs de lecture, des artéfacts rejetés ou des catégories ignorées.</p>
-        {(()=>{const scans=data.scans.filter(s=>match(s.user,s.device));return scans.length?<div className={styles.tableWrap}><table className={styles.table}><thead><tr><th>Reçu</th><th>Compte</th><th>Source</th><th>Reçu</th><th>Problèmes</th></tr></thead><tbody>
-          {scans.map((s,i)=><tr key={i}><td>{when(s.received)}</td><td>{s.user??'compte supprimé'}</td><td>{s.device}<small>{s.status}</small></td><td>{Object.entries(s.counts).map(([k,v])=>`${k} ${v}`).join(' · ')}</td><td>{s.issues.join(' · ')}{s.sample.map((e,j)=><small key={j}>{typeof e==='string'?e:JSON.stringify(e).slice(0,160)}</small>)}</td></tr>)}</tbody></table></div>:<p className={styles.empty}>Aucun scan problématique.</p>;})()}</section>
+        {(()=>{const scans=data.scans.filter(s=>match(s.user,s.device));return scans.length?<div className={styles.tableWrap}><table className={styles.table}><thead><tr><th>Reçu</th><th>Compte</th><th>Source</th><th>Contenu</th><th>Problèmes</th></tr></thead><tbody>
+          {scans.map((s,i)=><tr key={i}><td className={styles.nowrap}>{when(s.received)}</td><td className={styles.nowrap}>{s.user??'compte supprimé'}</td><td className={styles.nowrap}>{s.device}<small>{s.status}</small></td><td>{Object.entries(s.counts).map(([k,v])=>`${k} ${v}`).join(' · ')}</td><td>{s.issues.join(' · ')}{s.sample.map((e,j)=><small key={j}>{typeof e==='string'?e:JSON.stringify(e).slice(0,160)}</small>)}</td></tr>)}</tbody></table></div>:<p className={styles.empty}>Aucun scan problématique.</p>;})()}</section>
     </section>}
 
     {tab==='usage'&&<section className={styles.stack}>
@@ -171,5 +176,5 @@ export default function Admin() {
       </>:<p className={styles.empty}>Choisissez une demande.</p>}</section>
     </section>}
     {notice&&<div className={`toast ${notice.error?'error':''}`} role="status" aria-live="polite">{notice.text}</div>}
-  </div>;
+  </main></div></div>;
 }
