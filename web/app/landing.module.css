@@ -35,7 +35,7 @@
 .visual :global(.landing-hero-fan .character-card:nth-child(2)){position:relative;z-index:1;transform:translateY(-8px)}
 .visual :global(.landing-hero-fan .character-card:nth-child(3)){transform:translate(-22%,26px) rotate(7deg)}
 .visual :global(.landing-hero-fan .character-card:hover){z-index:2;transform:translateY(-18px);box-shadow:0 30px 60px #05091a8c}
-.visual :global(.landing-hero-cards>p){font-size:12px;color:var(--muted);text-align:center;max-width:40ch}
+.visual :global(.landing-hero-cards>p){margin:40px 0 0;font-size:12px;color:var(--muted);text-align:center;max-width:40ch}
 /* The one authored moment: the cards deal out from a stack on load. */
 @media(prefers-reduced-motion:no-preference){
   .visual :global(.landing-hero-fan .character-card){animation:deal .9s cubic-bezier(.16,1,.3,1) backwards}
