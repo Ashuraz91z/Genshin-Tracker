@@ -100,10 +100,12 @@ export function scenarioData(mode,keys,data,catalogue,metadata,planner,options={
     const set=o.set||Object.entries(counts).filter(([s])=>metadata.artifacts[s]).sort((a,b)=>b[1]-a[1])[0]?.[0]||'GladiatorsFinale';
     const element=elementDmg[elementName(catalogue.characters?.[key]?.element)]??'atk_';
     const mains={flower:'hp',plume:'atk',sands:bySlot.sands?.mainStatKey??'atk_',goblet:bySlot.goblet?.mainStatKey??element,circlet:bySlot.circlet?.mainStatKey??'critRate_'};
-    const upgrade=mode==='inventory'&&o.artifacts!=='farmed';
+    // Le scénario « maximum » ne doit pas être pire que l'inventaire : une pièce réelle remplace le profil farmé si elle a plus de CRIT.
+    const upgrade=o.artifacts!=='farmed';
     const owned=upgrade?inventoryPieces(set,mains,data.artifacts,usedPieces):[];
-    owned.forEach(x=>{if(x){usedPieces.add(x.i);next.artifacts=next.artifacts.filter(a=>a!==copies[x.i]);}});
-    next.artifacts.push(...slots.map((s,j)=>owned[j]?{...owned[j].piece,location:key}:farmedPiece(set,s,mains[s],key)));
+    const picked=slots.map((s,j)=>{const x=owned[j],f=farmedPiece(set,s,mains[s],key);return x&&(mode==='inventory'||critValue(x.piece)>critValue(f))?x:null;});
+    picked.forEach(x=>{if(x){usedPieces.add(x.i);next.artifacts=next.artifacts.filter(a=>a!==copies[x.i]);}});
+    next.artifacts.push(...slots.map((s,j)=>picked[j]?{...picked[j].piece,location:key}:farmedPiece(set,s,mains[s],key)));
   }
   return next;
 }
