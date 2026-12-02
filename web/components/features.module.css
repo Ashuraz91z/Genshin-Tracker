@@ -128,3 +128,14 @@
 .pin[aria-pressed=true]{border-style:solid;border-color:color-mix(in srgb,#f5b942 55%,transparent);background:color-mix(in srgb,#f5b942 16%,transparent);color:color-mix(in srgb,#f5b942 70%,var(--text))}
 .avoid{justify-self:start;display:block;margin-top:6px;padding:4px 8px;border-radius:8px;font-size:12px;line-height:1.45;font-weight:700;color:var(--red);background:color-mix(in srgb,#ff6b6b 18%,transparent);border:1px solid color-mix(in srgb,#ff6b6b 35%,transparent)}
 .farmList small.avoid{color:var(--red)}
+
+/* Les 3 niveaux de dégâts d'une équipe (TeamInsights) */
+.levelsIntro{margin:18px 0 4px}.levelsIntro h3{margin:0;font-size:16px}.levelsIntro p{margin:4px 0 0;color:var(--muted);font-size:13px;max-width:70ch}
+.levels{list-style:none;padding:0;margin:14px 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.level{padding:18px;border:1px solid var(--border);border-radius:16px;background:var(--input);display:grid;gap:14px;align-content:start}
+.levelHead{display:flex;gap:12px;align-items:flex-start}.levelHead h4{margin:0;font-size:15px}.levelHead p{margin:2px 0 0;color:var(--muted);font-size:12px;line-height:1.5}
+.levelNum{flex-shrink:0;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--gold);color:var(--bg);font-weight:700;font-size:13px}
+.levelValue{display:grid;gap:2px}.levelValue strong{font-size:26px;font-variant-numeric:tabular-nums}.levelValue small{color:var(--muted);font-size:12px}
+.levelValue .levelEmpty{font-size:15px;color:var(--muted);font-weight:600}
+.levelFacts{border-top:1px solid var(--line);padding-top:12px}.levelFacts>span{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.levelFacts ul{margin:6px 0 0;padding-left:18px;font-size:12px;line-height:1.55;color:var(--text)}
