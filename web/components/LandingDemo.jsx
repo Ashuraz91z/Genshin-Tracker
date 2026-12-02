@@ -9,20 +9,21 @@ import { CharacterCard } from './Collection';
 import { useT } from './useLocale';
 import { characterEquipment } from '../lib/collection.mjs';
 import { defaultRotation } from '../lib/simulation.mjs';
-import { demoData, demoCatalogue } from '../lib/demo-account.mjs';
+import { demoData, demoCatalogue as demoCatalogueFr, demoCatalogueEn } from '../lib/demo-account.mjs';
 
 const pickEvent = 'landing-demo:character';
 const demoTeamsFr = [{ id: 'hydro', name: 'Neuvillette Hydro', characters: ['Neuvillette', 'Furina', 'Zhongli', 'Bennett'] }, { id: 'vape', name: 'Mavuika vaporisation', characters: ['Mavuika', 'Furina', 'Bennett', 'Clorinde'] }];
-const card = (key, onClick) => { const character = demoData.characters.find(c => c.key === key); return <CharacterCard key={key} character={character} reference={demoCatalogue.characters[key]} equipment={characterEquipment(demoData, demoCatalogue, key)} onClick={onClick} />; };
+const card = (key, onClick, demoCatalogue) => { const character = demoData.characters.find(c => c.key === key); return <CharacterCard key={key} character={character} reference={demoCatalogue.characters[key]} equipment={characterEquipment(demoData, demoCatalogue, key)} onClick={onClick} />; };
 
 // Hero: three real character cards. A click opens that character in the demo below.
 export function HeroCards({ hint }) {
+  const demoCatalogue = useT().locale === 'en' ? demoCatalogueEn : demoCatalogueFr;
   const open = key => window.dispatchEvent(new CustomEvent(pickEvent, { detail: key }));
-  return <div className="landing-hero-cards"><div className="landing-hero-fan">{['Mavuika', 'Furina', 'Arlecchino'].map(key => card(key, () => open(key)))}</div><p>{hint}</p></div>;
+  return <div className="landing-hero-cards"><div className="landing-hero-fan">{['Mavuika', 'Furina', 'Arlecchino'].map(key => card(key, () => open(key), demoCatalogue))}</div><p>{hint}</p></div>;
 }
 
 export default function LandingDemo({ tabs, note, more, less }) {
-  const t0 = useT(), demoTeams = demoTeamsFr.map(x => ({ ...x, name: t0(x.name) }));
+  const t0 = useT(), demoCatalogue = t0.locale === 'en' ? demoCatalogueEn : demoCatalogueFr, demoTeams = demoTeamsFr.map(x => ({ ...x, name: t0(x.name) }));
   const root = useRef(null), pick = useRef(null), [near, setNear] = useState(false), [tab, setTab] = useState('farm'), [open, setOpen] = useState(false), [picked, setPicked] = useState('Furina');
   const [catalogue, setCatalogue] = useState(null), [metadata, setMetadata] = useState(null), [draft, setDraft] = useState({ ...demoTeams[0], duration: 20, enemyLevel: 100, resistance: 10, iterations: 100, rotation: '', energy: 'normal' });
   useEffect(() => {
@@ -52,7 +53,7 @@ export default function LandingDemo({ tabs, note, more, less }) {
     <p className="landing-demo-text">{current.text}</p>
     <div className="landing-demo-stage" data-open={open} id="demo-panel" role="tabpanel" aria-labelledby={'demo-tab-' + tab} onClickCapture={stay}>
       {tab === 'farm' && (catalogue ? <FarmToday data={demoData} catalogue={catalogue} teams={demoTeams} /> : <div className="landing-demo-loading" aria-busy="true" />)}
-      {tab === 'characters' && <><div className="characters-grid">{demoData.characters.map(c => <div key={c.key} className={c.key === picked ? 'landing-demo-picked' : undefined}>{card(c.key, () => show(c.key))}</div>)}</div>
+      {tab === 'characters' && <><div className="characters-grid">{demoData.characters.map(c => <div key={c.key} className={c.key === picked ? 'landing-demo-picked' : undefined}>{card(c.key, () => show(c.key), demoCatalogue)}</div>)}</div>
         <div className="panel landing-demo-equipment"><CharacterEquipment data={demoData} catalogue={demoCatalogue} characterKey={picked} onEdit={() => {}} /></div></>}
       {tab === 'teams' && <TeamInsights draft={draft} data={demoData} catalogue={catalogue ?? demoCatalogue} metadata={metadata} />}
     </div>
