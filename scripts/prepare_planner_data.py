@@ -1,6 +1,7 @@
 """Génère web/public/assets/planner.json depuis un checkout genshin-db :
 coûts d'élévation/aptitudes, jours des donjons, donjons d'artéfacts et ennemis qui donnent chaque matériau.
-Usage : python3 scripts/prepare_planner_data.py /chemin/vers/genshin-db"""
+Usage : python3 scripts/prepare_planner_data.py /chemin/vers/genshin-db [en]
+(en : écrit planner.en.json avec les noms anglais.)"""
 import importlib.util
 import json
 import subprocess
@@ -12,6 +13,8 @@ root = Path(__file__).resolve().parents[1]
 spec = importlib.util.spec_from_file_location('reference', root / 'scripts/prepare_french_data.py')
 ref = importlib.util.module_from_spec(spec); spec.loader.exec_module(ref)
 data = Path(sys.argv[1]) / 'src/data'
+english = sys.argv[2:] == ['en']
+lang = 'English' if english else 'French'  # langue des noms affichés (donjons, régions, ennemis)
 days = {'Sunday': 0, 'Monday': 1, 'Tuesday': 2, 'Wednesday': 3, 'Thursday': 4, 'Friday': 5, 'Saturday': 6}
 
 
@@ -23,7 +26,7 @@ def costs(items):
     return [{'key': ref.good(i['name']), 'count': i['count']} for i in items if 'count' in i]
 
 
-materials, fr_materials = load('English', 'materials'), load('French', 'materials')
+materials, fr_materials = load('English', 'materials'), load(lang, 'materials')
 domains = {}
 for stem, m in materials.items():
     if m.get('daysOfWeek') and m.get('dropDomainName'):
@@ -48,7 +51,7 @@ for w in load('English', 'weapons').values():
     weapons[ref.good(w['name'])] = {'ascension': asc, 'baseAtk': round(w.get('baseAtkValue', 0), 1), 'substat': w.get('mainStatType', ''),
                                     'material': next((i['key'] for lvl in asc for i in lvl if i['key'] in domains), None)}
 
-artifact_domains, fr_domains = {}, load('French', 'domains')
+artifact_domains, fr_domains = {}, load(lang, 'domains')
 for stem, d in load('English', 'domains').items():
     if d.get('domainText') != 'Artifacts':
         continue
@@ -59,7 +62,7 @@ for stem, d in load('English', 'domains').items():
 
 # Qui le donne (count = moyenne par ennemi/combat, mesurée par genshin-db au niveau du monde 8).
 used = {i['key'] for e in [*characters.values(), *weapons.values()] for lvl in e['ascension'] + e.get('talents', []) for i in lvl}
-drops, fr_enemies = {}, load('French', 'enemies')
+drops, fr_enemies = {}, load(lang, 'enemies')
 for stem, e in load('English', 'enemies').items():
     weekly = any(r['name'] == 'Dream Solvent' for r in e.get('rewardPreview', []))  # seuls les boss hebdo en donnent
     for r in e.get('rewardPreview', []):
@@ -112,6 +115,8 @@ tiers = {k: sorted(v, key=lambda x: x[1]) for k, v in tiers.items()}
 # fleurs trompeuses). Les agents des Fatui ou les pilleurs de trésors n'y sont pas insensibles : ils ne comptent pas.
 immune = ('Slime', 'Abyss Mage', 'Hypostasis', 'Specter', 'Cicin', 'Whopperflower')
 element_fr = {'Pyro': 'Pyro', 'Hydro': 'Hydro', 'Anemo': 'Anémo', 'Electro': 'Électro', 'Cryo': 'Cryo', 'Geo': 'Géo', 'Dendro': 'Dendro'}
+if english:
+    element_fr = {e: e for e in element_fr}
 foes = {}
 for stem, d in load('English', 'domains').items():
     fr = fr_domains.get(stem, d)
@@ -128,5 +133,5 @@ for v in foes.values():
 
 out = {'domainPlaces': places, 'domainTiers': tiers, 'materialDays': domains, 'characters': characters, 'weapons': weapons,
        'artifactDomains': {k: sorted(v) for k, v in artifact_domains.items()}, 'drops': material_info, 'domainFoes': foes}
-(root / 'web/public/assets/planner.json').write_text(json.dumps(out, ensure_ascii=False, separators=(',', ':')))
+(root / f"web/public/assets/planner{'.en' if english else ''}.json").write_text(json.dumps(out, ensure_ascii=False, separators=(',', ':')))
 print(len(characters), 'personnages,', len(weapons), 'armes,', len(domains), 'matériaux de donjon,', len(artifact_domains), 'sets')

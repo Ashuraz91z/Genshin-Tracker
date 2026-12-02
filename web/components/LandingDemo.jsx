@@ -6,12 +6,13 @@ import FarmToday from './FarmToday';
 import TeamInsights from './TeamInsights';
 import CharacterEquipment from './CharacterEquipment';
 import { CharacterCard } from './Collection';
+import { useT } from './useLocale';
 import { characterEquipment } from '../lib/collection.mjs';
 import { defaultRotation } from '../lib/simulation.mjs';
 import { demoData, demoCatalogue } from '../lib/demo-account.mjs';
 
 const pickEvent = 'landing-demo:character';
-const demoTeams = [{ id: 'hydro', name: 'Neuvillette Hydro', characters: ['Neuvillette', 'Furina', 'Zhongli', 'Bennett'] }, { id: 'vape', name: 'Mavuika vaporisation', characters: ['Mavuika', 'Furina', 'Bennett', 'Clorinde'] }];
+const demoTeamsFr = [{ id: 'hydro', name: 'Neuvillette Hydro', characters: ['Neuvillette', 'Furina', 'Zhongli', 'Bennett'] }, { id: 'vape', name: 'Mavuika vaporisation', characters: ['Mavuika', 'Furina', 'Bennett', 'Clorinde'] }];
 const card = (key, onClick) => { const character = demoData.characters.find(c => c.key === key); return <CharacterCard key={key} character={character} reference={demoCatalogue.characters[key]} equipment={characterEquipment(demoData, demoCatalogue, key)} onClick={onClick} />; };
 
 // Hero: three real character cards. A click opens that character in the demo below.
@@ -21,6 +22,7 @@ export function HeroCards({ hint }) {
 }
 
 export default function LandingDemo({ tabs, note, more, less }) {
+  const t0 = useT(), demoTeams = demoTeamsFr.map(x => ({ ...x, name: t0(x.name) }));
   const root = useRef(null), pick = useRef(null), [near, setNear] = useState(false), [tab, setTab] = useState('farm'), [open, setOpen] = useState(false), [picked, setPicked] = useState('Furina');
   const [catalogue, setCatalogue] = useState(null), [metadata, setMetadata] = useState(null), [draft, setDraft] = useState({ ...demoTeams[0], duration: 20, enemyLevel: 100, resistance: 10, iterations: 100, rotation: '', energy: 'normal' });
   useEffect(() => {
@@ -36,7 +38,7 @@ export default function LandingDemo({ tabs, note, more, less }) {
   useEffect(() => {
     if (!near) return;
     let alive = true;
-    fetch('/assets/catalogue.json').then(r => r.json()).then(c => alive && setCatalogue(c)).catch(() => {});
+    fetch(t0.locale === 'en' ? '/assets/catalogue.en.json' : '/assets/catalogue.json').then(r => r.json()).then(c => alive && setCatalogue(c)).catch(() => {});
     fetch('/simulator/data.json').then(r => r.json()).then(m => { if (!alive) return; setMetadata(m); setDraft(d => ({ ...d, rotation: defaultRotation(d.characters, m) })); }).catch(() => {});
     return () => { alive = false; };
   }, [near]);

@@ -3,6 +3,7 @@ import { headers } from 'next/headers';
 import Icon from '../components/Icon';
 import LandingDemo, { HeroCards } from '../components/LandingDemo';
 import LegalLinks from '../components/LegalLinks';
+import LanguageSwitch from '../components/LanguageSwitch';
 import styles from './landing.module.css';
 import { plans as allPlans, included as includedFr } from '../lib/plans.mjs';
 import { localeFromHeaders, localePath } from '../lib/i18n.mjs';
@@ -140,7 +141,7 @@ export default async function Page() {
   return <div className={styles.landing}>
     <script nonce={nonce} type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd }} />
     <a className="skip" href="#contenu">{c.skip}</a>
-    <header className={styles.header}><Link href={L('/')} className={styles.brand} aria-label={c.brandAria}><img src="/assets/mark.svg" width="36" height="36" alt="" /><span>GENSHIN<small>TRACKER</small></span></Link><nav aria-label={c.navAria}><a href="#possibilites">{c.nav.possibilities}</a><a href="#comment">{c.nav.how}</a><a href="#tarifs">{c.nav.pricing}</a><Link href={L('/roadmap')}>{c.nav.roadmap}</Link></nav><div className={styles.headerActions}><Link href={L('/app?connexion')} className="text-button">{c.login}</Link><Link href={L('/app')} className="button primary">{c.trial} <Icon name="chevron" /></Link></div></header>
+    <header className={styles.header}><Link href={L('/')} className={styles.brand} aria-label={c.brandAria}><img src="/assets/mark.svg" width="36" height="36" alt="" /><span>GENSHIN<small>TRACKER</small></span></Link><nav aria-label={c.navAria}><a href="#possibilites">{c.nav.possibilities}</a><a href="#comment">{c.nav.how}</a><a href="#tarifs">{c.nav.pricing}</a><Link href={L('/roadmap')}>{c.nav.roadmap}</Link></nav><div className={styles.headerActions}><LanguageSwitch/><Link href={L('/app?connexion')} className="text-button">{c.login}</Link><Link href={L('/app')} className="button primary">{c.trial} <Icon name="chevron" /></Link></div></header>
     <main id="contenu" className={styles.main}>
       <section className={styles.hero} aria-labelledby="hero-title"><div className={styles.copy}><h1 id="hero-title">{c.heroTitle}</h1><p>{c.heroText}</p><div className={styles.actions}><Link href={L('/app')} className="button primary">{c.heroCta} <Icon name="chevron" /></Link><a href="#tarifs" className="text-button">{c.seePricing}</a></div><small>{c.heroSmall}</small></div><div className={styles.visual}><HeroCards hint={c.heroHint} /></div></section>
       <section id="possibilites" className={styles.demoSection} aria-labelledby="demo-title"><div id="demo" className={styles.demoIntro}><h2 id="demo-title">{c.demoTitle}</h2><p>{c.demoText}</p></div><LandingDemo tabs={demoTabs} note={c.demoNote} more={c.demoMore} less={c.demoLess} /></section>
