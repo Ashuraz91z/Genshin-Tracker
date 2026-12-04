@@ -14,67 +14,62 @@ struct GenshinTrackerApp: App {
             RootView()
                 .environment(model)
                 .tint(Theme.gold)
-                .preferredColorScheme(.dark)
-                .environment(\.locale, french)
+                .preferredColorScheme(model.appearance.scheme)
+                .environment(\.locale, model.language.locale)
+                .id(model.language)
+                .onOpenURL { url in model.resetToken = resetToken(in: url) ?? model.resetToken }
         }
     }
 }
 
-enum Theme {
-    static let night = Color(hex: 0x152238)   // fond du site
-    static let card = Color(hex: 0x1e2f4d)
-    static let gold = Color(hex: 0xe7bf7c)    // accent du site
-    static let urgent = Color(hex: 0xf87171)
-    static func rarity(_ rarity: Int?) -> Color {
-        switch rarity {
-        case 5: Color(hex: 0xc8924a)
-        case 4: Color(hex: 0x8b6cc9)
-        case 3: Color(hex: 0x4a83b8)
-        default: Color.white.opacity(0.12)
-        }
-    }
-}
-
-extension Color {
-    init(hex: UInt32) {
-        self.init(red: Double((hex >> 16) & 0xff) / 255, green: Double((hex >> 8) & 0xff) / 255, blue: Double(hex & 0xff) / 255)
-    }
-}
-
-extension View {
-    /// Fond bleu nuit du site derrière les listes et les barres.
-    func screenBackground() -> some View {
-        scrollContentBackground(.hidden)
-            .background(Theme.night.ignoresSafeArea())
-            .toolbarBackground(Theme.night, for: .navigationBar)
-    }
+/// Jeton d'un lien « /mot-de-passe?token=… » (lien universel du site ou schéma genshintracker://).
+func resetToken(in url: URL) -> String? {
+    let parts = URLComponents(url: url, resolvingAgainstBaseURL: false)
+    guard url.path.hasSuffix("mot-de-passe") || url.host == "mot-de-passe" else { return nil }
+    return parts?.queryItems?.first { $0.name == "token" }?.value
 }
 
 struct RootView: View {
     @Environment(AppModel.self) private var model
 
     var body: some View {
+        @Bindable var model = model
         Group {
             if !model.signedIn {
                 LoginView()
             } else if let account = model.account {
                 if account.locked { LockedView() } else { MainTabs() }
             } else if let error = model.loadError {
-                StatusView(symbol: "icon-refresh", title: "Impossible de charger votre carnet", message: error) {
-                    Button("Réessayer") { Task { await model.refresh() } }.buttonStyle(.borderedProminent)
-                    Button("Se déconnecter", role: .destructive) { Task { await model.logout() } }
+                StatusView(symbol: "icon-refresh", title: t("Impossible de charger votre carnet"), message: error) {
+                    Button(t("Réessayer")) { Task { await model.refresh() } }.buttonStyle(.borderedProminent)
+                    Button(t("Se déconnecter"), role: .destructive) { Task { await model.logout() } }
                 }
             } else {
-                ProgressView("Chargement de votre carnet…")
+                ProgressView(t("Ouverture de votre carnet…"))
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
         }
         .background(Theme.night.ignoresSafeArea())
         .task { await model.start() }
-        .alert("Une erreur est survenue", isPresented: Binding(get: { model.notice != nil }, set: { if !$0 { model.notice = nil } })) {
+        .alert(t("Une erreur est survenue"), isPresented: Binding(get: { model.notice != nil }, set: { if !$0 { model.notice = nil } })) {
             Button("OK", role: .cancel) {}
         } message: {
             Text(model.notice ?? "")
+        }
+        .overlay(alignment: .bottom) {
+            if let toast = model.toast {
+                Text(toast)
+                    .font(.subheadline)
+                    .padding(.horizontal, 16).padding(.vertical, 12)
+                    .background(Capsule().fill(Theme.card).shadow(radius: 8))
+                    .padding(.bottom, 90).padding(.horizontal)
+                    .transition(.move(edge: .bottom).combined(with: .opacity))
+                    .accessibilityAddTraits(.isStaticText)
+            }
+        }
+        .animation(.easeOut(duration: 0.25), value: model.toast)
+        .sheet(isPresented: Binding(get: { model.resetToken != nil }, set: { if !$0 { model.resetToken = nil } })) {
+            ResetPasswordView(token: model.resetToken ?? "")
         }
     }
 }
@@ -85,27 +80,35 @@ struct MainTabs: View {
     var body: some View {
         @Bindable var model = model
         TabView(selection: $model.tab) {
-            HomeView().tabItem { Label("Accueil", image: "icon-dashboard") }.tag(Tab.home)
-            CharactersView().tabItem { Label("Personnages", image: "icon-users") }.tag(Tab.characters)
-            InventoryView().tabItem { Label("Inventaire", image: "icon-box") }.tag(Tab.inventory)
-            PrimosView().tabItem { Label("Primos", image: "icon-star") }.tag(Tab.primos)
-            SettingsView().tabItem { Label("Réglages", image: "icon-settings") }.tag(Tab.settings)
+            HomeView().tabItem { Label(t("Accueil"), image: "icon-dashboard") }.tag(AppTab.home)
+            CharactersView().tabItem { Label(t("Personnages"), image: "icon-users") }.tag(AppTab.characters)
+            TeamsView().tabItem { Label(t("Équipes"), image: "icon-sword") }.tag(AppTab.teams)
+            InventoryView().tabItem { Label(t("Inventaire"), image: "icon-box") }.tag(AppTab.inventory)
+            MoreView().tabItem { Label(t("Plus"), image: "icon-settings") }.tag(AppTab.more)
         }
+        .modifier(SidebarOnPad())
         .toolbarBackground(Theme.night, for: .tabBar)
         .toolbarBackground(.visible, for: .tabBar)
     }
 }
 
-/// Compte sans essai ni abonnement actif : l'API ne renvoie pas l'inventaire. Rien à acheter dans l'app.
+/// Barre latérale sur iPad (iOS 18 et plus), barre d'onglets sur iPhone.
+private struct SidebarOnPad: ViewModifier {
+    func body(content: Content) -> some View {
+        if #available(iOS 18.0, *) { content.tabViewStyle(.sidebarAdaptable) } else { content }
+    }
+}
+
+/// Compte sans essai ni abonnement actif : l'API ne renvoie pas l'inventaire.
+/// Aucun achat ni lien d'achat dans l'app (règles de l'App Store) : l'accès se gère sur le site.
 struct LockedView: View {
     @Environment(AppModel.self) private var model
 
     var body: some View {
-        StatusView(symbol: "icon-lock", title: "Accès au carnet suspendu",
-                   message: "L’essai gratuit de ce compte est terminé et aucun abonnement n’est actif. La gestion du compte se fait sur genshin-tracker.com.") {
-            Link("Ouvrir genshin-tracker.com", destination: API.page("/parametres")).buttonStyle(.borderedProminent)
-            Button("Actualiser") { Task { await model.refresh() } }.buttonStyle(.bordered)
-            Button("Se déconnecter", role: .destructive) { Task { await model.logout() } }
+        StatusView(symbol: "icon-lock", title: t("Accès au carnet suspendu"),
+                   message: t("L’essai gratuit de ce compte est terminé et aucun abonnement n’est actif. Vos personnages, équipements et équipes sont conservés. L’accès se gère sur le site Genshin Tracker.")) {
+            Button(t("Actualiser")) { Task { await model.refresh() } }.buttonStyle(.borderedProminent)
+            Button(t("Se déconnecter"), role: .destructive) { Task { await model.logout() } }
         }
     }
 }
@@ -115,16 +118,32 @@ struct LockedView: View {
 /// Image servie par le site, avec une place réservée pendant le chargement.
 struct RemoteImage: View {
     let path: String?
+    var grayscale = false
 
     var body: some View {
         AsyncImage(url: API.asset(path)) { phase in
             if let image = phase.image {
-                image.resizable().scaledToFit()
+                image.resizable().scaledToFit().grayscale(grayscale ? 1 : 0).opacity(grayscale ? 0.5 : 1)
             } else {
-                Color.white.opacity(0.06)
+                Color.primary.opacity(0.06)
             }
         }
         .accessibilityHidden(true)
+    }
+}
+
+/// Portrait rond d'un personnage.
+struct Portrait: View {
+    let key: String
+    var size: CGFloat = 36
+    var grayscale = false
+    @Environment(AppModel.self) private var model
+
+    var body: some View {
+        RemoteImage(path: model.catalogue.characters[key]?.portrait, grayscale: grayscale)
+            .frame(width: size, height: size)
+            .background(Theme.rarity(model.catalogue.characters[key]?.rarity).opacity(0.45))
+            .clipShape(Circle())
     }
 }
 
@@ -158,15 +177,18 @@ extension StatusView where Actions == EmptyView {
     }
 }
 
-/// Aucun relevé Kamera encore reçu sur ce compte.
+/// Aucun relevé encore reçu sur ce compte.
 struct NoScanView: View {
+    @Environment(AppModel.self) private var model
+
     var body: some View {
         ContentUnavailableView {
-            Label("Pas encore de relevé", image: "icon-box")
+            Label(t("Pas encore de relevé"), image: "icon-box")
         } description: {
-            Text("Vos personnages, armes et artéfacts apparaîtront ici après votre premier scan avec Kamera FR (application Windows), à relier depuis le site.")
+            Text(t("Vos personnages, armes et artéfacts apparaîtront ici après votre premier scan avec Kamera FR (application Windows), ou après l’import d’un fichier GOOD."))
         } actions: {
-            Link("Relier Kamera sur le site", destination: API.page("/sync"))
+            Button(t("Relier Kamera ou importer un fichier")) { model.tab = .more; model.morePath = [.sync] }
+                .buttonStyle(.bordered)
         }
     }
 }
@@ -179,8 +201,8 @@ struct ElementBadge: View {
             Icon(element.symbol, size: 15)
                 .foregroundStyle(Color(hex: element.hex))
                 .frame(width: 26, height: 26)
-                .background(Circle().fill(Theme.night.opacity(0.85)))
-                .accessibilityLabel(element.rawValue)
+                .background(Circle().fill(Color(hex: 0x152238).opacity(0.85)))
+                .accessibilityLabel(element.name)
         }
     }
 }
@@ -190,14 +212,42 @@ struct Stars: View {
 
     var body: some View {
         if let count, count > 0 {
-            HStack(spacing: 1) {
-                ForEach(0..<count, id: \.self) { _ in Image(systemName: "star.fill") }
-            }
-            .font(.caption2)
-            .foregroundStyle(Theme.gold)
-            .accessibilityElement()
-            .accessibilityLabel("\(count) étoiles")
+            Text(String(repeating: "★", count: count))
+                .font(.caption2)
+                .foregroundStyle(Theme.gold)
+                .accessibilityLabel(t("{n} étoiles", ["n": count]))
         }
+    }
+}
+
+/// Pastille « Priorité », « Urgent », note CRIT…
+struct Pill: View {
+    let text: String
+    var color: Color = Theme.gold
+
+    var body: some View {
+        Text(text)
+            .font(.caption.bold())
+            .padding(.horizontal, 8).padding(.vertical, 3)
+            .background(Capsule().fill(color.opacity(0.18)))
+            .foregroundStyle(color)
+    }
+}
+
+/// Jauge horizontale (barres du site).
+struct Gauge: View {
+    let value: Double
+    var color: Color = Theme.gold
+
+    var body: some View {
+        GeometryReader { geo in
+            ZStack(alignment: .leading) {
+                Capsule().fill(Color.primary.opacity(0.1))
+                Capsule().fill(color).frame(width: max(4, min(1, max(0, value)) * geo.size.width))
+            }
+        }
+        .frame(height: 6)
+        .accessibilityHidden(true)
     }
 }
 
@@ -214,4 +264,14 @@ struct Icon: View {
     var body: some View {
         Image(name).resizable().scaledToFit().frame(width: size, height: size)
     }
+}
+
+/// Date courte comme le site (« 04 déc., 18:40 »), ou « Pas encore de scan ».
+func when(_ text: String?) -> String {
+    guard let date = parseDate(text) else { return t("Pas encore de scan") }
+    return date.formatted(.dateTime.day(.twoDigits).month(.abbreviated).hour().minute().locale(appLocale))
+}
+
+func longDate(_ date: Date, year: Bool = true) -> String {
+    year ? date.formatted(.dateTime.day().month(.wide).year().locale(appLocale)) : date.formatted(.dateTime.day().month(.wide).locale(appLocale))
 }

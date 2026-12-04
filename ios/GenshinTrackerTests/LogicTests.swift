@@ -55,13 +55,4 @@ final class LogicTests: XCTestCase {
         XCTAssertEqual(wishesToGuarantee(pity: 10, guaranteed: false), 170)
     }
 
-    func testDailyTasks() {
-        var data = GameData()
-        data.materials = ["Mora": 300000, "MasterlessStardust": 400]
-        let tasks = dailyTasks(data: data, shopDone: "2026-11", now: day(2026, 12, 4), calendar: calendar)
-        XCTAssertEqual(tasks.map(\.id), ["mora", "shop"])
-        XCTAssertEqual(tasks.first?.level, .urgent)
-        XCTAssertTrue(tasks[1].text.hasPrefix("400 Astrions libres → 5 Pierres"))
-        XCTAssertEqual(dailyTasks(data: data, shopDone: "2026-12", now: day(2026, 12, 4), calendar: calendar).map(\.id), ["mora"])
-    }
 }

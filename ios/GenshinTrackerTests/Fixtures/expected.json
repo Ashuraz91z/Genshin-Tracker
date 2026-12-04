@@ -1,0 +1,1560 @@
+{
+ "guides": {
+  "Furina": {
+   "steps": [],
+   "missing": [
+    [
+     "PhilosophiesOfJustice",
+     54,
+     3,
+     51
+    ],
+    [
+     "EnergyNectar",
+     43,
+     0,
+     43
+    ],
+    [
+     "ShimmeringNectar",
+     22,
+     0,
+     22
+    ],
+    [
+     "LightlessMass",
+     8,
+     0,
+     8
+    ],
+    [
+     "GuideToJustice",
+     21,
+     14,
+     7
+    ],
+    [
+     "WhopperflowerNectar",
+     6,
+     0,
+     6
+    ],
+    [
+     "CrownOfInsight",
+     2,
+     1,
+     1
+    ]
+   ],
+   "mora": 2352500,
+   "needs": 8,
+   "book": false
+  },
+  "Mavuika": {
+   "steps": [
+    [
+     3,
+     "Aptitudes",
+     "Monter compétence et déchaînement à 8 ou plus",
+     "Actuellement 6 / 8 / 8. Ce sont généralement les plus rentables ; l’attaque normale dépend du personnage. Livres : Donjon d'entraînement : Reconversion, Lundi / Jeudi / Dimanche."
+    ],
+    [
+     2,
+     "Statistiques",
+     "Pas assez de taux CRIT",
+     "≈ 52 % / 160 % (hors arme et passifs). Visez un ratio proche de 1:2, par exemple avec une couronne Taux CRIT."
+    ]
+   ],
+   "missing": [
+    [
+     "PhilosophiesOfContention",
+     94,
+     1,
+     93
+    ],
+    [
+     "SaurianCrownedWarriorsGoldenWhistle",
+     73,
+     0,
+     73
+    ],
+    [
+     "ErodedHorn",
+     14,
+     0,
+     14
+    ],
+    [
+     "CrownOfInsight",
+     3,
+     1,
+     2
+    ]
+   ],
+   "mora": 3830000,
+   "needs": 4,
+   "book": false
+  },
+  "Arlecchino": {
+   "steps": [],
+   "missing": [
+    [
+     "PhilosophiesOfOrder",
+     72,
+     2,
+     70
+    ],
+    [
+     "LieutenantsInsignia",
+     54,
+     0,
+     54
+    ],
+    [
+     "FadingCandle",
+     10,
+     0,
+     10
+    ],
+    [
+     "CrownOfInsight",
+     3,
+     1,
+     2
+    ]
+   ],
+   "mora": 3000000,
+   "needs": 4,
+   "book": true
+  },
+  "Neuvillette": {
+   "steps": [
+    [
+     2,
+     "Statistiques",
+     "Pas assez de taux CRIT",
+     "≈ 45 % / 170 % (hors arme et passifs). Visez un ratio proche de 1:2, par exemple avec une couronne Taux CRIT."
+    ]
+   ],
+   "missing": [
+    [
+     "PhilosophiesOfEquity",
+     44,
+     0,
+     44
+    ],
+    [
+     "XenochromaticCrystal",
+     33,
+     0,
+     33
+    ],
+    [
+     "Everamber",
+     6,
+     0,
+     6
+    ],
+    [
+     "CrownOfInsight",
+     2,
+     1,
+     1
+    ]
+   ],
+   "mora": 1850000,
+   "needs": 4,
+   "book": false
+  },
+  "Zhongli": {
+   "steps": [
+    [
+     3,
+     "Aptitudes",
+     "Monter compétence et déchaînement à 8 ou plus",
+     "Actuellement 1 / 8 / 6. Ce sont généralement les plus rentables ; l’attaque normale dépend du personnage. Livres : Donjon de la maîtrise : Cercle brûlant, Mercredi / Samedi / Dimanche — ouvert aujourd’hui."
+    ],
+    [
+     1,
+     "Niveau",
+     "Élever au-delà du niveau 80",
+     "Le niveau 90 apporte un petit gain : à faire quand le reste est prêt."
+    ],
+    [
+     1,
+     "Farm",
+     "Pièce la plus faible à remplacer",
+     "Ancien heaume de Général (CV 0). Donjon : Donjon de la bénédiction : Inflexible."
+    ]
+   ],
+   "missing": [
+    [
+     "SlimeConcentrate",
+     107,
+     0,
+     107
+    ],
+    [
+     "PhilosophiesOfGold",
+     104,
+     0,
+     104
+    ],
+    [
+     "CorLapis",
+     60,
+     0,
+     60
+    ],
+    [
+     "SlimeSecretions",
+     22,
+     0,
+     22
+    ],
+    [
+     "GuideToGold",
+     21,
+     0,
+     21
+    ],
+    [
+     "BasaltPillar",
+     20,
+     0,
+     20
+    ],
+    [
+     "TuskOfMonocerosCaeli",
+     16,
+     0,
+     16
+    ],
+    [
+     "PrithivaTopazGemstone",
+     6,
+     0,
+     6
+    ],
+    [
+     "SlimeCondensate",
+     6,
+     0,
+     6
+    ],
+    [
+     "TeachingsOfGold",
+     3,
+     0,
+     3
+    ],
+    [
+     "CrownOfInsight",
+     3,
+     1,
+     2
+    ]
+   ],
+   "mora": 4452500,
+   "needs": 11,
+   "book": true
+  },
+  "Bennett": {
+   "steps": [
+    [
+     3,
+     "Aptitudes",
+     "Monter compétence et déchaînement à 8 ou plus",
+     "Actuellement 1 / 8 / 8. Ce sont généralement les plus rentables ; l’attaque normale dépend du personnage. Livres : Donjon de la maîtrise : Abîme gelé, Mardi / Vendredi / Dimanche."
+    ],
+    [
+     1,
+     "Niveau",
+     "Élever au-delà du niveau 80",
+     "Le niveau 90 apporte un petit gain : à faire quand le reste est prêt."
+    ],
+    [
+     1,
+     "Farm",
+     "Pièce la plus faible à remplacer",
+     "Plume du Noble (CV 0). Donjon : Donjon de la bénédiction : Prison de roche."
+    ]
+   ],
+   "missing": [
+    [
+     "GoldenRavenInsignia",
+     97,
+     0,
+     97
+    ],
+    [
+     "PhilosophiesOfResistance",
+     94,
+     0,
+     94
+    ],
+    [
+     "WindwheelAster",
+     60,
+     0,
+     60
+    ],
+    [
+     "SilverRavenInsignia",
+     22,
+     0,
+     22
+    ],
+    [
+     "GuideToResistance",
+     21,
+     0,
+     21
+    ],
+    [
+     "EverflameSeed",
+     20,
+     0,
+     20
+    ],
+    [
+     "DvalinsPlume",
+     14,
+     0,
+     14
+    ],
+    [
+     "AgnidusAgateGemstone",
+     6,
+     0,
+     6
+    ],
+    [
+     "TreasureHoarderInsignia",
+     6,
+     0,
+     6
+    ],
+    [
+     "TeachingsOfResistance",
+     3,
+     0,
+     3
+    ],
+    [
+     "CrownOfInsight",
+     3,
+     1,
+     2
+    ]
+   ],
+   "mora": 4072500,
+   "needs": 11,
+   "book": false
+  },
+  "Clorinde": {
+   "steps": [
+    [
+     3,
+     "Aptitudes",
+     "Monter compétence et déchaînement à 8 ou plus",
+     "Actuellement 6 / 6 / 6. Ce sont généralement les plus rentables ; l’attaque normale dépend du personnage. Livres : Donjon de la maîtrise : Maxime, Mardi / Vendredi / Dimanche."
+    ],
+    [
+     3,
+     "Artéfacts",
+     "Équiper 5 pièce(s) manquante(s)",
+     "Chaque emplacement vide fait perdre beaucoup de statistiques. Vérifiez aussi le scan des artéfacts."
+    ],
+    [
+     3,
+     "Arme",
+     "Arme non identifiée",
+     "Refaites le scan des armes avec « Lier les armes » coché."
+    ],
+    [
+     1,
+     "Niveau",
+     "Élever au-delà du niveau 80",
+     "Le niveau 90 apporte un petit gain : à faire quand le reste est prêt."
+    ]
+   ],
+   "missing": [
+    [
+     "XenochromaticCrystal",
+     117,
+     0,
+     117
+    ],
+    [
+     "PhilosophiesOfJustice",
+     114,
+     3,
+     111
+    ],
+    [
+     "Lumitoile",
+     60,
+     0,
+     60
+    ],
+    [
+     "FontemerUnihorn",
+     20,
+     0,
+     20
+    ],
+    [
+     "Everamber",
+     18,
+     0,
+     18
+    ],
+    [
+     "VajradaAmethystGemstone",
+     6,
+     0,
+     6
+    ],
+    [
+     "CrownOfInsight",
+     3,
+     1,
+     2
+    ]
+   ],
+   "mora": 4710000,
+   "needs": 7,
+   "book": false
+  },
+  "Wriothesley": {
+   "steps": [
+    [
+     3,
+     "Niveau",
+     "Élever au-delà du niveau 70",
+     "Le niveau 80 débloque l’essentiel des statistiques de base : priorité haute."
+    ],
+    [
+     3,
+     "Aptitudes",
+     "Monter compétence et déchaînement à 8 ou plus",
+     "Actuellement 4 / 4 / 4. Ce sont généralement les plus rentables ; l’attaque normale dépend du personnage. Livres : Donjon de la maîtrise : Psaume, Mercredi / Samedi / Dimanche — ouvert aujourd’hui."
+    ],
+    [
+     3,
+     "Artéfacts",
+     "Équiper 5 pièce(s) manquante(s)",
+     "Chaque emplacement vide fait perdre beaucoup de statistiques. Vérifiez aussi le scan des artéfacts."
+    ],
+    [
+     3,
+     "Arme",
+     "Arme non identifiée",
+     "Refaites le scan des armes avec « Lier les armes » coché."
+    ]
+   ],
+   "missing": [
+    [
+     "ArtificedDynamicGear",
+     129,
+     0,
+     129
+    ],
+    [
+     "PhilosophiesOfOrder",
+     114,
+     2,
+     112
+    ],
+    [
+     "SubdetectionUnit",
+     105,
+     0,
+     105
+    ],
+    [
+     "MechanicalSpurGear",
+     45,
+     0,
+     45
+    ],
+    [
+     "GuideToOrder",
+     45,
+     7,
+     38
+    ],
+    [
+     "TourbillonDevice",
+     32,
+     0,
+     32
+    ],
+    [
+     "PrimordialGreenbloom",
+     18,
+     0,
+     18
+    ],
+    [
+     "ShivadaJadeChunk",
+     6,
+     0,
+     6
+    ],
+    [
+     "ShivadaJadeGemstone",
+     6,
+     0,
+     6
+    ],
+    [
+     "CrownOfInsight",
+     3,
+     1,
+     2
+    ]
+   ],
+   "mora": 5012500,
+   "needs": 10,
+   "book": true
+  }
+ },
+ "needs": {
+  "Furina": {
+   "Mora": 2352500,
+   "TeachingsOfJustice": 3,
+   "WhopperflowerNectar": 6,
+   "GuideToJustice": 21,
+   "ShimmeringNectar": 22,
+   "PhilosophiesOfJustice": 54,
+   "EnergyNectar": 43,
+   "LightlessMass": 8,
+   "CrownOfInsight": 2
+  },
+  "Mavuika": {
+   "Mora": 3830000,
+   "PhilosophiesOfContention": 94,
+   "SaurianCrownedWarriorsGoldenWhistle": 73,
+   "ErodedHorn": 14,
+   "CrownOfInsight": 3
+  },
+  "Arlecchino": {
+   "Mora": 3000000,
+   "PhilosophiesOfOrder": 72,
+   "LieutenantsInsignia": 54,
+   "FadingCandle": 10,
+   "CrownOfInsight": 3
+  },
+  "Neuvillette": {
+   "Mora": 1850000,
+   "PhilosophiesOfEquity": 44,
+   "XenochromaticCrystal": 33,
+   "Everamber": 6,
+   "CrownOfInsight": 2
+  },
+  "Zhongli": {
+   "Mora": 4452500,
+   "PrithivaTopazGemstone": 6,
+   "BasaltPillar": 20,
+   "CorLapis": 60,
+   "SlimeConcentrate": 107,
+   "TeachingsOfGold": 3,
+   "SlimeCondensate": 6,
+   "GuideToGold": 21,
+   "SlimeSecretions": 22,
+   "PhilosophiesOfGold": 104,
+   "TuskOfMonocerosCaeli": 16,
+   "CrownOfInsight": 3
+  },
+  "Bennett": {
+   "Mora": 4072500,
+   "AgnidusAgateGemstone": 6,
+   "EverflameSeed": 20,
+   "WindwheelAster": 60,
+   "GoldenRavenInsignia": 97,
+   "TeachingsOfResistance": 3,
+   "TreasureHoarderInsignia": 6,
+   "GuideToResistance": 21,
+   "SilverRavenInsignia": 22,
+   "PhilosophiesOfResistance": 94,
+   "DvalinsPlume": 14,
+   "CrownOfInsight": 3
+  },
+  "Clorinde": {
+   "Mora": 4710000,
+   "VajradaAmethystGemstone": 6,
+   "FontemerUnihorn": 20,
+   "Lumitoile": 60,
+   "XenochromaticCrystal": 117,
+   "PhilosophiesOfJustice": 114,
+   "Everamber": 18,
+   "CrownOfInsight": 3
+  },
+  "Wriothesley": {
+   "Mora": 5012500,
+   "ShivadaJadeChunk": 6,
+   "TourbillonDevice": 32,
+   "SubdetectionUnit": 105,
+   "ArtificedDynamicGear": 129,
+   "ShivadaJadeGemstone": 6,
+   "GuideToOrder": 45,
+   "MechanicalSpurGear": 45,
+   "PhilosophiesOfOrder": 114,
+   "PrimordialGreenbloom": 18,
+   "CrownOfInsight": 3
+  }
+ },
+ "plan": {
+  "rank": 50,
+  "count": 8,
+  "today": [
+   {
+    "key": "TeachingsOfOrder",
+    "who": [
+     "Arlecchino",
+     "Wriothesley"
+    ],
+    "missing": 0,
+    "short": [
+     "PhilosophiesOfOrder",
+     184
+    ],
+    "tier": "IV"
+   },
+   {
+    "key": "FettersOfTheDandelionGladiator",
+    "who": [
+     "Zhongli"
+    ],
+    "missing": 0,
+    "short": [
+     "DreamOfTheDandelionGladiator",
+     4
+    ],
+    "tier": "IV"
+   },
+   {
+    "key": "TeachingsOfGold",
+    "who": [
+     "Zhongli"
+    ],
+    "missing": 0,
+    "short": [
+     "PhilosophiesOfGold",
+     104
+    ],
+    "tier": "IV"
+   }
+  ],
+  "later": [
+   {
+    "key": "TeachingsOfJustice",
+    "who": [
+     "Furina",
+     "Clorinde"
+    ],
+    "missing": 0,
+    "short": [
+     "PhilosophiesOfJustice",
+     165
+    ],
+    "tier": "IV"
+   },
+   {
+    "key": "TileOfDecarabiansTower",
+    "who": [
+     "Bennett"
+    ],
+    "missing": 0,
+    "short": [
+     "ScatteredPieceOfDecarabiansDream",
+     4
+    ],
+    "tier": "IV"
+   },
+   {
+    "key": "TeachingsOfResistance",
+    "who": [
+     "Bennett"
+    ],
+    "missing": 0,
+    "short": [
+     "PhilosophiesOfResistance",
+     94
+    ],
+    "tier": "IV"
+   },
+   {
+    "key": "TeachingsOfContention",
+    "who": [
+     "Mavuika"
+    ],
+    "missing": 0,
+    "short": [
+     "PhilosophiesOfContention",
+     93
+    ],
+    "tier": "IV"
+   },
+   {
+    "key": "TeachingsOfEquity",
+    "who": [
+     "Neuvillette"
+    ],
+    "missing": 0,
+    "short": [
+     "PhilosophiesOfEquity",
+     44
+    ],
+    "tier": "IV"
+   }
+  ],
+  "other": [
+   {
+    "key": "CrownOfInsight",
+    "who": [
+     "Furina",
+     "Mavuika",
+     "Arlecchino",
+     "Neuvillette",
+     "Zhongli",
+     "Bennett",
+     "Clorinde",
+     "Wriothesley"
+    ],
+    "missing": 14,
+    "short": null,
+    "tier": null
+   },
+   {
+    "key": "XenochromaticCrystal",
+    "who": [
+     "Neuvillette",
+     "Clorinde"
+    ],
+    "missing": 150,
+    "short": null,
+    "tier": null
+   },
+   {
+    "key": "Everamber",
+    "who": [
+     "Neuvillette",
+     "Clorinde"
+    ],
+    "missing": 24,
+    "short": null,
+    "tier": null
+   },
+   {
+    "key": "ArtificedDynamicGear",
+    "who": [
+     "Wriothesley"
+    ],
+    "missing": 129,
+    "short": null,
+    "tier": null
+   },
+   {
+    "key": "SlimeConcentrate",
+    "who": [
+     "Zhongli"
+    ],
+    "missing": 107,
+    "short": null,
+    "tier": null
+   },
+   {
+    "key": "SubdetectionUnit",
+    "who": [
+     "Wriothesley"
+    ],
+    "missing": 105,
+    "short": null,
+    "tier": null
+   },
+   {
+    "key": "GoldenRavenInsignia",
+    "who": [
+     "Bennett"
+    ],
+    "missing": 97,
+    "short": null,
+    "tier": null
+   },
+   {
+    "key": "SaurianCrownedWarriorsGoldenWhistle",
+    "who": [
+     "Mavuika"
+    ],
+    "missing": 73,
+    "short": null,
+    "tier": null
+   },
+   {
+    "key": "CorLapis",
+    "who": [
+     "Zhongli"
+    ],
+    "missing": 60,
+    "short": null,
+    "tier": null
+   },
+   {
+    "key": "WindwheelAster",
+    "who": [
+     "Bennett"
+    ],
+    "missing": 60,
+    "short": null,
+    "tier": null
+   },
+   {
+    "key": "Lumitoile",
+    "who": [
+     "Clorinde"
+    ],
+    "missing": 60,
+    "short": null,
+    "tier": null
+   },
+   {
+    "key": "LieutenantsInsignia",
+    "who": [
+     "Arlecchino"
+    ],
+    "missing": 54,
+    "short": null,
+    "tier": null
+   },
+   {
+    "key": "MechanicalSpurGear",
+    "who": [
+     "Wriothesley"
+    ],
+    "missing": 45,
+    "short": null,
+    "tier": null
+   },
+   {
+    "key": "EnergyNectar",
+    "who": [
+     "Furina"
+    ],
+    "missing": 43,
+    "short": null,
+    "tier": null
+   },
+   {
+    "key": "TourbillonDevice",
+    "who": [
+     "Wriothesley"
+    ],
+    "missing": 32,
+    "short": null,
+    "tier": null
+   },
+   {
+    "key": "ShimmeringNectar",
+    "who": [
+     "Furina"
+    ],
+    "missing": 22,
+    "short": null,
+    "tier": null
+   },
+   {
+    "key": "SlimeSecretions",
+    "who": [
+     "Zhongli"
+    ],
+    "missing": 22,
+    "short": null,
+    "tier": null
+   },
+   {
+    "key": "SilverRavenInsignia",
+    "who": [
+     "Bennett"
+    ],
+    "missing": 22,
+    "short": null,
+    "tier": null
+   },
+   {
+    "key": "BasaltPillar",
+    "who": [
+     "Zhongli"
+    ],
+    "missing": 20,
+    "short": null,
+    "tier": null
+   },
+   {
+    "key": "EverflameSeed",
+    "who": [
+     "Bennett"
+    ],
+    "missing": 20,
+    "short": null,
+    "tier": null
+   },
+   {
+    "key": "FontemerUnihorn",
+    "who": [
+     "Clorinde"
+    ],
+    "missing": 20,
+    "short": null,
+    "tier": null
+   },
+   {
+    "key": "PrimordialGreenbloom",
+    "who": [
+     "Wriothesley"
+    ],
+    "missing": 18,
+    "short": null,
+    "tier": null
+   },
+   {
+    "key": "TuskOfMonocerosCaeli",
+    "who": [
+     "Zhongli"
+    ],
+    "missing": 16,
+    "short": null,
+    "tier": null
+   },
+   {
+    "key": "ErodedHorn",
+    "who": [
+     "Mavuika"
+    ],
+    "missing": 14,
+    "short": null,
+    "tier": null
+   },
+   {
+    "key": "DvalinsPlume",
+    "who": [
+     "Bennett"
+    ],
+    "missing": 14,
+    "short": null,
+    "tier": null
+   },
+   {
+    "key": "FadingCandle",
+    "who": [
+     "Arlecchino"
+    ],
+    "missing": 10,
+    "short": null,
+    "tier": null
+   },
+   {
+    "key": "LightlessMass",
+    "who": [
+     "Furina"
+    ],
+    "missing": 8,
+    "short": null,
+    "tier": null
+   },
+   {
+    "key": "WhopperflowerNectar",
+    "who": [
+     "Furina"
+    ],
+    "missing": 6,
+    "short": null,
+    "tier": null
+   },
+   {
+    "key": "PrithivaTopazGemstone",
+    "who": [
+     "Zhongli"
+    ],
+    "missing": 6,
+    "short": null,
+    "tier": null
+   },
+   {
+    "key": "SlimeCondensate",
+    "who": [
+     "Zhongli"
+    ],
+    "missing": 6,
+    "short": null,
+    "tier": null
+   },
+   {
+    "key": "AgnidusAgateGemstone",
+    "who": [
+     "Bennett"
+    ],
+    "missing": 6,
+    "short": null,
+    "tier": null
+   },
+   {
+    "key": "TreasureHoarderInsignia",
+    "who": [
+     "Bennett"
+    ],
+    "missing": 6,
+    "short": null,
+    "tier": null
+   },
+   {
+    "key": "VajradaAmethystGemstone",
+    "who": [
+     "Clorinde"
+    ],
+    "missing": 6,
+    "short": null,
+    "tier": null
+   },
+   {
+    "key": "ShivadaJadeChunk",
+    "who": [
+     "Wriothesley"
+    ],
+    "missing": 6,
+    "short": null,
+    "tier": null
+   },
+   {
+    "key": "ShivadaJadeGemstone",
+    "who": [
+     "Wriothesley"
+    ],
+    "missing": 6,
+    "short": null,
+    "tier": null
+   }
+  ],
+  "artifacts": [
+   {
+    "key": "Donjon de la bénédiction : Inflexible",
+    "who": [
+     "Zhongli"
+    ],
+    "missing": 0,
+    "short": null,
+    "tier": "IV",
+    "sets": [
+     "Ténacité du Millelithe"
+    ]
+   },
+   {
+    "key": "Donjon de la bénédiction : Prison de roche",
+    "who": [
+     "Bennett"
+    ],
+    "missing": 0,
+    "short": null,
+    "tier": "III",
+    "sets": [
+     "Ancien rituel royal"
+    ]
+   }
+  ]
+ },
+ "mora": {
+  "needed": 29280000,
+  "owned": 2450000,
+  "missing": 26830000
+ },
+ "currency": [],
+ "currency2": [
+  [
+   "Réserve de moras basse",
+   "300 000 moras sur 2 000 000 conseillés. Dépensez de la résine aux Fleurs de richesse (Flux de mora).",
+   null
+  ],
+  [
+   "33 vœux sur les bannières événement",
+   "Pity 10, 50/50 en jeu. Avec vos 33 vœux : 18 % de chance d’un 5★, 10 % pour celui de la bannière. Au pire encore 80 vœux pour un 5★, 170 pour celui de la bannière.",
+   null
+  ],
+  [
+   "À échanger à la Boutique de Paimon",
+   "400 Astrions libres → 5 Pierres de la fatalité · 12 Astéries libres → 2 Pierres de la fatalité. Stock remis à zéro chaque 1er du mois.",
+   null
+  ]
+ ],
+ "chances": [
+  {
+   "any": 1,
+   "featured": 0.5692159522680305
+  },
+  {
+   "any": 1,
+   "featured": 0.9999999999999999
+  }
+ ],
+ "team": [
+  "Furina",
+  "Mavuika",
+  "Arlecchino",
+  "Neuvillette"
+ ],
+ "analysis": {
+  "good": [
+   "Résonance : Cœur d’eau : +25 % PV max · Fervent Flammes : +25 % ATQ",
+   "Réactions possibles : Vaporisation (×1,5 à ×2).",
+   "Survie assurée par Furina."
+  ],
+  "bad": [],
+  "info": [
+   "Les rôles (soin, bouclier) viennent d’une liste interne : un personnage récent peut manquer."
+  ]
+ },
+ "summary": "Résonance : Cœur d’eau, Fervent Flammes · Réactions : Vaporisation · Survie : Furina",
+ "scores": {
+  "Furina": 88,
+  "Mavuika": 90,
+  "Arlecchino": 93,
+  "Neuvillette": 94,
+  "Zhongli": 71,
+  "Bennett": 72,
+  "Clorinde": 42,
+  "Wriothesley": 33
+ },
+ "recos": [
+  [
+   "neuvi",
+   [
+    "Neuvillette",
+    "Furina",
+    "Zhongli"
+   ],
+   78,
+   84
+  ],
+  [
+   "arle",
+   [
+    "Arlecchino",
+    "Bennett",
+    "Furina"
+   ],
+   75,
+   84
+  ],
+  [
+   "mavuika",
+   [
+    "Mavuika",
+    "Bennett"
+   ],
+   59,
+   81
+  ],
+  [
+   "navia",
+   [
+    "Furina",
+    "Zhongli",
+    "Bennett"
+   ],
+   23,
+   77
+  ],
+  [
+   "hutao",
+   [
+    "Furina",
+    "Zhongli"
+   ],
+   15,
+   80
+  ],
+  [
+   "ganyu-melt",
+   [
+    "Bennett",
+    "Zhongli"
+   ],
+   15,
+   72
+  ],
+  [
+   "plunge",
+   [
+    "Furina",
+    "Bennett"
+   ],
+   15,
+   80
+  ]
+ ],
+ "advice": {
+  "archetype": "neuvi",
+  "swaps": [
+   [
+    "Zhongli",
+    "Arlecchino",
+    "L’archétype « Neuvillette Hydro » prévoit Zhongli à cette place, et vous l’avez."
+   ]
+  ],
+  "invest": [
+   [
+    "Furina",
+    88
+   ],
+   [
+    "Mavuika",
+    90
+   ],
+   [
+    "Arlecchino",
+    93
+   ],
+   [
+    "Neuvillette",
+    94
+   ]
+  ]
+ },
+ "simulation": {
+  "config": "options iteration=100 duration=20 swap_delay=12;\nfurina char lvl=90/90 cons=2 talent=1,9,10;\nfurina add weapon=\"splendoroftranquilwaters\" refine=1 lvl=90/90;\nfurina add set=\"goldentroupe\" count=4;\nfurina add stats hp=5288 cr=0.595 cd=0.84 hp%=1.189 er=0.233 atk=330 def=23 em=23 atk%=0.041;\nmavuika char lvl=90/90 cons=0 talent=6,8,8;\nmavuika add weapon=\"athousandblazingsuns\" refine=1 lvl=90/90;\nmavuika add set=\"obsidiancodex\" count=4;\nmavuika add stats hp=5079 cr=0.47 cd=1.096 atk%=0.815 em=75 atk=311 def=37 pyro%=0.466 hp%=0.047 er=0.052;\narlecchino char lvl=90/90 cons=1 talent=9,8,8;\narlecchino add weapon=\"crimsonmoonssemblance\" refine=1 lvl=90/90;\narlecchino add set=\"fragmentofharmonicwhimsy\" count=4;\narlecchino add stats hp=5318 cd=0.94 cr=0.568 atk%=0.77 def%=0.058 atk=311 em=42 er=0.117 pyro%=0.466 def=39 hp%=0.053;\nneuvillette char lvl=90/90 cons=0 talent=10,8,9;\nneuvillette add weapon=\"tomeoftheeternalflow\" refine=1 lvl=90/90;\nneuvillette add set=\"marechausseehunter\" count=4;\nneuvillette add stats hp=4780 cr=0.404 cd=1.197 hp%=0.868 def=16 atk=344 er=0.065 atk%=0.053 em=44 hydro%=0.466 def%=0.066;\ntarget lvl=100 resist=0.1 radius=2 pos=0,2.4;\nactive furina;\nfor let i=0; i<100; i=i+1 {\n  furina skill, burst, attack:3;\n  mavuika skill, burst, attack:3;\n  arlecchino skill, burst, attack:3;\n  neuvillette skill, burst, attack:3;\n}",
+  "issues": []
+ },
+ "inventory": {
+  "cv": [
+   0,
+   5,
+   10,
+   28,
+   29,
+   15,
+   17,
+   11,
+   16,
+   1,
+   2,
+   3,
+   6,
+   13,
+   8,
+   9,
+   12,
+   14,
+   7,
+   18,
+   4,
+   19,
+   30,
+   21,
+   24,
+   31,
+   20,
+   26,
+   22,
+   27,
+   23,
+   25
+  ],
+  "set": [
+   26,
+   17,
+   7,
+   29,
+   12,
+   22,
+   2
+  ],
+  "weapons": [
+   4,
+   5,
+   0,
+   1,
+   2,
+   3
+  ],
+  "materials": [
+   "Mora",
+   "HerosWit",
+   "GuideToJustice",
+   "TeachingsOfOrder",
+   "TeachingsOfJustice",
+   "GuideToOrder",
+   "TeachingsOfContention",
+   "GuideToContention",
+   "PhilosophiesOfJustice",
+   "PhilosophiesOfOrder",
+   "PhilosophiesOfContention",
+   "CrownOfInsight"
+  ]
+ },
+ "rolls": [
+  {
+   "subs": [
+    [
+     "critRate_",
+     "3.89",
+     1
+    ],
+    [
+     "critDMG_",
+     "7.77",
+     1
+    ],
+    [
+     "atk_",
+     "5.83",
+     1
+    ]
+   ],
+   "rarity": 5,
+   "level": 0,
+   "start": 3,
+   "ok": true,
+   "cap": 0,
+   "over": null,
+   "lines": null,
+   "bad": null
+  },
+  {
+   "subs": [
+    [
+     "critRate_",
+     "7.78",
+     2
+    ],
+    [
+     "critDMG_",
+     "7.77",
+     1
+    ],
+    [
+     "atk_",
+     "5.83",
+     1
+    ],
+    [
+     "hp",
+     "298.75",
+     1
+    ]
+   ],
+   "rarity": 5,
+   "level": 4,
+   "start": 3,
+   "ok": false,
+   "cap": 0,
+   "over": "critRate_",
+   "lines": null,
+   "bad": null
+  },
+  {
+   "subs": [
+    [
+     "critRate_",
+     "10.5",
+     3
+    ],
+    [
+     "critDMG_",
+     "7.77",
+     1
+    ],
+    [
+     "atk_",
+     "5.83",
+     1
+    ],
+    [
+     "hp",
+     "298.75",
+     1
+    ]
+   ],
+   "rarity": 5,
+   "level": 8,
+   "start": 3,
+   "ok": false,
+   "cap": 1,
+   "over": "critRate_",
+   "lines": null,
+   "bad": null
+  },
+  {
+   "subs": [
+    [
+     "critRate_",
+     "3.89",
+     6
+    ],
+    [
+     "critDMG_",
+     "7.77",
+     1
+    ],
+    [
+     "atk_",
+     "5.83",
+     1
+    ],
+    [
+     "hp",
+     "298.75",
+     1
+    ]
+   ],
+   "rarity": 5,
+   "level": 20,
+   "start": 4,
+   "ok": false,
+   "cap": 5,
+   "over": null,
+   "lines": null,
+   "bad": "critRate_"
+  },
+  {
+   "subs": [
+    [
+     "critRate_",
+     "3.89",
+     1
+    ],
+    [
+     "critDMG_",
+     "7.77",
+     1
+    ]
+   ],
+   "rarity": 5,
+   "level": 8,
+   "start": 4,
+   "ok": false,
+   "cap": 2,
+   "over": null,
+   "lines": 4,
+   "bad": null
+  }
+ ],
+ "translations": [
+  [
+   "Monter compétence et déchaînement à 8 ou plus",
+   "Raise Elemental Skill and Burst to 8 or more"
+  ],
+  [
+   "Actuellement 6 / 8 / 8. Ce sont généralement les plus rentables ; l’attaque normale dépend du personnage. Livres : Donjon d'entraînement : Reconversion, Lundi / Jeudi / Dimanche.",
+   "Currently 6 / 8 / 8. These are usually the most worthwhile; the normal attack depends on the character. Books: Donjon d'entraînement : Reconversion, Monday / Thursday / Sunday."
+  ],
+  [
+   "Pas assez de taux CRIT",
+   "Not enough CRIT Rate"
+  ],
+  [
+   "≈ 52 % / 160 % (hors arme et passifs). Visez un ratio proche de 1:2, par exemple avec une couronne Taux CRIT.",
+   "≈ 52% / 160% (excluding weapon and passives). Aim for a ratio close to 1:2, for example with a CRIT Rate Circlet."
+  ],
+  [
+   "≈ 45 % / 170 % (hors arme et passifs). Visez un ratio proche de 1:2, par exemple avec une couronne Taux CRIT.",
+   "≈ 45% / 170% (excluding weapon and passives). Aim for a ratio close to 1:2, for example with a CRIT Rate Circlet."
+  ],
+  [
+   "Actuellement 1 / 8 / 6. Ce sont généralement les plus rentables ; l’attaque normale dépend du personnage. Livres : Donjon de la maîtrise : Cercle brûlant, Mercredi / Samedi / Dimanche — ouvert aujourd’hui.",
+   "Currently 1 / 8 / 6. These are usually the most worthwhile; the normal attack depends on the character. Books: Donjon de la maîtrise : Cercle brûlant, Wednesday / Saturday / Sunday — open today."
+  ],
+  [
+   "Élever au-delà du niveau 80",
+   "Ascend past level 80"
+  ],
+  [
+   "Le niveau 90 apporte un petit gain : à faire quand le reste est prêt.",
+   "Level 90 brings a small gain: do it once everything else is ready."
+  ],
+  [
+   "Pièce la plus faible à remplacer",
+   "Weakest piece to replace"
+  ],
+  [
+   "Ancien heaume de Général (CV 0). Donjon : Donjon de la bénédiction : Inflexible.",
+   "Ancien heaume de Général (CV 0). Domain: #Donjon de la bénédiction : Inflexibl."
+  ],
+  [
+   "Actuellement 1 / 8 / 8. Ce sont généralement les plus rentables ; l’attaque normale dépend du personnage. Livres : Donjon de la maîtrise : Abîme gelé, Mardi / Vendredi / Dimanche.",
+   "Currently 1 / 8 / 8. These are usually the most worthwhile; the normal attack depends on the character. Books: Donjon de la maîtrise : Abîme gelé, Tuesday / Friday / Sunday."
+  ],
+  [
+   "Plume du Noble (CV 0). Donjon : Donjon de la bénédiction : Prison de roche.",
+   "#Plume du Nobl (CV 0). Domain: #Donjon de la bénédiction : Prison de roch."
+  ],
+  [
+   "Actuellement 6 / 6 / 6. Ce sont généralement les plus rentables ; l’attaque normale dépend du personnage. Livres : Donjon de la maîtrise : Maxime, Mardi / Vendredi / Dimanche.",
+   "Currently 6 / 6 / 6. These are usually the most worthwhile; the normal attack depends on the character. Books: #Donjon de la maîtrise : Maxim, Tuesday / Friday / Sunday."
+  ],
+  [
+   "Équiper 5 pièce(s) manquante(s)",
+   "Equip 5 missing piece(s)"
+  ],
+  [
+   "Chaque emplacement vide fait perdre beaucoup de statistiques. Vérifiez aussi le scan des artéfacts.",
+   "Every empty slot costs a lot of stats. Also check your artifact scan."
+  ],
+  [
+   "Arme non identifiée",
+   "Weapon not identified"
+  ],
+  [
+   "Refaites le scan des armes avec « Lier les armes » coché.",
+   "Run the weapon scan again with “Link weapons” ticked."
+  ],
+  [
+   "Élever au-delà du niveau 70",
+   "Ascend past level 70"
+  ],
+  [
+   "Le niveau 80 débloque l’essentiel des statistiques de base : priorité haute.",
+   "Level 80 unlocks most of the base stats: high priority."
+  ],
+  [
+   "Actuellement 4 / 4 / 4. Ce sont généralement les plus rentables ; l’attaque normale dépend du personnage. Livres : Donjon de la maîtrise : Psaume, Mercredi / Samedi / Dimanche — ouvert aujourd’hui.",
+   "Currently 4 / 4 / 4. These are usually the most worthwhile; the normal attack depends on the character. Books: #Donjon de la maîtrise : Psaum, Wednesday / Saturday / Sunday — open today."
+  ],
+  [
+   "Réserve de moras basse",
+   "Low Mora reserve"
+  ],
+  [
+   "300 000 moras sur 2 000 000 conseillés. Dépensez de la résine aux Fleurs de richesse (Flux de mora).",
+   "300,000 Mora out of the 2,000,000 recommended. Spend resin on Blossoms of Wealth (Mora Ley Line Outcrops)."
+  ],
+  [
+   "33 vœux sur les bannières événement",
+   "33 wishes on the event banners"
+  ],
+  [
+   "Pity 10, 50/50 en jeu. Avec vos 33 vœux : 18 % de chance d’un 5★, 10 % pour celui de la bannière. Au pire encore 80 vœux pour un 5★, 170 pour celui de la bannière.",
+   "Pity 10, 50/50 still on. With your 33 wishes: 18% chance of a 5★, 10% for the featured one. At worst, 80 more wishes for a 5★, 170 for the featured one."
+  ],
+  [
+   "À échanger à la Boutique de Paimon",
+   "To trade at Paimon’s Bargains"
+  ],
+  [
+   "400 Astrions libres → 5 Pierres de la fatalité · 12 Astéries libres → 2 Pierres de la fatalité. Stock remis à zéro chaque 1er du mois.",
+   "400 Masterless Stardust → 5 Intertwined Fates · 12 Masterless Starglitter → 2 Intertwined Fates. Stock resets on the 1st of every month."
+  ],
+  [
+   "Résonance : Cœur d’eau : +25 % PV max · Fervent Flammes : +25 % ATQ",
+   "Resonance: Soothing Water: +25% max HP · Fervent Flames: +25% ATK"
+  ],
+  [
+   "Réactions possibles : Vaporisation (×1,5 à ×2).",
+   "Possible reactions: Vaporize (×1.5 to ×2)."
+  ],
+  [
+   "Survie assurée par Furina.",
+   "Survivability covered by Furina."
+  ]
+ ]
+}

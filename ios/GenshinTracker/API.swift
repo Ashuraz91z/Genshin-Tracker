@@ -33,7 +33,7 @@ enum API {
 
     @discardableResult
     static func send(_ path: String, method: String = "GET", body: [String: Any]? = nil) async throws -> Data {
-        var request = URLRequest(url: site.appending(path: path))
+        var request = URLRequest(url: URL(string: path, relativeTo: site)?.absoluteURL ?? site.appending(path: path))
         request.httpMethod = method
         request.setValue("application/json", forHTTPHeaderField: "Accept")
         if let token = Keychain.token { request.setValue("gt_session=\(token)", forHTTPHeaderField: "Cookie") }
@@ -44,7 +44,7 @@ enum API {
             request.httpBody = try JSONSerialization.data(withJSONObject: body ?? [:])
         }
         let (data, response) = try await session.data(for: request)
-        guard let http = response as? HTTPURLResponse else { throw APIError(message: "Réponse illisible du serveur.", status: 0) }
+        guard let http = response as? HTTPURLResponse else { throw APIError(message: t("Réponse illisible du serveur."), status: 0) }
         if let url = http.url, let fields = http.allHeaderFields as? [String: String] {
             for cookie in HTTPCookie.cookies(withResponseHeaderFields: fields, for: url) where cookie.name == "gt_session" {
                 Keychain.token = cookie.value.isEmpty ? nil : cookie.value
@@ -52,7 +52,7 @@ enum API {
         }
         guard (200..<300).contains(http.statusCode) else {
             let message = (try? JSONDecoder().decode(ErrorBody.self, from: data))?.error
-            throw APIError(message: message ?? "Le serveur a répondu avec l’erreur \(http.statusCode).", status: http.statusCode)
+            throw APIError(message: message.map { t($0) } ?? t("Le serveur a répondu avec l’erreur {n}.", ["n": http.statusCode]), status: http.statusCode)
         }
         return data
     }
@@ -63,12 +63,16 @@ enum API {
         return URL(string: path, relativeTo: site)?.absoluteURL
     }
 
-    static func page(_ path: String) -> URL { site.appending(path: path) }
+    /// Page du site, dans la langue de l'app (/en/… en anglais, comme web/lib/i18n.mjs localePath).
+    static func page(_ path: String) -> URL {
+        let localized = currentLanguage == .en && path.hasPrefix("/") && !path.hasPrefix("/simulator") && !path.hasPrefix("/api") ? (path == "/" ? "/en" : "/en" + path) : path
+        return URL(string: localized, relativeTo: site)?.absoluteURL ?? site
+    }
 
     static func message(for error: Error) -> String {
         if let error = error as? APIError { return error.message }
-        if error is URLError { return "Connexion impossible. Vérifiez votre accès à Internet et réessayez." }
-        if error is DecodingError { return "Réponse inattendue du serveur. Mettez l’app à jour ou réessayez plus tard." }
+        if error is URLError { return t("Connexion impossible. Vérifiez votre accès à Internet et réessayez.") }
+        if error is DecodingError { return t("Réponse inattendue du serveur. Mettez l’app à jour ou réessayez plus tard.") }
         return error.localizedDescription
     }
 }

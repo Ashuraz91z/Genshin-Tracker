@@ -10,10 +10,17 @@ struct Account: Decodable {
     var locked: Bool
     var data: GameData?
     var prefs: Prefs
+    var teams: [Team]
+    var manualArtifacts: [ManualArtifact]
     var devices: [Device]
+    var scans: [Scan]
 
-    enum CodingKeys: String, CodingKey { case user, billing, locked, data, customizations, devices }
-    private struct Customizations: Decodable { var prefs: Prefs? }
+    enum CodingKeys: String, CodingKey { case user, billing, locked, data, customizations, devices, scans }
+    private struct Customizations: Decodable {
+        var prefs: Prefs?
+        var teams: Lossy<Team>?
+        var artifacts: Lossy<ManualArtifact>?
+    }
 
     init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
@@ -21,8 +28,12 @@ struct Account: Decodable {
         billing = try? c.decode(Billing.self, forKey: .billing)
         locked = (try? c.decode(Bool.self, forKey: .locked)) ?? false
         data = try? c.decode(GameData.self, forKey: .data)
-        prefs = (try? c.decode(Customizations.self, forKey: .customizations))?.prefs ?? Prefs()
+        let custom = try? c.decode(Customizations.self, forKey: .customizations)
+        prefs = custom?.prefs ?? Prefs()
+        teams = custom?.teams?.items ?? []
+        manualArtifacts = custom?.artifacts?.items ?? []
         devices = (try? c.decode(Lossy<Device>.self, forKey: .devices))?.items ?? []
+        scans = (try? c.decode(Lossy<Scan>.self, forKey: .scans))?.items ?? []
     }
 }
 
@@ -30,11 +41,100 @@ struct AccountUser: Decodable {
     var name: String?
     var email: String?
     var emailVerified: Bool?
+    var newsletter: Bool?
     var admin: Bool?
+}
+
+/// Correction d'artéfact saisie à la main (customizations.artifacts).
+struct ManualArtifact: Decodable {
+    var id: String
+    var characterKey: String?
+    var source: String?
+}
+
+/// Équipe enregistrée (web/lib/customization.mjs validateTeam).
+struct Team: Codable, Identifiable, Hashable {
+    var id: String?
+    var name: String
+    var characters: [String]
+    var duration = 20
+    var enemyLevel = 100
+    var resistance: Double = 10
+    var iterations = 100
+    var rotation = ""
+    var energy = "normal"
+
+    init(name: String, characters: [String] = []) { self.name = name; self.characters = characters }
+
+    enum CodingKeys: String, CodingKey { case id, name, characters, duration, enemyLevel, resistance, iterations, rotation, energy }
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        id = try? c.decode(String.self, forKey: .id)
+        name = try c.decode(String.self, forKey: .name)
+        characters = (try? c.decode([String].self, forKey: .characters)) ?? []
+        duration = (try? c.decode(Int.self, forKey: .duration)) ?? 20
+        enemyLevel = (try? c.decode(Int.self, forKey: .enemyLevel)) ?? 100
+        resistance = (try? c.decode(Double.self, forKey: .resistance)) ?? 10
+        iterations = (try? c.decode(Int.self, forKey: .iterations)) ?? 100
+        rotation = (try? c.decode(String.self, forKey: .rotation)) ?? ""
+        energy = (try? c.decode(String.self, forKey: .energy)) ?? "normal"
+    }
+
+    var payload: [String: Any] {
+        var out: [String: Any] = ["name": name, "characters": characters.filter { !$0.isEmpty }, "duration": duration, "enemyLevel": enemyLevel,
+                                  "resistance": resistance, "iterations": iterations, "rotation": rotation, "energy": energy]
+        if let id { out["id"] = id }
+        return out
+    }
+}
+
+/// Relevé reçu (journal des scans, web/components/Collection.jsx Activity).
+struct Scan: Decodable, Identifiable {
+    var id: String
+    var captured: String?
+    var received: String?
+    var device: String?
+    var report: Report
+    var counts: [String: Int]
+    var applied: [String: String]
+
+    struct Event: Decodable { var at: String?; var message: String }
+    struct Partial: Decodable { var key: String }
+    struct Report: Decodable {
+        var status: String?
+        var errors: [String] = []
+        var errorCount = 0
+        var rejectedArtifacts = 0
+        var partialCharacters: [Partial] = []
+        var events: [Event] = []
+        init(from decoder: Decoder) throws {
+            let c = try decoder.container(keyedBy: AnyKey.self)
+            status = try? c.decode(String.self, forKey: AnyKey(stringValue: "status"))
+            errors = (try? c.decode([String].self, forKey: AnyKey(stringValue: "errors"))) ?? []
+            errorCount = (try? c.decode(Int.self, forKey: AnyKey(stringValue: "errorCount"))) ?? 0
+            rejectedArtifacts = (try? c.decode(Int.self, forKey: AnyKey(stringValue: "rejectedArtifacts"))) ?? 0
+            partialCharacters = (try? c.decode(Lossy<Partial>.self, forKey: AnyKey(stringValue: "partialCharacters")))?.items ?? []
+            events = (try? c.decode(Lossy<Event>.self, forKey: AnyKey(stringValue: "events")))?.items ?? []
+        }
+    }
+
+    enum CodingKeys: String, CodingKey { case id = "scan_id", captured, received, device, report, counts, applied }
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        id = try c.decode(String.self, forKey: .id)
+        captured = try? c.decode(String.self, forKey: .captured)
+        received = try? c.decode(String.self, forKey: .received)
+        device = try? c.decode(String.self, forKey: .device)
+        report = try c.decode(Report.self, forKey: .report)
+        counts = (try? c.decode(LossyDict<Int>.self, forKey: .counts))?.items ?? [:]
+        applied = (try? c.decode(LossyDict<String>.self, forKey: .applied))?.items ?? [:]
+    }
 }
 
 /// web/lib/billing.mjs billingView : dates en ISO 8601.
 struct Billing: Decodable {
+    var enabled: Bool?
+    var status: String?
     var active: Bool?
     var trial: Bool?
     var trialEnds: String?
@@ -58,6 +158,7 @@ struct Prefs: Decodable, Equatable {
     var shopDone: String?
     var target: String?
     var sources: [String: SourcePref]?
+    var farmPriority: [String]?
 }
 
 struct SourcePref: Codable, Equatable {
@@ -73,9 +174,11 @@ struct GameData: Decodable {
     var materials: [String: Int] = [:]
     var profile: Profile?
     var updatedAt: String?
+    /// Date du dernier relevé de chaque catégorie (`materials`, …).
+    var watermarks: [String: String] = [:]
 
     init() {}
-    enum CodingKeys: String, CodingKey { case characters, weapons, artifacts, materials, profile, updatedAt }
+    enum CodingKeys: String, CodingKey { case characters, weapons, artifacts, materials, profile, updatedAt, watermarks }
     init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         characters = (try? c.decode(Lossy<Character>.self, forKey: .characters))?.items ?? []
@@ -84,25 +187,32 @@ struct GameData: Decodable {
         materials = (try? c.decode(LossyDict<Int>.self, forKey: .materials))?.items ?? [:]
         profile = try? c.decode(Profile.self, forKey: .profile)
         updatedAt = try? c.decode(String.self, forKey: .updatedAt)
+        watermarks = (try? c.decode(LossyDict<String>.self, forKey: .watermarks))?.items ?? [:]
     }
 
     var isEmpty: Bool { characters.isEmpty && weapons.isEmpty && artifacts.isEmpty && materials.isEmpty }
 }
 
 struct Profile: Decodable {
+    var at: String?
     var nickname: String?
     var uid: String?
     var adventureRank: Int?
     var worldLevel: Int?
 }
 
-struct Talent: Decodable, Hashable {
+struct Talent: Codable, Hashable {
     var auto: Int?
     var skill: Int?
     var burst: Int?
+    subscript(_ name: String) -> Int {
+        switch name { case "auto": auto ?? 1; case "skill": skill ?? 1; default: burst ?? 1 }
+    }
 }
 
-struct Character: Decodable, Hashable, Identifiable {
+let talentNames = ["auto", "skill", "burst"]
+
+struct Character: Codable, Hashable, Identifiable {
     var key: String
     var level: Int?
     var ascension: Int?
@@ -111,7 +221,7 @@ struct Character: Decodable, Hashable, Identifiable {
     var id: String { key }
 }
 
-struct Weapon: Decodable, Hashable {
+struct Weapon: Codable, Hashable {
     var key: String
     var level: Int?
     var ascension: Int?
@@ -120,12 +230,12 @@ struct Weapon: Decodable, Hashable {
     var lock: Bool?
 }
 
-struct Substat: Decodable, Hashable {
+struct Substat: Codable, Hashable {
     var key: String
     var value: Double?
 }
 
-struct Artifact: Decodable, Hashable {
+struct Artifact: Codable, Hashable {
     var setKey: String
     var slotKey: String
     var level: Int?
@@ -134,6 +244,9 @@ struct Artifact: Decodable, Hashable {
     var location: String?
     var lock: Bool?
     var substats: [Substat]?
+    var startLines: Int?
+    /// Présent sur une pièce corrigée à la main (identifiant de la correction).
+    var manualId: String?
 }
 
 // MARK: - Catalogue (GET /api/catalogue, même fichier que web/public/assets/catalogue.json)
@@ -160,10 +273,13 @@ struct Catalogue: Decodable {
     func setName(_ key: String) -> String { artifacts[key]?.name ?? key }
     func artifactImage(_ artifact: Artifact) -> String? { artifacts[artifact.setKey]?.pieces?[artifact.slotKey]?.image }
     func element(of key: String) -> Element? { Element(catalogue: characters[key]?.element) }
+    func weaponName(_ key: String) -> String { weapons[key]?.name ?? key }
+    func pieceName(_ artifact: Artifact) -> String? { artifacts[artifact.setKey]?.pieces?[artifact.slotKey]?.name }
 }
 
 struct CatalogueCharacter: Decodable {
     var name: String?
+    var title: String?
     var rarity: Int?
     var element: String?
     var weapon: String?
@@ -185,6 +301,7 @@ struct CataloguePiece: Decodable {
 struct CatalogueSet: Decodable {
     var name: String?
     var rarity: Int?
+    var rarities: [Int]?
     var effect2Pc: String?
     var effect4Pc: String?
     var pieces: [String: CataloguePiece]?
@@ -195,6 +312,7 @@ struct CatalogueSet: Decodable {
 enum Element: String, CaseIterable, Identifiable {
     case pyro = "Pyro", hydro = "Hydro", anemo = "Anémo", electro = "Électro", cryo = "Cryo", geo = "Géo", dendro = "Dendro"
     var id: String { rawValue }
+    var name: String { t(rawValue) }
 
     /// Le catalogue mélange « Anemo » et « Anémo » ; « Aucun » (Voyageur) n'a pas d'élément.
     init?(catalogue name: String?) {
@@ -237,17 +355,19 @@ let statNames = ["hp": "PV", "hp_": "PV %", "atk": "ATQ", "atk_": "ATQ %", "def"
                  "electro_dmg_": "Bonus DGT Électro", "cryo_dmg_": "Bonus DGT Cryo", "geo_dmg_": "Bonus DGT Géo",
                  "dendro_dmg_": "Bonus DGT Dendro"]
 
-func statName(_ key: String?) -> String { key.map { statNames[$0] ?? $0 } ?? "—" }
+func statName(_ key: String?) -> String { key.map { t(statNames[$0] ?? $0) } ?? "—" }
+func slotName(_ key: String) -> String { t(slotNames[key] ?? key) }
 
 /// « 10,5 % » pour les clés en pourcentage (suffixe « _ »), « 23 » sinon.
 func statValue(_ key: String, _ value: Double?) -> String {
     guard let value else { return "—" }
-    if key.hasSuffix("_") { return value.formatted(.number.precision(.fractionLength(0...1)).locale(french)) + " %" }
-    return Int(value.rounded()).formatted(.number.locale(french))
+    if key.hasSuffix("_") { return decimal(value) + " %" }
+    return Int(value.rounded()).formatted(.number.locale(appLocale))
 }
 
-let french = Locale(identifier: "fr_FR")
-func number(_ n: Int) -> String { n.formatted(.number.locale(french)) }
+func number(_ n: Int) -> String { n.formatted(.number.locale(appLocale)) }
+/// Comme Intl.NumberFormat du site : jusqu'à 3 décimales par défaut.
+func decimal(_ x: Double, digits: Int = 1) -> String { x.formatted(.number.precision(.fractionLength(0...digits)).locale(appLocale)) }
 
 /// Dates ISO 8601 du serveur, avec ou sans millisecondes.
 func parseDate(_ text: String?) -> Date? {
@@ -260,7 +380,7 @@ func parseDate(_ text: String?) -> Date? {
 func relative(_ text: String?) -> String? {
     guard let date = parseDate(text) else { return nil }
     let formatter = RelativeDateTimeFormatter()
-    formatter.locale = french
+    formatter.locale = appLocale
     return formatter.localizedString(for: date, relativeTo: Date())
 }
 

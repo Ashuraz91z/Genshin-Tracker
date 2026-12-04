@@ -26,7 +26,7 @@ struct LoginView: View {
                     VStack(spacing: 8) {
                         Image("mark").resizable().frame(width: 64, height: 64).accessibilityHidden(true)
                         Text("Genshin Tracker").font(.largeTitle.bold())
-                        Text("Votre carnet de progression Genshin Impact").foregroundStyle(.secondary).multilineTextAlignment(.center)
+                        Text(t("Votre carnet de progression Genshin Impact")).foregroundStyle(.secondary).multilineTextAlignment(.center)
                     }
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 12)
@@ -34,41 +34,41 @@ struct LoginView: View {
                 }
 
                 Section {
-                    Picker("Mode", selection: $creating) {
-                        Text("Connexion").tag(false)
-                        Text("Créer un compte").tag(true)
+                    Picker(t("Mode"), selection: $creating) {
+                        Text(t("Connexion")).tag(false)
+                        Text(t("Créer un compte")).tag(true)
                     }
                     .pickerStyle(.segmented)
                     .listRowBackground(Color.clear)
                 }
 
                 Section {
-                    TextField("Pseudo", text: $name)
+                    TextField(t("Pseudo"), text: $name)
                         .textContentType(.username)
                         .textInputAutocapitalization(.never)
                         .autocorrectionDisabled()
                     if creating {
-                        TextField("Adresse e-mail", text: $email)
+                        TextField(t("Adresse e-mail"), text: $email)
                             .textContentType(.emailAddress)
                             .keyboardType(.emailAddress)
                             .textInputAutocapitalization(.never)
                             .autocorrectionDisabled()
                     }
-                    SecureField("Mot de passe", text: $password)
+                    SecureField(t("Mot de passe"), text: $password)
                         .textContentType(creating ? .newPassword : .password)
                 } footer: {
-                    if creating { Text("Pseudo : 3 à 32 lettres, chiffres, espaces ou tirets. Mot de passe : 8 caractères minimum.") }
+                    if creating { Text(t("Pseudo : 3 à 32 lettres, chiffres, espaces ou tirets. Mot de passe : 8 caractères minimum.")) }
                 }
                 .listRowBackground(Theme.card)
 
                 if creating {
                     Section {
                         Toggle(isOn: $terms) {
-                            Text("J’accepte les [conditions d’utilisation](https://genshin-tracker.com/conditions-utilisation) et la [politique de confidentialité](https://genshin-tracker.com/confidentialite)")
+                            Text(LocalizedStringKey(t("J’accepte les [conditions d’utilisation](https://genshin-tracker.com/conditions-utilisation) et la [politique de confidentialité](https://genshin-tracker.com/confidentialite)")))
                         }
-                        Toggle("Recevoir les nouveautés par e-mail", isOn: $newsletter)
+                        Toggle(t("Recevoir les nouveautés par e-mail"), isOn: $newsletter)
                     } footer: {
-                        Text("L’essai gratuit commence à la création du compte. Un e-mail de vérification vous sera envoyé.")
+                        Text(t("L’essai gratuit commence à la création du compte. Un e-mail de vérification vous sera envoyé."))
                     }
                     .listRowBackground(Theme.card)
                 }
@@ -85,7 +85,7 @@ struct LoginView: View {
                     Button(action: submit) {
                         HStack {
                             Spacer()
-                            if busy { ProgressView() } else { Text(creating ? "Créer mon compte" : "Se connecter").bold() }
+                            if busy { ProgressView() } else { Text(creating ? t("Créer mon compte") : t("Se connecter")).bold() }
                             Spacer()
                         }
                         .frame(minHeight: 44)
@@ -96,7 +96,7 @@ struct LoginView: View {
                 }
                 if !creating {
                     Section {
-                        Button("Mot de passe oublié ?") { forgotOpen = true }
+                        Button(t("Mot de passe oublié ?")) { forgotOpen = true }
                             .frame(maxWidth: .infinity, minHeight: 44)
                             .listRowBackground(Color.clear)
                     }
@@ -141,13 +141,13 @@ struct ForgotPasswordView: View {
         NavigationStack {
             Form {
                 Section {
-                    TextField("Adresse e-mail du compte", text: $email)
+                    TextField(t("Adresse e-mail du compte"), text: $email)
                         .textContentType(.emailAddress)
                         .keyboardType(.emailAddress)
                         .textInputAutocapitalization(.never)
                         .autocorrectionDisabled()
                 } footer: {
-                    Text(result ?? "Nous vous envoyons un lien pour choisir un nouveau mot de passe.")
+                    Text(result ?? t("Nous vous envoyons un lien pour choisir un nouveau mot de passe."))
                 }
                 .listRowBackground(Theme.card)
                 Section {
@@ -156,23 +156,23 @@ struct ForgotPasswordView: View {
                         Task {
                             do {
                                 try await model.forgotPassword(email: email.trimmingCharacters(in: .whitespaces))
-                                result = "Si un compte utilise cette adresse, un e-mail vient de partir. Pensez à vérifier les indésirables."
+                                result = t("Si un compte utilise cette adresse, un e-mail vient de partir. Pensez à vérifier les indésirables.")
                             } catch {
                                 result = API.message(for: error)
                             }
                             busy = false
                         }
                     } label: {
-                        HStack { Spacer(); if busy { ProgressView() } else { Text("Envoyer le lien") }; Spacer() }.frame(minHeight: 44)
+                        HStack { Spacer(); if busy { ProgressView() } else { Text(t("Envoyer le lien")) }; Spacer() }.frame(minHeight: 44)
                     }
                     .disabled(!email.contains("@") || busy)
                     .listRowBackground(Theme.card)
                 }
             }
             .screenBackground()
-            .navigationTitle("Mot de passe oublié")
+            .navigationTitle(t("Mot de passe oublié"))
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Fermer") { dismiss() } } }
+            .toolbar { ToolbarItem(placement: .cancellationAction) { Button(t("Fermer")) { dismiss() } } }
         }
     }
 }

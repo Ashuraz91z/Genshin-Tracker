@@ -1,10 +1,44 @@
 import SwiftUI
 
-/// Prévision de primogemmes (web/components/Primos.jsx). Primogemmes et pierres viennent du dernier relevé ;
-/// pity, garantie, date visée et sources sont des réglages du compte (POST /api/prefs), enregistrés comme sur le site.
+/// Primogemmes et pierres de la fatalité (web/components/Primos.jsx, localStorage « gt-primos ») :
+/// saisies à la main, remplacées une fois par le relevé suivant quand Kamera en apporte de nouvelles.
+struct PrimoStock: Equatable {
+    var primos = 0
+    var fates = 0
+    var scanAt: String?
+
+    private static let key = "gt-primos"
+
+    static func stored() -> PrimoStock {
+        let d = UserDefaults.standard.dictionary(forKey: key) ?? [:]
+        return PrimoStock(primos: d["primos"] as? Int ?? 0, fates: d["fates"] as? Int ?? 0, scanAt: d["scanAt"] as? String)
+    }
+
+    func save() {
+        var d: [String: Any] = ["primos": primos, "fates": fates]
+        if let scanAt { d["scanAt"] = scanAt }
+        UserDefaults.standard.set(d, forKey: Self.key)
+    }
+
+    /// Valeurs à jour : un nouveau relevé des matériaux remplace la saisie manuelle une fois.
+    static func current(_ data: GameData) -> PrimoStock {
+        var stock = stored()
+        let at = data.watermarks["materials"] ?? data.profile?.at
+        if let at, stock.scanAt != at, data.materials["Primogem"] != nil || data.materials["IntertwinedFate"] != nil {
+            stock.primos = data.materials["Primogem"] ?? stock.primos
+            stock.fates = data.materials["IntertwinedFate"] ?? stock.fates
+            stock.scanAt = at
+            stock.save()
+        }
+        return stock
+    }
+}
+
+/// Prévision de primogemmes. Pity, garantie, date visée et sources sont des réglages du compte (POST /api/prefs).
 struct PrimosView: View {
     @Environment(AppModel.self) private var model
     @State private var draft = Draft()
+    @State private var stock = PrimoStock()
     @State private var loaded = false
     @State private var saveTask: Task<Void, Never>?
 
@@ -36,110 +70,123 @@ struct PrimosView: View {
     var body: some View {
         let banners = nextBanners()
         let target = targetDate(draft.target, banners: banners)
-        let primos = model.data.materials["Primogem"], fates = model.data.materials["IntertwinedFate"]
-        let f = forecast(primos: primos ?? 0, fates: fates ?? 0, target: target, settings: draft.sources)
+        let f = forecast(primos: stock.primos, fates: stock.fates, target: target, settings: draft.sources)
         let need = wishesToGuarantee(pity: draft.pity, guaranteed: draft.guaranteed)
+        let up = featuredFor(target)
 
-        NavigationStack {
-            Form {
-                Section {
-                    VStack(alignment: .leading, spacing: 6) {
-                        Text("≈ \(number(f.wishes)) vœux").font(.largeTitle.bold()).foregroundStyle(Theme.gold)
-                        Label("D’ici le \(target.formatted(.dateTime.day().month(.wide).year().locale(french))) · dans \(f.days) jour\(f.days > 1 ? "s" : "")",
-                              image: "icon-calendar")
-                            .font(.subheadline).foregroundStyle(.secondary)
-                    }
-                    .padding(.vertical, 6)
-                    .accessibilityElement(children: .combine)
-
-                    LabeledContent("Primogemmes actuelles", value: primos.map(number) ?? "—")
-                    LabeledContent("Pierres de la fatalité", value: fates.map(number) ?? "—")
-                    ForEach(f.rows.filter { $0.primos > 0 || $0.fates > 0 }) { row in
-                        LabeledContent(row.source.name.replacingOccurrences(of: #" \(.*\)$"#, with: "", options: .regularExpression),
-                                       value: "+ \(number(row.primos))\(row.fates > 0 ? " · +\(row.fates) vœux" : "")")
-                    }
-                    LabeledContent {
-                        Text("\(number(f.totalPrimos))\(f.totalFates > 0 ? " + \(number(f.totalFates)) pierres" : "")").bold()
-                    } label: {
-                        Text("Total").bold()
-                    }
-                    Label(f.wishes >= need
-                          ? "5★ de la bannière garanti : il vous faut au pire \(need) vœux."
-                          : "Pas encore garanti : il faut au pire \(need) vœux, il en manque \(need - f.wishes).",
-                          image: f.wishes >= need ? "icon-check" : "icon-info")
-                        .foregroundStyle(f.wishes >= need ? Theme.gold : .secondary)
-                } header: {
-                    Text("Vos vœux à venir")
-                } footer: {
-                    if primos == nil { Text("Aucune primogemme relevée : la prévision part de zéro. Kamera les lit sur l’écran des vœux.") }
+        Form {
+            Section {
+                VStack(alignment: .leading, spacing: 6) {
+                    Text(t("≈ {n} vœux", ["n": number(f.wishes)])).font(.largeTitle.bold()).foregroundStyle(Theme.gold)
+                    Label(tn(f.days, "D’ici le {date} · dans {n} jour", "D’ici le {date} · dans {n} jours", ["date": longDate(target, year: false)]),
+                          image: "icon-calendar")
+                        .font(.subheadline).foregroundStyle(.secondary)
                 }
-                .listRowBackground(Theme.card)
+                .padding(.vertical, 6)
+                .accessibilityElement(children: .combine)
 
-                Section("Vos réglages") {
-                    Stepper(value: $draft.pity, in: 0...89) {
-                        LabeledContent("Pity actuelle", value: "\(draft.pity)")
-                    }
-                    .accessibilityHint("Vœux depuis le dernier 5★")
-                    Toggle("Prochain 5★ garanti (50/50 perdu la dernière fois)", isOn: $draft.guaranteed)
-                    Picker("Jusqu’à", selection: targetChoice(banners: banners, target: target)) {
-                        ForEach(Array(banners.enumerated()), id: \.offset) { index, banner in
-                            Text("\(index == 0 ? "Prochaine bannière" : banner.label) · \(banner.date.formatted(.dateTime.day().month(.wide).locale(french)))")
-                                .tag("b\(index)")
-                        }
-                        Text("Autre date").tag("custom")
-                    }
-                    if !draft.target.hasPrefix("b") {
-                        DatePicker("Date", selection: customDate(target), in: Calendar.current.startOfDay(for: Date())..., displayedComponents: .date)
-                    }
+                LabeledContent(t("Primogemmes actuelles"), value: number(stock.primos))
+                ForEach(f.rows.filter { $0.on && $0.primos > 0 }) { row in
+                    LabeledContent(t(row.source.name.replacingOccurrences(of: #" \(.*\)$"#, with: "", options: .regularExpression)),
+                                   value: "+ \(number(row.primos))")
                 }
-                .listRowBackground(Theme.card)
+                LabeledContent {
+                    Text(number(f.totalPrimos) + (f.totalFates > 0 ? t(" + {n} pierres", ["n": number(f.totalFates)]) : "")).bold()
+                } label: {
+                    Text(t("Total")).bold()
+                }
+                Label(f.wishes >= need
+                      ? t("5★ de la bannière garanti : il vous faut au pire {n} vœux.", ["n": need])
+                      : t("Pas encore garanti : il faut au pire {need} vœux, il en manque {n}.", ["need": need, "n": need - f.wishes]),
+                      image: f.wishes >= need ? "icon-check" : "icon-info")
+                    .foregroundStyle(f.wishes >= need ? Theme.mint : .secondary)
+            } header: {
+                Text(t("Vos vœux à venir"))
+            }
+            .cardRows()
 
-                Section {
-                    ForEach(f.rows) { row in
-                        VStack(alignment: .leading, spacing: 8) {
-                            Toggle(row.source.name, isOn: sourceOn(row))
-                            if row.on {
-                                HStack {
-                                    TextField("Montant", value: sourceAmount(row), format: .number)
-                                        .keyboardType(.numberPad)
-                                        .frame(maxWidth: 120)
-                                        .textFieldStyle(.roundedBorder)
-                                        .accessibilityLabel("Primogemmes \(period(row.source.per)) : \(row.source.name)")
-                                    Text(period(row.source.per) + (row.source.fates > 0 ? " + \(row.source.fates) vœux" : ""))
-                                        .font(.caption).foregroundStyle(.secondary)
-                                    Spacer()
-                                    Text("+\(number(row.primos))").font(.subheadline.monospacedDigit()).foregroundStyle(Theme.gold)
-                                }
+            Section {
+                numberField(t("Primogemmes actuelles"), value: $stock.primos, range: 0...10_000_000)
+                numberField(t("Pierres de la fatalité (roses)"), value: $stock.fates, range: 0...100_000)
+                Stepper(value: $draft.pity, in: 0...89) {
+                    LabeledContent(t("Pity actuelle (vœux depuis le dernier 5★)"), value: "\(draft.pity)")
+                }
+                Toggle(t("Prochain 5★ garanti (50/50 perdu la dernière fois)"), isOn: $draft.guaranteed)
+                Picker(t("Jusqu’à"), selection: targetChoice(target: target)) {
+                    ForEach(Array(banners.enumerated()), id: \.offset) { index, banner in
+                        Text("\(index == 0 ? t("Prochaine bannière") : t(banner.label)) · \(longDate(banner.date, year: false))").tag("b\(index)")
+                    }
+                    Text(t("Autre date")).tag("custom")
+                }
+                if !draft.target.hasPrefix("b") {
+                    DatePicker(t("Date"), selection: customDate(target), in: Calendar.current.startOfDay(for: Date())..., displayedComponents: .date)
+                }
+            } header: {
+                Text(t("Vos réglages"))
+            } footer: {
+                Text(t("Primogemmes et pierres : saisies ici, ou lues par Kamera sur l’écran des vœux. Un nouveau relevé remplace votre saisie."))
+            }
+            .cardRows()
+
+            Section {
+                ForEach(f.rows) { row in
+                    VStack(alignment: .leading, spacing: 8) {
+                        Toggle(t(row.source.name), isOn: sourceOn(row))
+                        if row.on {
+                            HStack {
+                                TextField(t("Montant"), value: sourceAmount(row), format: .number)
+                                    .keyboardType(.numberPad)
+                                    .frame(maxWidth: 120)
+                                    .textFieldStyle(.roundedBorder)
+                                    .accessibilityLabel(t("Primogemmes {per} : {name}", ["per": period(row.source.per), "name": t(row.source.name)]))
+                                Text(period(row.source.per) + (row.source.fates > 0 ? t(" + {n} vœux", ["n": row.source.fates]) : ""))
+                                    .font(.caption).foregroundStyle(.secondary)
+                                Spacer()
+                                Text("+" + number(row.primos) + (row.fates > 0 ? t(" · +{n} vœux", ["n": row.fates]) : ""))
+                                    .font(.subheadline.monospacedDigit()).foregroundStyle(Theme.gold)
                             }
                         }
-                        .padding(.vertical, 2)
                     }
-                } header: {
-                    Text("Détail des revenus")
-                } footer: {
-                    Text("Montants estimés pour un joueur qui termine tout ; ils changent selon les versions, ajustez-les si besoin. Enregistré sur votre compte.")
+                    .padding(.vertical, 2)
                 }
-                .listRowBackground(Theme.card)
-
-                Section("Taux de base") {
-                    Text("5★ : 0,6 % par vœu ; la probabilité monte à partir du 74e vœu, 100 % au 90e.")
-                    Text("4★ : 5,1 % par vœu, au moins un tous les 10 vœux.")
-                    Text("Un 5★ sur deux est le personnage à l’affiche ; si on perd, le suivant est garanti.")
-                }
-                .font(.subheadline)
-                .foregroundStyle(.secondary)
-                .listRowBackground(Theme.card)
+            } header: {
+                Text(t("Détail des revenus"))
+            } footer: {
+                Text(t("Montants estimés pour un joueur qui termine tout ; ils changent selon les versions, ajustez-les si besoin. Les événements de version varient trop pour être devinés : indiquez leur total quand la version est annoncée. Enregistré sur votre compte."))
             }
-            .screenBackground()
-            .scrollDismissesKeyboard(.interactively)
-            .refreshable { await model.refresh() }
-            .navigationTitle("Primos")
+            .cardRows()
+
+            Section {
+                Text(t("5★ : {base} % par vœu ; la probabilité monte à partir du {from}e vœu, 100 % au {hard}e.",
+                       ["base": decimal(baseRates.fiveStar.base), "from": baseRates.fiveStar.softPityFrom, "hard": baseRates.fiveStar.hardPity]))
+                Text(t("4★ : {base} % par vœu, au moins un tous les {n} vœux.", ["base": decimal(baseRates.fourStar.base), "n": baseRates.fourStar.guaranteedEvery]))
+                Text(t(baseRates.fiftyFifty))
+                if let up {
+                    Text(t("Ups : {list} ({version}, vérifié le {checked}).", ["list": up.featured.joined(separator: currentLanguage == .en ? " and " : " et "),
+                                                                             "version": t(up.version), "checked": t(up.checked)]))
+                        .foregroundStyle(Theme.mint)
+                } else {
+                    Text(t("Ups : non renseignés pour cette date, à vérifier en jeu."))
+                }
+            } header: {
+                Text(t("Taux de base"))
+            } footer: {
+                Text(t("Identiques pour tous les joueurs (bannière personnage)"))
+            }
+            .font(.subheadline)
+            .cardRows()
         }
+        .screenBackground()
+        .scrollDismissesKeyboard(.interactively)
+        .refreshable { await model.refresh(); stock = .current(model.data) }
+        .navigationTitle(t("Primos"))
         .onAppear {
             guard !loaded else { return }
             draft = Draft(model.prefs)
+            stock = .current(model.data)
             loaded = true
         }
+        .onChange(of: stock) { _, next in if loaded { next.save() } }
         .onChange(of: model.prefs) { _, prefs in
             if saveTask == nil { draft = Draft(prefs) }
         }
@@ -156,15 +203,24 @@ struct PrimosView: View {
         }
     }
 
-    private func period(_ per: IncomeSource.Period) -> String {
-        switch per {
-        case .day: "par jour"
-        case .month: "par mois"
-        case .version: "par version"
+    private func numberField(_ label: String, value: Binding<Int>, range: ClosedRange<Int>) -> some View {
+        LabeledContent(label) {
+            TextField(label, value: Binding(get: { value.wrappedValue }, set: { value.wrappedValue = min(range.upperBound, max(range.lowerBound, $0)) }), format: .number)
+                .keyboardType(.numberPad)
+                .multilineTextAlignment(.trailing)
+                .frame(maxWidth: 140)
         }
     }
 
-    private func targetChoice(banners: [Banner], target: Date) -> Binding<String> {
+    private func period(_ per: IncomeSource.Period) -> String {
+        switch per {
+        case .day: t("par jour")
+        case .month: t("par mois")
+        case .version: t("par version")
+        }
+    }
+
+    private func targetChoice(target: Date) -> Binding<String> {
         Binding(
             get: { draft.target.hasPrefix("b") ? draft.target : "custom" },
             set: { draft.target = $0 == "custom" ? dayFormatter().string(from: target) : $0 }
