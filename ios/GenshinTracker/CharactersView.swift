@@ -40,7 +40,7 @@ struct CharactersView: View {
                             .font(.subheadline).foregroundStyle(.secondary)
                             .frame(maxWidth: .infinity, alignment: .leading)
                             .padding(.horizontal)
-                        LazyVGrid(columns: [GridItem(.adaptive(minimum: 104), spacing: 12)], spacing: 12) {
+                        LazyVGrid(columns: [GridItem(.adaptive(minimum: 160), spacing: 12)], spacing: 12) {
                             ForEach(characters) { character in
                                 NavigationLink(value: character.key) { CharacterCard(character: character) }
                                     .buttonStyle(.plain)
@@ -94,7 +94,7 @@ struct CharacterCard: View {
 
     var body: some View {
         let reference = model.catalogue.characters[character.key]
-        let slots = characterEquipment(model.data, model.catalogue, character.key).identifiedSlots
+        let equipment = characterEquipment(model.data, model.catalogue, character.key)
         VStack(spacing: 6) {
             ZStack(alignment: .topLeading) {
                 RemoteImage(path: reference?.portrait)
@@ -106,14 +106,61 @@ struct CharacterCard: View {
             }
             Text(reference?.name ?? character.key).font(.subheadline.bold()).lineLimit(1).minimumScaleFactor(0.8)
             Text("\(t("Nv.")) \(character.level ?? 1) · C\(character.constellation ?? 0)").font(.caption).foregroundStyle(.secondary)
-            Text("\(slots)/5").font(.caption2.monospacedDigit()).foregroundStyle(slots == 5 ? Theme.mint : .secondary)
-                .accessibilityLabel(t("{n}/5 emplacements identifiés", ["n": slots]))
+            Loadout(equipment: equipment)
         }
         .padding(8)
         .background(RoundedRectangle(cornerRadius: 16).fill(Theme.card))
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(.isButton)
+    }
+}
+
+/// Arme et 5 artéfacts en vignettes (Loadout du site) ; un carré pointillé marque ce que le scan n'a pas identifié.
+struct Loadout: View {
+    let equipment: CharacterLoadout
+
+    var body: some View {
+        let weapon = equipment.weapon
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(spacing: 8) {
+                thumb(weapon, size: 34)
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(weapon?.name ?? t("Arme non identifiée")).font(.caption.bold()).lineLimit(1)
+                    if let weapon {
+                        Text("\(t("Niv. {level}", ["level": weapon.level ?? 1])) · R\(weapon.weapon?.refinement ?? 1)").font(.caption2).foregroundStyle(.secondary)
+                    }
+                }
+                Spacer(minLength: 0)
+            }
+            HStack(spacing: 4) {
+                ForEach(slotOrder, id: \.self) { slot in
+                    let item = equipment.slots[slot]?.first
+                    VStack(spacing: 2) {
+                        thumb(item, size: 26)
+                        Text(item.map { "+\($0.level ?? 0)" } ?? "—").font(.caption2.monospacedDigit()).foregroundStyle(.secondary)
+                    }
+                    .frame(maxWidth: .infinity)
+                }
+            }
+        }
+        .padding(8)
+        .background(RoundedRectangle(cornerRadius: 10).fill(Color.primary.opacity(0.05)))
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel([weapon?.name ?? t("Arme non identifiée"), t("{n}/5 emplacements identifiés", ["n": equipment.identifiedSlots])].joined(separator: ", "))
+    }
+
+    @ViewBuilder private func thumb(_ item: InventoryItem?, size: CGFloat) -> some View {
+        if let item {
+            RemoteImage(path: item.image)
+                .frame(width: size, height: size)
+                .background(Theme.rarity(item.rarity).opacity(0.55))
+                .clipShape(RoundedRectangle(cornerRadius: 6))
+        } else {
+            RoundedRectangle(cornerRadius: 6).strokeBorder(style: StrokeStyle(lineWidth: 1, dash: [3]))
+                .foregroundStyle(.secondary)
+                .frame(width: size, height: size)
+        }
     }
 }
 

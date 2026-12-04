@@ -33,15 +33,13 @@ struct InventoryView: View {
         let equipment = category != .materials
         return List {
             Section {
-                Picker(t("Catégorie d’inventaire"), selection: Binding(get: { category }, set: { next in
+                Chips(selection: Binding(get: { category }, set: { next in
                     category = next
                     filters = InventoryFilters(sort: next == .materials ? "quantity" : "level")
-                })) {
-                    ForEach(InventoryItem.Category.allCases) { c in
-                        Text("\(c.label) · \(number(c == .materials ? data.materials.count : c == .weapons ? data.weapons.count : data.artifacts.count))").tag(c)
-                    }
-                }
-                .pickerStyle(.segmented)
+                }), options: InventoryItem.Category.allCases.map { c in
+                    (c, "\(c.label) · \(number(c == .materials ? data.materials.count : c == .weapons ? data.weapons.count : data.artifacts.count))")
+                })
+                .padding(.horizontal)
             }
             .listRowBackground(Color.clear)
             .listRowInsets(EdgeInsets())

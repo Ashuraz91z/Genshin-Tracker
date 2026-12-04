@@ -34,11 +34,7 @@ struct LoginView: View {
                 }
 
                 Section {
-                    Picker(t("Mode"), selection: $creating) {
-                        Text(t("Connexion")).tag(false)
-                        Text(t("Créer un compte")).tag(true)
-                    }
-                    .pickerStyle(.segmented)
+                    Chips(selection: $creating, options: [(false, t("Connexion")), (true, t("Créer un compte"))])
                     .listRowBackground(Color.clear)
                 }
 
@@ -106,6 +102,7 @@ struct LoginView: View {
             .onSubmit(submit)
             .onChange(of: creating) { error = nil }
             .sheet(isPresented: $forgotOpen) { ForgotPasswordView() }
+            .toolbar { ToolbarItem(placement: .topBarTrailing) { LanguageMenu() } }
         }
     }
 

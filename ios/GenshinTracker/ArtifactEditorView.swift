@@ -53,11 +53,7 @@ struct ArtifactEditorView: View {
                 .cardRows()
 
                 Section {
-                    Picker(t("Source"), selection: $mode) {
-                        Text(t("Catalogue du jeu")).tag("catalogue")
-                        Text(t("Mon inventaire")).tag("inventory")
-                    }
-                    .pickerStyle(.segmented)
+                    Chips(selection: $mode, options: [("catalogue", t("Catalogue du jeu")), ("inventory", t("Mon inventaire"))])
                     TextField(t("Rechercher un set ou une pièce…"), text: $search)
                         .textInputAutocapitalization(.never)
                     ScrollView(.horizontal) {

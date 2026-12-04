@@ -91,12 +91,7 @@ struct CollectionView: View {
                     }
                 }
                 .padding(.vertical, 4)
-                Picker(t("Catégorie"), selection: $tab) {
-                    Text(t("Personnages")).tag(Tab.characters)
-                    Text(t("Armes")).tag(Tab.weapons)
-                    Text(t("Sets d’artéfacts")).tag(Tab.artifacts)
-                }
-                .pickerStyle(.segmented)
+                Chips(selection: $tab, options: [(Tab.characters, t("Personnages")), (.weapons, t("Armes")), (.artifacts, t("Sets d’artéfacts"))])
             }
             .cardRows()
 

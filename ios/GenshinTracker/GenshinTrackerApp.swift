@@ -266,6 +266,88 @@ struct Icon: View {
     }
 }
 
+/// Choix parmi quelques options, en pastilles comme sur le site (boutons « aria-pressed »), à la place du contrôle segmenté.
+struct Chips<Value: Hashable>: View {
+    var title: String?
+    @Binding var selection: Value
+    let options: [(Value, String)]
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            if let title { Text(title).font(.caption.weight(.semibold)).foregroundStyle(.secondary) }
+            FlowLayout(spacing: 8) {
+                    ForEach(options.indices, id: \.self) { i in
+                        let (value, label) = options[i], on = value == selection
+                        Button { selection = value } label: {
+                            Text(label).font(.subheadline.weight(on ? .semibold : .regular)).lineLimit(1)
+                                .padding(.horizontal, 14).frame(minHeight: 40)
+                                .background(Capsule().fill(on ? Theme.gold : Theme.cardHigh))
+                                .foregroundStyle(on ? Theme.night : Theme.text)
+                                .contentShape(Capsule())
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityAddTraits(on ? .isSelected : [])
+                    }
+            }
+        }
+        .animation(.easeOut(duration: 0.15), value: selection)
+    }
+}
+
+/// Rangée qui passe à la ligne quand la place manque (flex-wrap du site).
+struct FlowLayout: Layout {
+    var spacing: CGFloat = 8
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let rows = arrange(subviews, width: proposal.width ?? .infinity)
+        return CGSize(width: rows.map(\.width).max() ?? 0, height: rows.last.map { $0.y + $0.height } ?? 0)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        for row in arrange(subviews, width: bounds.width) {
+            var x = bounds.minX
+            for i in row.items {
+                let size = subviews[i].sizeThatFits(.unspecified)
+                subviews[i].place(at: CGPoint(x: x, y: bounds.minY + row.y), proposal: ProposedViewSize(size))
+                x += size.width + spacing
+            }
+        }
+    }
+
+    private func arrange(_ subviews: Subviews, width: CGFloat) -> [(items: [Int], width: CGFloat, y: CGFloat, height: CGFloat)] {
+        var rows: [(items: [Int], width: CGFloat, y: CGFloat, height: CGFloat)] = []
+        var y: CGFloat = 0
+        for i in subviews.indices {
+            let size = subviews[i].sizeThatFits(.unspecified)
+            if var last = rows.popLast() {
+                if last.width + spacing + size.width <= width {
+                    last.items.append(i); last.width += spacing + size.width; last.height = max(last.height, size.height)
+                    rows.append(last); continue
+                }
+                rows.append(last); y = last.y + last.height + spacing
+            }
+            rows.append(([i], size.width, y, size.height))
+        }
+        return rows
+    }
+}
+
+/// Bascule français / anglais toujours à portée de main (LanguageSwitch du site).
+struct LanguageMenu: View {
+    @Environment(AppModel.self) private var model
+
+    var body: some View {
+        Menu {
+            Picker(t("Langue"), selection: Binding(get: { model.language }, set: { model.setLanguage($0) })) {
+                ForEach(Language.allCases) { Text($0.name).tag($0) }
+            }
+        } label: {
+            Text(model.language.rawValue.uppercased()).font(.subheadline.bold())
+        }
+        .accessibilityLabel(t("Langue"))
+    }
+}
+
 /// Date courte comme le site (« 04 déc., 18:40 »), ou « Pas encore de scan ».
 func when(_ text: String?) -> String {
     guard let date = parseDate(text) else { return t("Pas encore de scan") }

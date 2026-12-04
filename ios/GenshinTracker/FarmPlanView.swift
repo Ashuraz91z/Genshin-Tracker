@@ -67,10 +67,7 @@ struct FarmPlanSection: View {
                     Button(t("Revenir à tous mes personnages")) { farm.focus = "" }
                 }
             } else {
-                Picker(t("Objectif"), selection: $farm.goal) {
-                    ForEach(goals, id: \.key) { Text(t($0.label)).tag($0.key) }
-                }
-                .pickerStyle(.segmented)
+                Chips(title: t("Objectif"), selection: $farm.goal, options: goals.map { ($0.key, t($0.label)) })
                 if mode.teams > 0 {
                     if teams.isEmpty {
                         Text(t("Créez d’abord vos équipes dans Équipes : le plan se calcule à partir d’elles. En attendant, tous vos personnages sont comptés.")).font(.caption).foregroundStyle(.secondary)
@@ -90,10 +87,7 @@ struct FarmPlanSection: View {
                     }
                 }
             }
-            Picker(t("Jour"), selection: $farm.day) {
-                ForEach([1, 2, 3, 4, 5, 6, 0], id: \.self) { d in Text(d == today ? t("Auj.") : String(t(dayNames[d]).prefix(3))).tag(d) }
-            }
-            .pickerStyle(.segmented)
+            Chips(title: t("Jour"), selection: $farm.day, options: [1, 2, 3, 4, 5, 6, 0].map { d in (d, d == today ? t("Aujourd’hui") : String(t(dayNames[d]).prefix(3))) })
             if plan.rank > 0 {
                 Text(t("Rang d’aventure estimé : {rank}, d’après vos élévations{end}", ["rank": t("{n} ou plus", ["n": plan.rank]),
                                                                                          "end": plan.rank >= 45 ? t(" : toutes les épreuves des donjons sont ouvertes.") : "."]))
