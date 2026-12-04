@@ -12,7 +12,12 @@ struct APIError: LocalizedError {
 /// on le garde dans le trousseau et on le renvoie nous-mêmes. Ça évite de dépendre de la façon dont
 /// HTTPCookieStorage traite SameSite, et la session survit aux relances de l'app (7 jours côté serveur).
 enum API {
+    #if DEBUG
+    // Pour tester contre le site local : lancer avec la variable GT_ORIGIN=http://127.0.0.1:8788.
+    static let origin = ProcessInfo.processInfo.environment["GT_ORIGIN"] ?? "https://genshin-tracker.com"
+    #else
     static let origin = "https://genshin-tracker.com"
+    #endif
     static let site = URL(string: origin)!
 
     private static let session: URLSession = {

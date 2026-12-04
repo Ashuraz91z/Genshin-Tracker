@@ -93,8 +93,9 @@ struct LoginView: View {
                     .disabled(!canSubmit || busy)
                     .listRowBackground(canSubmit ? Theme.gold : Theme.card)
                     .foregroundStyle(canSubmit ? Theme.night : .secondary)
-
-                    if !creating {
+                }
+                if !creating {
+                    Section {
                         Button("Mot de passe oublié ?") { forgotOpen = true }
                             .frame(maxWidth: .infinity, minHeight: 44)
                             .listRowBackground(Color.clear)
