@@ -49,7 +49,7 @@ struct RootView: View {
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
         }
-        .background(Theme.night.ignoresSafeArea())
+        .background(SiteBackground())
         .task { await model.start() }
         .alert(t("Une erreur est survenue"), isPresented: Binding(get: { model.notice != nil }, set: { if !$0 { model.notice = nil } })) {
             Button("OK", role: .cancel) {}
@@ -167,7 +167,7 @@ struct StatusView<Actions: View>: View {
             .frame(maxWidth: .infinity)
             .padding(.top, 60)
         }
-        .background(Theme.night.ignoresSafeArea())
+        .background(SiteBackground())
     }
 }
 
