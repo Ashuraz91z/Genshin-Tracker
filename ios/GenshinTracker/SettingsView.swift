@@ -40,12 +40,12 @@ struct SettingsView: View {
                 .listRowBackground(Theme.card)
 
                 Section {
-                    siteLink("Compte et abonnement", "person.crop.circle", "/parametres")
-                    siteLink("Synchronisation Kamera", "arrow.triangle.2.circlepath", "/sync")
-                    siteLink("Équipes", "person.3", "/teams")
-                    siteLink("Aide et contact", "questionmark.circle", "/aide")
-                    siteLink("Confidentialité", "hand.raised", "/confidentialite")
-                    siteLink("Conditions d’utilisation", "doc.text", "/conditions-utilisation")
+                    siteLink("Compte et abonnement", "icon-settings", "/parametres")
+                    siteLink("Synchronisation Kamera", "icon-refresh", "/sync")
+                    siteLink("Équipes", "icon-users", "/teams")
+                    siteLink("Aide et contact", "icon-info", "/aide")
+                    siteLink("Confidentialité", "icon-lock", "/confidentialite")
+                    siteLink("Conditions d’utilisation", "icon-shield", "/conditions-utilisation")
                 } header: {
                     Text("Sur genshin-tracker.com")
                 } footer: {
@@ -90,9 +90,9 @@ struct SettingsView: View {
     private func siteLink(_ title: String, _ symbol: String, _ path: String) -> some View {
         Link(destination: API.page(path)) {
             HStack {
-                Label(title, systemImage: symbol)
+                Label(title, image: symbol)
                 Spacer()
-                Image(systemName: "arrow.up.right").font(.footnote).foregroundStyle(.tertiary).accessibilityHidden(true)
+                Icon("icon-arrow", size: 14).foregroundStyle(.tertiary).accessibilityHidden(true)
             }
             .frame(minHeight: 44)
         }

@@ -24,7 +24,7 @@ struct LoginView: View {
             Form {
                 Section {
                     VStack(spacing: 8) {
-                        Image(systemName: "book.closed.fill").font(.system(size: 40)).foregroundStyle(Theme.gold).accessibilityHidden(true)
+                        Image("mark").resizable().frame(width: 64, height: 64).accessibilityHidden(true)
                         Text("Genshin Tracker").font(.largeTitle.bold())
                         Text("Votre carnet de progression Genshin Impact").foregroundStyle(.secondary).multilineTextAlignment(.center)
                     }
@@ -75,7 +75,7 @@ struct LoginView: View {
 
                 if let error {
                     Section {
-                        Label(error, systemImage: "exclamationmark.triangle.fill").foregroundStyle(Theme.urgent)
+                        Label(error, image: "icon-info").foregroundStyle(Theme.urgent)
                     }
                     .listRowBackground(Theme.card)
                     .accessibilityAddTraits(.isStaticText)

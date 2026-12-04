@@ -60,7 +60,7 @@ struct RootView: View {
             } else if let account = model.account {
                 if account.locked { LockedView() } else { MainTabs() }
             } else if let error = model.loadError {
-                StatusView(symbol: "wifi.slash", title: "Impossible de charger votre carnet", message: error) {
+                StatusView(symbol: "icon-refresh", title: "Impossible de charger votre carnet", message: error) {
                     Button("Réessayer") { Task { await model.refresh() } }.buttonStyle(.borderedProminent)
                     Button("Se déconnecter", role: .destructive) { Task { await model.logout() } }
                 }
@@ -85,11 +85,11 @@ struct MainTabs: View {
     var body: some View {
         @Bindable var model = model
         TabView(selection: $model.tab) {
-            HomeView().tabItem { Label("Accueil", systemImage: "house") }.tag(Tab.home)
-            CharactersView().tabItem { Label("Personnages", systemImage: "person.2") }.tag(Tab.characters)
-            InventoryView().tabItem { Label("Inventaire", systemImage: "shippingbox") }.tag(Tab.inventory)
-            PrimosView().tabItem { Label("Primos", systemImage: "sparkles") }.tag(Tab.primos)
-            SettingsView().tabItem { Label("Réglages", systemImage: "gearshape") }.tag(Tab.settings)
+            HomeView().tabItem { Label("Accueil", image: "icon-dashboard") }.tag(Tab.home)
+            CharactersView().tabItem { Label("Personnages", image: "icon-users") }.tag(Tab.characters)
+            InventoryView().tabItem { Label("Inventaire", image: "icon-box") }.tag(Tab.inventory)
+            PrimosView().tabItem { Label("Primos", image: "icon-star") }.tag(Tab.primos)
+            SettingsView().tabItem { Label("Réglages", image: "icon-settings") }.tag(Tab.settings)
         }
         .toolbarBackground(Theme.night, for: .tabBar)
         .toolbarBackground(.visible, for: .tabBar)
@@ -101,7 +101,7 @@ struct LockedView: View {
     @Environment(AppModel.self) private var model
 
     var body: some View {
-        StatusView(symbol: "lock", title: "Accès au carnet suspendu",
+        StatusView(symbol: "icon-lock", title: "Accès au carnet suspendu",
                    message: "L’essai gratuit de ce compte est terminé et aucun abonnement n’est actif. La gestion du compte se fait sur genshin-tracker.com.") {
             Link("Ouvrir genshin-tracker.com", destination: API.page("/parametres")).buttonStyle(.borderedProminent)
             Button("Actualiser") { Task { await model.refresh() } }.buttonStyle(.bordered)
@@ -138,7 +138,7 @@ struct StatusView<Actions: View>: View {
     var body: some View {
         ScrollView {
             VStack(spacing: 16) {
-                Image(systemName: symbol).font(.system(size: 44)).foregroundStyle(Theme.gold).accessibilityHidden(true)
+                Icon(symbol, size: 44).foregroundStyle(Theme.gold).accessibilityHidden(true)
                 Text(title).font(.title3.bold()).multilineTextAlignment(.center)
                 Text(message).foregroundStyle(.secondary).multilineTextAlignment(.center)
                 VStack(spacing: 12) { actions }.controlSize(.large).padding(.top, 8)
@@ -162,7 +162,7 @@ extension StatusView where Actions == EmptyView {
 struct NoScanView: View {
     var body: some View {
         ContentUnavailableView {
-            Label("Pas encore de relevé", systemImage: "tray")
+            Label("Pas encore de relevé", image: "icon-box")
         } description: {
             Text("Vos personnages, armes et artéfacts apparaîtront ici après votre premier scan avec Kamera FR (application Windows), à relier depuis le site.")
         } actions: {
@@ -176,8 +176,7 @@ struct ElementBadge: View {
 
     var body: some View {
         if let element {
-            Image(systemName: element.symbol)
-                .font(.caption.weight(.bold))
+            Icon(element.symbol, size: 15)
                 .foregroundStyle(Color(hex: element.hex))
                 .frame(width: 26, height: 26)
                 .background(Circle().fill(Theme.night.opacity(0.85)))
@@ -199,5 +198,20 @@ struct Stars: View {
             .accessibilityElement()
             .accessibilityLabel("\(count) étoiles")
         }
+    }
+}
+
+/// Icône du site (web/components/Icon.jsx), en trait fin comme sur genshin-tracker.com. Suit la taille du texte.
+struct Icon: View {
+    let name: String
+    @ScaledMetric private var size: CGFloat
+
+    init(_ name: String, size: CGFloat = 20) {
+        self.name = name
+        _size = ScaledMetric(wrappedValue: size)
+    }
+
+    var body: some View {
+        Image(name).resizable().scaledToFit().frame(width: size, height: size)
     }
 }

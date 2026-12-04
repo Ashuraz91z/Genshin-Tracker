@@ -46,7 +46,7 @@ struct HomeView: View {
                              profile?.uid.map { "UID \($0)" }].compactMap { $0 }
                 if !facts.isEmpty { Text(facts.joined(separator: " · ")).font(.subheadline).foregroundStyle(.secondary) }
                 if let when = relative(model.data.updatedAt) {
-                    Label("Dernier relevé \(when)", systemImage: "clock").font(.footnote).foregroundStyle(.secondary)
+                    Label("Dernier relevé \(when)", image: "icon-clock").font(.footnote).foregroundStyle(.secondary)
                 }
             }
             .padding(.vertical, 4)
@@ -97,7 +97,7 @@ private struct TodaySection: View {
         let tasks = dailyTasks(data: model.data, shopDone: model.prefs.shopDone)
         Section {
             if tasks.isEmpty {
-                Label("Rien d’urgent aujourd’hui.", systemImage: "checkmark.circle").foregroundStyle(.secondary)
+                Label("Rien d’urgent aujourd’hui.", image: "icon-check").foregroundStyle(.secondary)
             }
             ForEach(tasks) { task in
                 VStack(alignment: .leading, spacing: 8) {
@@ -128,7 +128,7 @@ private struct TodaySection: View {
                 .padding(.vertical, 4)
             }
             Link(destination: API.page("/app")) {
-                Label("Plan de farm détaillé sur le site", systemImage: "safari")
+                Label("Plan de farm détaillé sur le site", image: "icon-link")
             }
             .frame(minHeight: 44)
         } header: {
@@ -158,7 +158,7 @@ private struct WishesSection: View {
                             .font(.subheadline).foregroundStyle(.secondary)
                     }
                     Spacer()
-                    Image(systemName: "chevron.right").foregroundStyle(.tertiary).accessibilityHidden(true)
+                    Icon("icon-chevron", size: 14).foregroundStyle(.tertiary).accessibilityHidden(true)
                 }
                 .contentShape(Rectangle())
             }
@@ -177,12 +177,12 @@ private struct SummarySection: View {
         Section("Votre compte") {
             Grid(horizontalSpacing: 12, verticalSpacing: 12) {
                 GridRow {
-                    stat("person.2.fill", data.characters.count, "Personnages")
-                    stat("shield.lefthalf.filled", data.weapons.count, "Armes")
+                    stat("icon-users", data.characters.count, "Personnages")
+                    stat("icon-sword", data.weapons.count, "Armes")
                 }
                 GridRow {
-                    stat("sparkle", data.artifacts.count, "Artéfacts")
-                    stat("shippingbox.fill", data.materials.count, "Matériaux")
+                    stat("icon-flower", data.artifacts.count, "Artéfacts")
+                    stat("icon-box", data.materials.count, "Matériaux")
                 }
             }
             .padding(.vertical, 6)
@@ -190,7 +190,7 @@ private struct SummarySection: View {
                 ForEach(Element.allCases) { element in
                     let count = data.characters.filter { model.catalogue.element(of: $0.key) == element }.count
                     VStack(spacing: 4) {
-                        Image(systemName: element.symbol).foregroundStyle(Color(hex: element.hex))
+                        Icon(element.symbol, size: 22).foregroundStyle(Color(hex: element.hex))
                         Text("\(count)").font(.footnote.monospacedDigit().bold())
                     }
                     .frame(maxWidth: .infinity, minHeight: 44)
@@ -206,7 +206,7 @@ private struct SummarySection: View {
 
     private func stat(_ symbol: String, _ count: Int, _ label: String) -> some View {
         HStack(spacing: 10) {
-            Image(systemName: symbol).foregroundStyle(Theme.gold).frame(width: 24).accessibilityHidden(true)
+            Icon(symbol, size: 22).foregroundStyle(Theme.gold).frame(width: 24).accessibilityHidden(true)
             VStack(alignment: .leading) {
                 Text(number(count)).font(.headline.monospacedDigit())
                 Text(label).font(.caption).foregroundStyle(.secondary)

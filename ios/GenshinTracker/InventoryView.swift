@@ -69,7 +69,7 @@ struct InventoryView: View {
             }
             Toggle("Non équipés seulement", isOn: $unequippedOnly)
         } label: {
-            Label("Filtrer les artéfacts", systemImage: "line.3.horizontal.decrease.circle")
+            Label("Filtrer les artéfacts", image: "icon-search")
         }
     }
 

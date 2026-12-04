@@ -204,13 +204,13 @@ enum Element: String, CaseIterable, Identifiable {
 
     var symbol: String {
         switch self {
-        case .pyro: "flame.fill"
-        case .hydro: "drop.fill"
-        case .anemo: "wind"
-        case .electro: "bolt.fill"
-        case .cryo: "snowflake"
-        case .geo: "mountain.2.fill"
-        case .dendro: "leaf.fill"
+        case .pyro: "icon-pyro"
+        case .hydro: "icon-hydro"
+        case .anemo: "icon-anemo"
+        case .electro: "icon-electro"
+        case .cryo: "icon-cryo"
+        case .geo: "icon-geo"
+        case .dendro: "icon-dendro"
         }
     }
 

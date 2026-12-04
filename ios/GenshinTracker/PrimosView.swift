@@ -46,7 +46,7 @@ struct PrimosView: View {
                     VStack(alignment: .leading, spacing: 6) {
                         Text("≈ \(number(f.wishes)) vœux").font(.largeTitle.bold()).foregroundStyle(Theme.gold)
                         Label("D’ici le \(target.formatted(.dateTime.day().month(.wide).year().locale(french))) · dans \(f.days) jour\(f.days > 1 ? "s" : "")",
-                              systemImage: "calendar")
+                              image: "icon-calendar")
                             .font(.subheadline).foregroundStyle(.secondary)
                     }
                     .padding(.vertical, 6)
@@ -66,7 +66,7 @@ struct PrimosView: View {
                     Label(f.wishes >= need
                           ? "5★ de la bannière garanti : il vous faut au pire \(need) vœux."
                           : "Pas encore garanti : il faut au pire \(need) vœux, il en manque \(need - f.wishes).",
-                          systemImage: f.wishes >= need ? "checkmark.seal.fill" : "info.circle")
+                          image: f.wishes >= need ? "icon-check" : "icon-info")
                         .foregroundStyle(f.wishes >= need ? Theme.gold : .secondary)
                 } header: {
                     Text("Vos vœux à venir")

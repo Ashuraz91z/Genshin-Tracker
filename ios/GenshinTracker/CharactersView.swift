@@ -44,10 +44,10 @@ struct CharactersView: View {
                     Menu {
                         Picker("Élément", selection: $element) {
                             Text("Tous les éléments").tag(Element?.none)
-                            ForEach(Element.allCases) { Label($0.rawValue, systemImage: $0.symbol).tag(Element?.some($0)) }
+                            ForEach(Element.allCases) { Label($0.rawValue, image: $0.symbol).tag(Element?.some($0)) }
                         }
                     } label: {
-                        Label("Filtrer par élément", systemImage: element == nil ? "line.3.horizontal.decrease.circle" : "line.3.horizontal.decrease.circle.fill")
+                        Label("Filtrer par élément", image: element == nil ? "icon-search" : "icon-search")
                     }
                 }
             }
@@ -131,7 +131,7 @@ struct CharacterDetailView: View {
 
                     Section("Arme") {
                         if weapons.isEmpty {
-                            Label("Arme non identifiée", systemImage: "questionmark.circle").foregroundStyle(.secondary)
+                            Label("Arme non identifiée", image: "icon-info").foregroundStyle(.secondary)
                         }
                         ForEach(Array(weapons.enumerated()), id: \.offset) { _, weapon in
                             let item = catalogue.weapons[weapon.key]
@@ -151,7 +151,7 @@ struct CharacterDetailView: View {
                         ForEach(slotOrder, id: \.self) { slot in
                             let pieces = artifacts.filter { $0.slotKey == slot }
                             if pieces.isEmpty {
-                                Label("\(slotNames[slot] ?? slot) non identifié\(slot == "sands" ? "" : "e")", systemImage: "questionmark.circle").foregroundStyle(.secondary)
+                                Label("\(slotNames[slot] ?? slot) non identifié\(slot == "sands" ? "" : "e")", image: "icon-info").foregroundStyle(.secondary)
                             }
                             ForEach(Array(pieces.enumerated()), id: \.offset) { _, artifact in
                                 ArtifactRow(artifact: artifact, showOwner: false)
@@ -175,7 +175,7 @@ struct CharacterDetailView: View {
 
                     Section {
                         Link(destination: API.page("/characters/\(key)")) {
-                            Label("Guide d’amélioration et équipes sur le site", systemImage: "safari")
+                            Label("Guide d’amélioration et équipes sur le site", image: "icon-link")
                         }
                         .frame(minHeight: 44)
                     }
@@ -187,7 +187,7 @@ struct CharacterDetailView: View {
             .navigationTitle(reference?.name ?? key)
             .navigationBarTitleDisplayMode(.inline)
         } else {
-            ContentUnavailableView("Personnage introuvable", systemImage: "person.crop.circle.badge.questionmark",
+            ContentUnavailableView("Personnage introuvable", image: "icon-info",
                                    description: Text("Il n’apparaît plus dans votre dernier relevé."))
         }
     }
