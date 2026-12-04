@@ -14,3 +14,4 @@ web/.env*
 .claude/
 .codex/
 motion/*.mp4
+ios/GenshinTracker.xcodeproj/
