@@ -102,7 +102,6 @@ struct LoginView: View {
             .onSubmit(submit)
             .onChange(of: creating) { error = nil }
             .sheet(isPresented: $forgotOpen) { ForgotPasswordView() }
-            .toolbar { ToolbarItem(placement: .topBarTrailing) { LanguageMenu() } }
         }
     }
 

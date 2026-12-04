@@ -332,22 +332,6 @@ struct FlowLayout: Layout {
     }
 }
 
-/// Bascule français / anglais toujours à portée de main (LanguageSwitch du site).
-struct LanguageMenu: View {
-    @Environment(AppModel.self) private var model
-
-    var body: some View {
-        Menu {
-            Picker(t("Langue"), selection: Binding(get: { model.language }, set: { model.setLanguage($0) })) {
-                ForEach(Language.allCases) { Text($0.name).tag($0) }
-            }
-        } label: {
-            Text(model.language.rawValue.uppercased()).font(.subheadline.bold())
-        }
-        .accessibilityLabel(t("Langue"))
-    }
-}
-
 /// Date courte comme le site (« 04 déc., 18:40 »), ou « Pas encore de scan ».
 func when(_ text: String?) -> String {
     guard let date = parseDate(text) else { return t("Pas encore de scan") }

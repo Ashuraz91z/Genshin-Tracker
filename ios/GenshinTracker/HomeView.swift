@@ -22,7 +22,6 @@ struct HomeView: View {
             .screenBackground()
             .refreshable { await model.refresh() }
             .navigationTitle(t("Accueil"))
-            .toolbar { ToolbarItem(placement: .topBarTrailing) { LanguageMenu() } }
             .navigationDestination(for: String.self) { CharacterDetailView(key: $0) }
             .task { await model.loadPlanner() }
         }
