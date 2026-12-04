@@ -16,6 +16,8 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.luxaudere.genshintracker
+        DEVELOPMENT_TEAM: R4J5U68SR8
+        CODE_SIGN_STYLE: Automatic
         LOCALIZATION_PREFERS_STRING_CATALOGS: YES
         SWIFT_EMIT_LOC_STRINGS: NO
         SWIFT_VERSION: "5.0"
