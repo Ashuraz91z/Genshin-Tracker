@@ -166,7 +166,7 @@ export default {
   'Choisissez votre abonnement': 'Choose your subscription',
   'BIENVENUE, VOYAGEUR': 'WELCOME, TRAVELER',
   'Payez seulement à la fin de vos 14 jours d’essai : choisir maintenant ne raccourcit pas votre essai, et vous pouvez résilier à tout moment.': 'Pay only when your 14-day trial ends: choosing now does not shorten your trial, and you can cancel at any time.',
-  'Plus tard, commencer l’essai gratuit': 'Later, start the free trial',
+  'Plus tard, continuer l’essai gratuit': 'Later, continue the free trial',
   'CONTINUER L’AVENTURE': 'KEEP THE ADVENTURE GOING',
   'Gardez votre carnet à jour': 'Keep your notebook up to date',
   'Choisissez maintenant, payez à la fin de votre essai : vos jours gratuits restants sont conservés.': 'Choose now, pay when your trial ends: your remaining free days are kept.',

@@ -8,3 +8,8 @@ test('farmPriority keeps a short list of unique keys and rejects anything else',
   assert.throws(()=>validatePrefs({farmPriority:['<script>']}));
   assert.throws(()=>validatePrefs({farmPriority:Array.from({length:41},(_,i)=>'k'+i)}));
 });
+
+test('firstStepsHidden only accepts a boolean', () => {
+  assert.equal(validatePrefs({firstStepsHidden:true}).firstStepsHidden,true);
+  assert.throws(()=>validatePrefs({firstStepsHidden:'oui'}));
+});

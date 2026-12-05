@@ -13,12 +13,33 @@ import s from './Overview.module.css';
 
 const glyph={Pyro:'pyro',Hydro:'hydro',Anémo:'anemo',Électro:'electro',Cryo:'cryo',Géo:'geo',Dendro:'dendro'};
 
-export default function Overview({data,catalogue,account,customize,pair,devices,activity,characterCards}) {
+// Premiers pas d'un compte neuf : chaque étape se coche d'après le compte, la liste disparaît au premier relevé (ou si on la masque).
+function FirstSteps({account,data,devices,pair,resend,importGood,onHide}) {
+  const t=useT(),user=account.user,linked=devices.length>0,scanned=data.characters.length>0;
+  const steps=[
+    {icon:'mail',done:!!user.emailVerified,title:'Confirmer votre adresse e-mail',text:user.email?t('Ouvrez le lien reçu à l’inscription : il débloque l’essai gratuit.'):t('Ajoutez une adresse pour débloquer l’essai gratuit.'),
+      action:user.email?<button type="button" className="text-button" onClick={resend}>{t('Renvoyer le lien')}</button>:<Link className="text-button" href={t.L('/parametres')}>{t('Ajouter mon e-mail')}</Link>},
+    {icon:'download',done:linked,title:'Installer Kamera FR',text:t('Le scanner tourne sur votre PC Windows, à côté du jeu.'),action:<a className="text-button" href="/api/download">{t('Télécharger')}</a>},
+    {icon:'link',done:linked,title:'Relier votre PC',text:t('Connectez-vous dans Kamera avec ce compte, ou utilisez un code à usage unique.'),action:<button type="button" className="text-button" onClick={pair}>{t('Créer un code')}</button>},
+    {icon:'upload',done:scanned,title:'Lancer votre premier scan',text:t('Vos personnages, armes et artéfacts arrivent ici tout seuls.'),action:<button type="button" className="text-button" onClick={importGood}>{t('Pas de PC Windows ? Importer un fichier GOOD')}</button>},
+  ];
+  const done=steps.filter(x=>x.done).length,next=steps.findIndex(x=>!x.done);
+  return <section className={`${s.card} ${s.steps}`} aria-labelledby="first-steps-title">
+    <div className={s.cardHead}><div><span className="eyebrow">{t('PREMIERS PAS')}</span><h3 id="first-steps-title">{t('Remplir votre carnet')}</h3><p>{t('{done} sur {total} étapes faites',{done,total:steps.length})}</p></div><button type="button" className="text-button" onClick={onHide}>{t('Masquer')}</button></div>
+    <div className={s.progress} role="progressbar" aria-valuemin="0" aria-valuemax={steps.length} aria-valuenow={done} aria-label={t('Progression des premiers pas')}><i style={{width:`${done/steps.length*100}%`}}/></div>
+    <ol className={s.stepList}>{steps.map((x,i)=><li key={x.title} data-done={x.done||undefined} aria-current={i===next?'step':undefined}>
+      <span className={s.stepIcon}><Icon name={x.done?'check':x.icon}/></span>
+      <div><strong>{t(x.title)}</strong>{x.done?<small>{t('Fait')}</small>:<><small>{x.text}</small>{x.action}</>}</div></li>)}</ol>
+  </section>;
+}
+
+export default function Overview({data,catalogue,account,customize,pair,devices,activity,characterCards,resend,importGood}) {
   const t=useT(),prefs=account.customizations?.prefs??{},onPrefs=p=>customize('prefs',p),known=!!data.updatedAt;
   const farm=useFarmPlan(data,catalogue,account.customizations?.teams??[],prefs,onPrefs);
   const stats=[['users',data.characters.length,'Personnages','/characters'],['sword',data.weapons.length,'Armes','/inventory'],['flower',data.artifacts.length,'Artéfacts','/inventory'],['box',Object.keys(data.materials).length,'Matériaux','/inventory']];
   const equipment=[['star','5 étoiles',data.artifacts.filter(a=>a.rarity===5).length,'Artéfacts 5★'],['sword','Équipées',data.weapons.filter(w=>w.location).length,'Armes équipées'],['flower','Sets',new Set(data.artifacts.map(a=>a.setKey)).size,'Sets relevés']];
   return <section className={`overview-content ${s.overview}`}>
+    {!data.characters.length&&!prefs.firstStepsHidden&&<FirstSteps account={account} data={data} devices={devices} pair={pair} resend={resend} importGood={importGood} onHide={()=>onPrefs({firstStepsHidden:true})}/>}
     <Currencies data={data} prefs={prefs}/>
     {/* Sans primogemmes relevées, la prévision des vœux n'a rien à montrer : on la retire. */}
     <div className={`${s.split} ${data.materials?.Primogem===undefined?s.single:''}`}><Today data={data} prefs={prefs} onPrefs={onPrefs} farm={farm} catalogue={catalogue}/>
