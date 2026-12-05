@@ -49,5 +49,10 @@ export const mails={
     html:layout({title:`Renouvellement de votre abonnement le ${date}`,link,cta:'Gérer mon abonnement',
       intro:[`Bonjour ${esc(name)},`,`Votre abonnement annuel Genshin Tracker sera <strong>renouvelé automatiquement le ${esc(date)}</strong>, pour un an, au prix de <strong>${esc(price)}</strong>.`,`<strong>Vous pouvez refuser ce renouvellement</strong> : résiliez avant le ${esc(date)} depuis vos paramètres. Vous garderez l’accès jusqu’à cette date et rien ne sera prélevé.`],
       note:'Sans action de votre part, l’abonnement sera reconduit pour un an et vous resterez libre de le résilier à tout moment.'})}),
+  nudge:(name,link)=>({subject:'Il vous reste une étape pour suivre votre compte',
+    text:`Bonjour ${name},\n\nVotre compte Genshin Tracker est prêt, mais il est encore vide : il ne connaît pas encore vos personnages.\n\nLe guide « Bien démarrer » vous accompagne pas à pas : relier votre PC, lancer un premier scan, et vos personnages, armes et artefacts apparaissent tout seuls.\n${link}\n\nUne question ou un blocage ? Répondez depuis la page Aide et contact, on vous aide.\n\nC’est le seul rappel que nous vous enverrons.${sign}`,
+    html:layout({title:'Il vous reste une étape',link,cta:'Ouvrir le guide « Bien démarrer »',
+      intro:[`Bonjour ${esc(name)},`,'Votre compte Genshin Tracker est prêt, mais il est encore vide : il ne connaît pas encore vos personnages.','Le guide <strong>« Bien démarrer »</strong> vous accompagne pas à pas : relier votre PC, lancer un premier scan, et vos personnages, armes et artefacts apparaissent tout seuls.'],
+      note:'Une question ou un blocage ? Écrivez-nous depuis la page Aide et contact. C’est le seul rappel que nous vous enverrons.'})}),
   reply:(name,subject,body,link)=>({subject:'Re : '+subject,text:`Bonjour ${name},\n\nVoici la réponse à votre demande « ${subject} » :\n\n${body}\n\nPour répondre, ouvrez la page Aide et contact en étant connecté : ${link}\nSans compte, écrivez à contact@genshin-tracker.com.${sign}`})
 };

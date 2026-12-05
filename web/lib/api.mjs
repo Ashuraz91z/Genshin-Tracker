@@ -398,14 +398,24 @@ export function createApi({dbPath=resolve('data/tracker.sqlite'),publicUrl='',do
     }catch(error){console.error('[renewal]',error.message);}
     return sent;
   }
-  return {handle,store,sendRenewalReminders,keepSocialsAlive:()=>socials.instagram.keepAlive(),close:()=>store.close()};
+  // One nudge to sign-ups who never scanned; internal accounts are skipped.
+  async function sendInactiveNudges(now=Date.now()) {
+    if(!mailer)return 0; // never mark as nudged a mail that cannot leave
+    let sent=0;const origin=publicOrigin??'https://genshin-tracker.com';
+    for(const row of store.inactiveDue(now))try{
+      if(internal.has(row.email.toLowerCase()))continue;
+      await sendMail(row.email,mails.nudge(row.name,origin+'/app'));store.nudged(row.id);sent++;
+    }catch(error){console.error('[nudge]',error.message);}
+    return sent;
+  }
+  return {handle,store,sendRenewalReminders,sendInactiveNudges,keepSocialsAlive:()=>socials.instagram.keepAlive(),close:()=>store.close()};
 }
 const key=Symbol.for('genshin.api');
 export function getApi() {
   if(!globalThis[key]){
     globalThis[key]=createApi({dbPath:prepareDatabase(),publicUrl:process.env.PUBLIC_URL??'',download:process.env.DOWNLOAD_PATH??undefined});
     // ponytail: in-process timer, fine for one server; move to a cron if the site ever runs on several.
-    const run=()=>{globalThis[key].sendRenewalReminders().catch(error=>console.error('[renewal]',error.message));globalThis[key].keepSocialsAlive().catch(error=>console.error('[instagram] refresh',error.message));};
+    const run=()=>{globalThis[key].sendRenewalReminders().catch(error=>console.error('[renewal]',error.message));globalThis[key].sendInactiveNudges().catch(error=>console.error('[nudge]',error.message));globalThis[key].keepSocialsAlive().catch(error=>console.error('[instagram] refresh',error.message));};
     setTimeout(run,60e3).unref();setInterval(run,6*36e5).unref();
   }
   return globalThis[key];

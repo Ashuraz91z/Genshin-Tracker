@@ -75,9 +75,9 @@ export default function Admin() {
   if(!data)return <div className={styles.adminShell}><p role="status">Chargement du panel…</p></div>;
 
   const q=query.trim().toLocaleLowerCase('fr'),match=(...values)=>!q||values.some(v=>String(v??'').toLocaleLowerCase('fr').includes(q));
-  const users=data.users.filter(u=>match(u.name,u.email)&&(filter==='all'||(filter==='problems'?u.problems>0||bad.includes(u.sub_status):filter==='unverified'?u.email&&!u.email_verified:access(u)[1]===filter)));
+  const users=data.users.filter(u=>match(u.name,u.email)&&(filter==='all'||(filter==='problems'?u.problems>0||bad.includes(u.sub_status):filter==='unverified'?u.email&&!u.email_verified:filter==='inactive'?!u.scans&&!u.devices:access(u)[1]===filter)));
   const search=<input type="search" className={styles.search} value={query} onChange={e=>setQuery(e.target.value)} placeholder="Filtrer par pseudo ou e-mail…" aria-label="Filtrer par pseudo ou e-mail"/>;
-  const Status=({u})=>{const [label,tone]=access(u);return <><span className={`${styles.badge} ${styles[tone]}`}>{label}</span>{u.shared_uid&&<span className={`${styles.badge} ${styles.bad}`} title={'UID déjà relié à un autre compte : '+u.shared_uid}>UID partagé</span>}</>;};
+  const Status=({u})=>{const [label,tone]=access(u);return <><span className={`${styles.badge} ${styles[tone]}`}>{label}</span>{!u.scans&&!u.devices&&<span className={`${styles.badge} ${styles.muted}`} title={u.nudged_at?'Relancé par e-mail le '+new Date(u.nudged_at).toLocaleDateString('fr-FR'):'Aucun PC relié ni scan'}>{u.nudged_at?'Inactif · relancé':'Inactif'}</span>}{u.shared_uid&&<span className={`${styles.badge} ${styles.bad}`} title={'UID déjà relié à un autre compte : '+u.shared_uid}>UID partagé</span>}</>;};
 
   return <div className="app-shell"><aside className="sidebar">
     <Link className="brand" href="/app"><img src="/assets/mark.svg" width="38" height="38" alt=""/><span>GENSHIN<span className="brand-small">TRACKER</span></span></Link>
@@ -101,7 +101,7 @@ export default function Admin() {
     </section>}
 
     {tab==='users'&&<section className={styles.stack}><div className={styles.toolbar}>{search}
-      <select value={filter} onChange={e=>setFilter(e.target.value)} aria-label="Filtrer les comptes"><option value="all">Tous ({data.users.length})</option><option value="ok">Abonnés</option><option value="info">En essai</option><option value="muted">Sans accès</option><option value="bad">Suspendus ou en échec</option><option value="problems">Avec problèmes</option><option value="unverified">E-mail non confirmé</option></select></div>
+      <select value={filter} onChange={e=>setFilter(e.target.value)} aria-label="Filtrer les comptes"><option value="all">Tous ({data.users.length})</option><option value="ok">Abonnés</option><option value="info">En essai</option><option value="muted">Sans accès</option><option value="bad">Suspendus ou en échec</option><option value="problems">Avec problèmes</option><option value="unverified">E-mail non confirmé</option><option value="inactive">Inscrits inactifs</option></select></div>
       <div className={styles.tableWrap}><table className={styles.table}><thead><tr><th>Compte</th><th>Accès</th><th>Kamera</th><th>Activité</th><th>Problèmes 7 j</th><th><span className="sr-only">Actions</span></th></tr></thead><tbody>
         {users.map(u=><tr key={u.id}><td><strong>{u.name}</strong><small>{u.email??'sans e-mail'}</small>{u.email&&<span className={`${styles.badge} ${u.email_verified?styles.ok:styles.bad}`}>{u.email_verified?'E-mail confirmé':'E-mail non confirmé'}</span>}<small>Inscrit le {when(u.created)}</small></td>
           <td><Status u={u}/>{u.sub_until&&<small>Échéance {when(u.sub_until)}</small>}</td>

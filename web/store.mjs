@@ -35,7 +35,7 @@ export function openStore(path) {
     CREATE TABLE IF NOT EXISTS meta(key TEXT PRIMARY KEY,value TEXT);`);
   // Pseudonymous visitor id (salted daily hash of IP + browser), added after the first release of events.
   for(const column of ['visitor TEXT','ip TEXT'])try{db.exec('ALTER TABLE events ADD COLUMN '+column);}catch(error){if(!/duplicate column/.test(error.message))throw error;}
-  for(const column of ['terms_at TEXT','terms_version TEXT','email TEXT','email_verified INTEGER DEFAULT 0','newsletter INTEGER DEFAULT 0','newsletter_at TEXT','trial_ends TEXT','stripe_customer TEXT','stripe_subscription TEXT','sub_status TEXT','sub_plan TEXT','sub_until INTEGER','sub_checked INTEGER','sub_cancel INTEGER DEFAULT 0','sub_reminded INTEGER','disabled INTEGER DEFAULT 0','totp_secret TEXT','totp_pending TEXT','totp_step INTEGER DEFAULT 0','ref TEXT'])
+  for(const column of ['terms_at TEXT','terms_version TEXT','email TEXT','email_verified INTEGER DEFAULT 0','newsletter INTEGER DEFAULT 0','newsletter_at TEXT','trial_ends TEXT','stripe_customer TEXT','stripe_subscription TEXT','sub_status TEXT','sub_plan TEXT','sub_until INTEGER','sub_checked INTEGER','sub_cancel INTEGER DEFAULT 0','sub_reminded INTEGER','disabled INTEGER DEFAULT 0','totp_secret TEXT','totp_pending TEXT','totp_step INTEGER DEFAULT 0','ref TEXT','nudged_at TEXT'])
     try{db.exec('ALTER TABLE users ADD COLUMN '+column);}catch(error){if(!/duplicate column/.test(error.message))throw error;}
   // Marketing: tracked short links (/go/slug) and their clicks, kept past the 90-day event purge.
   db.exec(`CREATE TABLE IF NOT EXISTS links(slug TEXT PRIMARY KEY,target TEXT NOT NULL,network TEXT NOT NULL,label TEXT,created TEXT,created_by TEXT);
@@ -167,6 +167,10 @@ export function openStore(path) {
     billing(userId) { return db.prepare('SELECT trial_ends,stripe_customer,stripe_subscription,sub_status,sub_plan,sub_until,sub_checked,sub_cancel FROM users WHERE id=?').get(userId); },
     // Annual plans renewing in 31–45 days whose reminder for this period is not sent yet (art. L215-1 Code de la consommation).
     renewalsDue(now=Date.now()) { return db.prepare(`SELECT id,name,email,stripe_subscription,sub_until FROM users WHERE sub_plan='year' AND sub_status='active' AND COALESCE(sub_cancel,0)=0 AND email IS NOT NULL AND sub_until BETWEEN ? AND ? AND (sub_reminded IS NULL OR sub_reminded<>sub_until)`).all(now+31*864e5,now+45*864e5); },
+    // Confirmed e-mail, 3–30 days old, never scanned nor paired a PC, not yet nudged: gets one service mail (no series without newsletter consent).
+    inactiveDue(now=Date.now()) { return db.prepare(`SELECT id,name,email FROM users u WHERE email IS NOT NULL AND email_verified=1 AND COALESCE(disabled,0)=0 AND nudged_at IS NULL AND created BETWEEN ? AND ?
+      AND NOT EXISTS(SELECT 1 FROM scans s WHERE s.user_id=u.id) AND NOT EXISTS(SELECT 1 FROM devices d WHERE d.user_id=u.id)`).all(new Date(now-30*864e5).toISOString(),new Date(now-3*864e5).toISOString()); },
+    nudged(userId) { db.prepare('UPDATE users SET nudged_at=? WHERE id=?').run(new Date().toISOString(),userId); },
     reminded(userId,until) { db.prepare('UPDATE users SET sub_reminded=? WHERE id=?').run(until,userId); },
     checkedBilling(userId) { db.prepare('UPDATE users SET sub_checked=? WHERE id=?').run(Date.now(),userId); },
     setBilling(userId,{customer=null,subscription=null,status=null,plan=null,until=null,cancel=false}) {
@@ -227,7 +231,7 @@ export function openStore(path) {
     adminOverview(internalEmails=new Set()) {
       const day=864e5,since=Date.now()-30*day;
       db.prepare("DELETE FROM events WHERE at<? AND kind<>'admin'").run(Date.now()-90*day);
-      const users=db.prepare(`SELECT u.id,u.name,u.email,u.email_verified,u.newsletter,u.created,u.trial_ends,u.stripe_customer,u.sub_status,u.sub_plan,u.sub_until,COALESCE(u.disabled,0) disabled,
+      const users=db.prepare(`SELECT u.id,u.name,u.email,u.email_verified,u.newsletter,u.created,u.trial_ends,u.stripe_customer,u.sub_status,u.sub_plan,u.sub_until,COALESCE(u.disabled,0) disabled,u.nudged_at,
         (SELECT COUNT(*) FROM devices d WHERE d.user_id=u.id) devices,(SELECT MAX(received) FROM scans s WHERE s.user_id=u.id) last_scan,(SELECT COUNT(*) FROM scans s WHERE s.user_id=u.id) scans,
         (SELECT MAX(at) FROM events e WHERE e.user_id=u.id) last_seen,(SELECT GROUP_CONCAT(uid) FROM uid_conflicts c WHERE c.user_id=u.id) shared_uid,(SELECT COUNT(*) FROM events e WHERE e.user_id=u.id AND e.at>? AND (e.status>=400 OR e.kind='error')) problems
         FROM users u ORDER BY u.created DESC`).all(Date.now()-7*day);
