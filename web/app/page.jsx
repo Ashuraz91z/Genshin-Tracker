@@ -131,12 +131,13 @@ export default async function Page() {
   const plans = [...allPlans].reverse();
   const priceOf = id => c.plans[id].price;
   const demoTabs = ['farm', 'characters', 'teams'].map((id, i) => ({ id, label: c.demoTabs[i], text: c.features[i][1] + (id === 'teams' ? c.simNote : '') }));
-  const jsonLd = JSON.stringify([
-    { '@context': 'https://schema.org', '@type': 'WebApplication', name: 'Genshin Tracker', url: site + (locale === 'en' ? '/en' : ''), inLanguage: locale, applicationCategory: 'GameApplication', operatingSystem: 'Web, Windows (Kamera FR scanner)', description: c.description, license: 'https://www.gnu.org/licenses/agpl-3.0.html',
+  // One object with @graph, not a top-level array: some browser extensions read data['@context'] directly.
+  const jsonLd = JSON.stringify({ '@context': 'https://schema.org', '@graph': [
+    { '@type': 'WebApplication', name: 'Genshin Tracker', url: site + (locale === 'en' ? '/en' : ''), inLanguage: locale, applicationCategory: 'GameApplication', operatingSystem: 'Web, Windows (Kamera FR scanner)', description: c.description, license: 'https://www.gnu.org/licenses/agpl-3.0.html',
       publisher: { '@type': 'Organization', name: 'Lux Audere', url: 'https://lux-audere.com' },
       offers: allPlans.map(plan => ({ '@type': 'Offer', name: c.plans[plan.id].name, price: plan.price.replace(/[^\d,]/g, '').replace(',', '.'), priceCurrency: 'EUR', url: site + (locale === 'en' ? '/en' : '') + '/#tarifs' })) },
-    { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: c.faq.map(([name, text]) => ({ '@type': 'Question', name, acceptedAnswer: { '@type': 'Answer', text } })) },
-  ]).replace(/</g, '\\u003c');
+    { '@type': 'FAQPage', mainEntity: c.faq.map(([name, text]) => ({ '@type': 'Question', name, acceptedAnswer: { '@type': 'Answer', text } })) },
+  ] }).replace(/</g, '\\u003c');
   const monthPrice = priceOf('month'), yearPrice = priceOf('year');
   return <div className={styles.landing}>
     <script nonce={nonce} type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd }} />

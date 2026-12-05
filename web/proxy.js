@@ -1,5 +1,8 @@
 import { NextResponse } from 'next/server';
 export function proxy(request) {
+  // www. serves the same site, but the API refuses its Origin (403): send readers to the canonical host.
+  const host=request.headers.get('host')??'';
+  if(host.startsWith('www.')){const to=request.nextUrl.clone();to.host=host.slice(4);to.port='';to.protocol='https:';return NextResponse.redirect(to,308);}
   const nonce=Buffer.from(crypto.getRandomValues(new Uint8Array(16))).toString('base64');
   const development=process.env.NODE_ENV==='development';
   const csp=`default-src 'self'; script-src 'self' 'nonce-${nonce}' 'strict-dynamic' 'wasm-unsafe-eval'${development?" 'unsafe-eval'":''}; style-src 'self' ${development?"'unsafe-inline'":`'nonce-${nonce}'`}; img-src 'self' data: https://*.stripe.com; font-src 'self'; worker-src 'self'; connect-src 'self'${development?' http://localhost:4747':''} https://api.stripe.com https://checkout.stripe.com https://*.link.com; frame-src https://js.stripe.com https://*.js.stripe.com https://checkout.stripe.com https://hooks.stripe.com https://*.link.com; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'`;
