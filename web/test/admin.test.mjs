@@ -24,8 +24,9 @@ test('admin: access by confirmed e-mail, support thread, user actions, usage eve
   assert.equal((await call('/api/support',{method:'POST',data:{name:'Anonyme',email:'anon@example.com',subject:'Question',body:'Bonjour, une question.'}})).status,200);
   assert.equal((await call('/api/support',{method:'POST',data:{subject:'Import',body:'Mon import échoue toujours.'},cookie:player.cookie})).body.email,'joueuse@example.com');
   assert.equal(sent.at(-1).to,'support@example.com');
-  await call('/api/events',{method:'POST',data:{events:[{kind:'click',name:'Importer mon inventaire'},{kind:'error',name:'TypeError',detail:'x is undefined'},{kind:'bad',name:'ignored'}]},cookie:player.cookie});
+  await call('/api/events',{method:'POST',data:{events:[{kind:'click',name:'Importer mon inventaire'},{kind:'error',name:'TypeError',detail:'x is undefined'},{kind:'error',name:'Script error.',detail:':0 /mot-de-passe'},{kind:'bad',name:'ignored'}]},cookie:player.cookie});
   await call('/api/import',{method:'POST',data:{good:'nope'},cookie:player.cookie});
+  api.store.record(null,'api','POST /api/pair',403,'Confirmez votre adresse e-mail (lien reçu à l’inscription, renvoyable depuis votre compte) pour utiliser l’essai gratuit.');
 
   let overview=(await call('/api/admin',{cookie:boss.cookie})).body;
   assert.equal(overview.users.length,2);
@@ -33,6 +34,8 @@ test('admin: access by confirmed e-mail, support thread, user actions, usage eve
   assert.ok(overview.usage.some(u=>u.name==='Importer mon inventaire'&&u.users===1));
   assert.ok(overview.errors.some(e=>e.kind==='error'&&e.user==='Joueuse'));
   assert.ok(overview.errors.some(e=>e.name==='POST /api/import'&&e.status===400),'failed imports show up as problems');
+  assert.ok(!overview.errors.some(e=>e.name==='Script error.'),'detail-less third-party script errors are left out');
+  assert.ok(!overview.errors.some(e=>e.name==='POST /api/pair'),'the expected confirm-your-e-mail refusal is left out');
   assert.ok(overview.activity.some(e=>e.name==='POST /api/import'&&e.user),'activity feed lists each event with its account');
   assert.ok(overview.activity.some(e=>e.name==='GET /api/admin'&&e.status===403&&e.ip==='203.0.113.7'),'refused attempts on the admin are recorded');
   assert.ok(overview.activity.filter(e=>!e.status||e.status<400).every(e=>e.ip==null),'normal activity never keeps the full IP');

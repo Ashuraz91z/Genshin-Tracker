@@ -236,7 +236,9 @@ export function openStore(path) {
       const internal=users.filter(u=>u.email&&internalEmails.has(u.email.toLowerCase())).map(u=>u.id);
       const outside=internal.length?` AND (user_id IS NULL OR user_id NOT IN (${internal.map(()=>'?').join(',')}))`:'';
       const visitors=days=>db.prepare(`SELECT COUNT(DISTINCT visitor) n FROM events WHERE at>? AND visitor IS NOT NULL${outside}`).get(Date.now()-days*day,...internal).n;
-      const errors=db.prepare(`SELECT at,user_id,kind,name,status,detail FROM events WHERE at>? AND (kind='error' OR status>=500 OR (status>=400 AND status NOT IN (401,402,404) AND name NOT LIKE '%/login' AND name NOT LIKE '%/register'))${outside} ORDER BY at DESC LIMIT 200`).all(since,...internal)
+      // Left out: the browser's detail-less 'Script error.' (a third-party script) and the expected 'confirm your e-mail' trial refusal.
+      const errors=db.prepare(`SELECT at,user_id,kind,name,status,detail FROM events WHERE at>? AND (kind='error' OR status>=500 OR (status>=400 AND status NOT IN (401,402,404) AND name NOT LIKE '%/login' AND name NOT LIKE '%/register'))
+        AND NOT (kind='error' AND name='Script error.') AND COALESCE(detail,'') NOT LIKE 'Confirmez votre adresse e-mail%'${outside} ORDER BY at DESC LIMIT 200`).all(since,...internal)
         .map(e=>({...e,user:names[e.user_id]??null}));
       const scans=db.prepare('SELECT user_id,scan_id,received,device,report,counts,applied FROM scans ORDER BY received DESC LIMIT 300').all().map(s=>{
         const report=JSON.parse(s.report),applied=JSON.parse(s.applied),issues=[];
