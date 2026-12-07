@@ -68,10 +68,22 @@ func save(_ artifacts: [[String: Any]]) throws {
     try JSONSerialization.data(withJSONObject: good, options: [.prettyPrinted, .sortedKeys]).write(to: URL(fileURLWithPath: outPath))
 }
 
-func waitEnter(_ message: String) -> CGPoint {
-    print(message, terminator: " ")
-    _ = readLine()
-    return Screen.cursor
+func beep(_ times: Int) {
+    for _ in 0..<times { NSSound.beep(); usleep(250_000) }
+}
+
+/// The terminal is in front while the user answers: bring GeForce NOW back, or every click lands in the terminal.
+func activateGeForceNow() throws {
+    guard let app = NSWorkspace.shared.runningApplications.first(where: { ($0.localizedName ?? "").lowercased().contains("geforce") })
+    else { throw ScanError("GeForce NOW n'est pas ouvert.") }
+    app.activate()
+}
+
+func saveDebug(_ image: CGImage) {
+    let url = URL(fileURLWithPath: "kamera-mac-capture.png")
+    guard let dest = CGImageDestinationCreateWithURL(url as CFURL, "public.png" as CFString, 1, nil) else { return }
+    CGImageDestinationAddImage(dest, image, nil); CGImageDestinationFinalize(dest)
+    print("Capture enregistrée pour diagnostic : \(url.path)")
 }
 
 func pause(_ seconds: Double) { usleep(useconds_t(seconds * 1_000_000)) }
@@ -86,18 +98,28 @@ func scan() async throws {
     }
     print("""
     GeForce NOW en plein écran, jeu en 16:9 ou 16:10, inventaire ouvert sur l'onglet Artéfacts,
-    filtres vidés, tri par qualité. Ne touchez plus la souris une fois le scan lancé (Ctrl+C pour arrêter).
+    filtres vidés, tri par qualité.
+
+    Après Entrée, GeForce NOW passe au premier plan :
+      1. dans les 6 s, posez la souris au centre du 1er artéfact (en haut à gauche) : 1 bip = enregistré ;
+      2. dans les 6 s suivantes, posez-la au centre du 32e (8e colonne, 4e ligne) : 2 bips = enregistré ;
+      3. ensuite ne touchez plus à rien. Pour arrêter : revenez au terminal (Cmd+Tab) et Ctrl+C.
     """)
+    print("Entrée pour commencer :", terminator: " ")
+    _ = readLine()
+    try activateGeForceNow()
     // shortcut: fixed 8×4 grid from two calibration points instead of InventoryKamera's blob detection;
     // add detection if scroll drift shows up on long inventories.
-    let first = waitEnter("Placez la souris au centre du 1er artéfact (en haut à gauche), puis Entrée :")
-    let last = waitEnter("Placez la souris au centre du 32e (8e colonne, 4e ligne), puis Entrée :")
+    pause(6); let first = Screen.cursor; beep(1)
+    pause(6); let last = Screen.cursor; beep(2)
     let cols = 8, rows = 4
     let dx = (last.x - first.x) / Double(cols - 1), dy = (last.y - first.y) / Double(rows - 1)
     guard dx > 10, dy > 10 else { throw ScanError("Calibrage incohérent : refaites-le en visant bien les deux artéfacts.") }
     func cell(_ i: Int) -> CGPoint { CGPoint(x: first.x + Double(i % cols) * dx, y: first.y + Double(i / cols) * dy) }
 
-    Screen.click(cell(0)) // gives focus back to GeForce NOW
+    try activateGeForceNow()
+    pause(1.5)
+    Screen.click(cell(0))
     pause(1)
     let start = try await Screen.capture()
     let ratio = start.game.width / start.game.height
@@ -107,7 +129,7 @@ func scan() async throws {
     }
     print("Zone de jeu : \(Int(start.game.width))×\(Int(start.game.height)) (\(normal ? "16:9" : "16:10")).")
     let countText = Screen.ocr(start.crop(start.rect(1030 / 1280, 20 / 720, 175 / 1280, 25 / 720)))
-    guard let total = Recognition.count(countText) else { throw ScanError("Compteur d'artéfacts illisible : « \(countText) ». Aucun total n'est inventé.") }
+    guard let total = Recognition.count(countText) else { saveDebug(start.image); throw ScanError("Compteur d'artéfacts illisible : « \(countText) ». Aucun total n'est inventé.") }
     print("\(total) artéfacts à lire.")
 
     let fullPage = cols * rows
