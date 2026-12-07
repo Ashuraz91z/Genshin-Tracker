@@ -15,3 +15,4 @@ web/.env*
 .codex/
 motion/*.mp4
 ios/GenshinTracker.xcodeproj/
+mac-scanner/.build/
