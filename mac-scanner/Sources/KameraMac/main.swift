@@ -21,12 +21,14 @@ let outPath = option("--out", "kamera-mac-artefacts.json")
 
 let rec = try Recognition(dataDir: dataDir)
 
-func readArtifact(_ f: Frame, id: Int) -> (artifact: [String: Any]?, rarity: Int, problem: String?) {
-    let card = f.rect(0.6807, 0.1102, 0.2573, 0.7787)
+func readArtifact(_ f: Frame, id: Int, normal: Bool) -> (artifact: [String: Any]?, rarity: Int, problem: String?) {
+    // normal = 16:9; otherwise 16:10 (fractions from InventoryKamera's IsNormal branches).
+    func v(_ a: Double, _ b: Double) -> Double { normal ? a : b }
+    let card = f.rect(0.6807, v(0.1102, 0.0989), 0.2573, v(0.7787, 0.8022))
     func sub(_ x: Double, _ y: Double, _ w: Double, _ h: Double) -> CGRect {
         CGRect(x: card.minX + x * card.width, y: card.minY + y * card.height, width: w * card.width, height: h * card.height).integral
     }
-    let nameRect = sub(0, 0, 1, 0.07)
+    let nameRect = sub(0, 0, 1, v(0.07, 0.06))
     let palette = [(0, 0, 0), (114, 119, 138), (42, 143, 114), (81, 127, 203), (161, 86, 224), (188, 105, 50)]
     let avg = f.averageColor(nameRect)
     let rarity = palette.indices.min { a, b in
@@ -36,12 +38,12 @@ func readArtifact(_ f: Frame, id: Int) -> (artifact: [String: Any]?, rarity: Int
     if rarity < minRarity { return (nil, rarity, nil) }
 
     let name = Screen.ocr(f.crop(nameRect))
-    let slotText = Screen.ocr(f.crop(sub(0.0405, 0.0772, 0.4757, 0.0475)))
-    let mainText = Screen.ocr(f.crop(sub(0.0405, 0.1722, 0.56, 0.0416)))
-    let levelText = Screen.ocr(f.crop(sub(0.0506, 0.3634, 0.1417, 0.0416)))
-    let subsText = Screen.ocr(f.crop(sub(0.0911, 0.4216, 0.8097, 0.1841)))
-    let equipText = Screen.ocr(f.crop(sub(0.15, 0.938, 0.85, 0.062)))
-    let lockRect = sub(0.75, 0.353, 0.0955, 0.055)
+    let slotText = Screen.ocr(f.crop(sub(0.0405, v(0.0772, 0.0663), 0.4757, v(0.0475, 0.0809))))
+    let mainText = Screen.ocr(f.crop(sub(0.0405, v(0.1722, 0.1477), 0.56, 0.0416)))
+    let levelText = Screen.ocr(f.crop(sub(0.0506, v(0.3634, 0.3197), 0.1417, v(0.0416, 0.0347))))
+    let subsText = Screen.ocr(f.crop(sub(0.0911, v(0.4216, 0.3682), 0.8097, v(0.1841, 0.1573))))
+    let equipText = Screen.ocr(f.crop(sub(0.15, v(0.938, 0.943), 0.85, v(0.062, 0.057))))
+    let lockRect = sub(0.75, v(0.353, 0.309), 0.0955, v(0.055, 0.0495))
     let lockColor = f.averageColor(CGRect(x: lockRect.minX + lockRect.width * 0.18, y: lockRect.minY + lockRect.height * 0.18,
                                           width: lockRect.width * 0.08, height: lockRect.height * 0.08))
     // Dark area around the red lock; wider tolerance than Windows (25 vs 10) for stream compression.
@@ -83,7 +85,7 @@ func scan() async throws {
         throw ScanError("Autorisez « Accessibilité » pour ce terminal (Réglages Système › Confidentialité), puis relancez.")
     }
     print("""
-    GeForce NOW en plein écran, jeu en 16:9, inventaire ouvert sur l'onglet Artéfacts,
+    GeForce NOW en plein écran, jeu en 16:9 ou 16:10, inventaire ouvert sur l'onglet Artéfacts,
     filtres vidés, tri par qualité. Ne touchez plus la souris une fois le scan lancé (Ctrl+C pour arrêter).
     """)
     // shortcut: fixed 8×4 grid from two calibration points instead of InventoryKamera's blob detection;
@@ -99,9 +101,11 @@ func scan() async throws {
     pause(1)
     let start = try await Screen.capture()
     let ratio = start.game.width / start.game.height
-    guard abs(ratio - 16.0 / 9.0) < 0.03 else {
-        throw ScanError("Zone de jeu en \(Int(start.game.width))×\(Int(start.game.height)) : seul le 16:9 est pris en charge.")
+    let normal = abs(ratio - 16.0 / 9.0) < 0.03
+    guard normal || abs(ratio - 1.6) < 0.03 else {
+        throw ScanError("Zone de jeu en \(Int(start.game.width))×\(Int(start.game.height)) : seuls le 16:9 et le 16:10 sont pris en charge.")
     }
+    print("Zone de jeu : \(Int(start.game.width))×\(Int(start.game.height)) (\(normal ? "16:9" : "16:10")).")
     let countText = Screen.ocr(start.crop(start.rect(1030 / 1280, 20 / 720, 175 / 1280, 25 / 720)))
     guard let total = Recognition.count(countText) else { throw ScanError("Compteur d'artéfacts illisible : « \(countText) ». Aucun total n'est inventé.") }
     print("\(total) artéfacts à lire.")
@@ -117,7 +121,7 @@ func scan() async throws {
             Screen.click(cell(i))
             pause(delay)
             let frame = try await Screen.capture()
-            let r = readArtifact(frame, id: queued)
+            let r = readArtifact(frame, id: queued, normal: normal)
             queued += 1
             if r.rarity < minRarity { print("Rareté \(r.rarity) sous le minimum : arrêt (tri par qualité supposé)."); break pageLoop }
             if let a = r.artifact { artifacts.append(a) } else if let p = r.problem { problems += 1; print("#\(queued) exclu : \(p)") }
