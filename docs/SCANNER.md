@@ -88,15 +88,3 @@ Pour obtenir de l’aide, ouvrez une [issue](https://github.com/Ashuraz91z/Gensh
 ## Licence
 
 Kamera FR adapte [Inventory Kamera](https://github.com/Andrewthe13th/Inventory_Kamera) sous licence MIT. Les notices sont incluses dans le paquet. Les bibliothèques et modèles OCR conservent leurs licences respectives ; Genshin Impact et ses contenus appartiennent à leurs ayants droit.
-
-## Mac avec GeForce NOW (expérimental)
-
-`mac-scanner/` contient un scanner natif macOS pour Genshin joué via GeForce NOW. Il ne lit pour l'instant que les **artéfacts** et exporte un fichier GOOD à importer sur le site.
-
-1. GeForce NOW en plein écran, jeu en 16:9 ou 16:10 (écran de Mac), en français ou en anglais. Ouvrez l'inventaire sur l'onglet Artéfacts, filtres vidés, tri par qualité.
-2. Dans un terminal : `cd mac-scanner && swift run -c release KameraMac scan`. Au premier lancement, autorisez le terminal dans **Enregistrement de l'écran** et **Accessibilité** (Réglages Système › Confidentialité et sécurité), puis relancez.
-3. Le scanner demande de placer la souris au centre du 1er artéfact (en haut à gauche), puis du 32e (8e colonne, 4e ligne). Ensuite, ne touchez plus la souris ; Ctrl+C arrête le scan, et le fichier est enregistré après chaque page.
-
-Réglages : `--delay` (attente après chaque clic, 0,45 s par défaut, à augmenter si la connexion est lente), `--ticks-per-row` (crans de molette par ligne, 10 par défaut), `--min-rarity`, `--out`. `swift run KameraMac selftest` vérifie la reconnaissance sans le jeu.
-
-Non testé sur le jeu réel : la grille est fixe (pas de détection), le défilement via le streaming peut dériver sur un long inventaire, et la compression vidéo peut gêner la lecture.
