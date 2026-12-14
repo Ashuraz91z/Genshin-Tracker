@@ -232,7 +232,8 @@ export function openStore(path) {
       const day=864e5,since=Date.now()-30*day;
       db.prepare("DELETE FROM events WHERE at<? AND kind<>'admin'").run(Date.now()-90*day);
       const users=db.prepare(`SELECT u.id,u.name,u.email,u.email_verified,u.newsletter,u.created,u.trial_ends,u.stripe_customer,u.sub_status,u.sub_plan,u.sub_until,COALESCE(u.disabled,0) disabled,u.nudged_at,
-        (SELECT COUNT(*) FROM devices d WHERE d.user_id=u.id) devices,(SELECT MAX(received) FROM scans s WHERE s.user_id=u.id) last_scan,(SELECT COUNT(*) FROM scans s WHERE s.user_id=u.id) scans,
+        (SELECT COUNT(*) FROM devices d WHERE d.user_id=u.id) devices,(SELECT MAX(received) FROM scans s WHERE s.user_id=u.id AND s.device<>'Import manuel') last_scan,(SELECT COUNT(*) FROM scans s WHERE s.user_id=u.id AND s.device<>'Import manuel') scans,
+        (SELECT MAX(received) FROM scans s WHERE s.user_id=u.id AND s.device='Import manuel') last_import,(SELECT COUNT(*) FROM scans s WHERE s.user_id=u.id AND s.device='Import manuel') imports,
         (SELECT MAX(at) FROM events e WHERE e.user_id=u.id) last_seen,(SELECT GROUP_CONCAT(uid) FROM uid_conflicts c WHERE c.user_id=u.id) shared_uid,(SELECT COUNT(*) FROM events e WHERE e.user_id=u.id AND e.at>? AND (e.status>=400 OR e.kind='error')) problems
         FROM users u ORDER BY u.created DESC`).all(Date.now()-7*day);
       const names=Object.fromEntries(users.map(u=>[u.id,u.name]));

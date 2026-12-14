@@ -75,9 +75,9 @@ export default function Admin() {
   if(!data)return <div className={styles.adminShell}><p role="status">Chargement du panel…</p></div>;
 
   const q=query.trim().toLocaleLowerCase('fr'),match=(...values)=>!q||values.some(v=>String(v??'').toLocaleLowerCase('fr').includes(q));
-  const users=data.users.filter(u=>match(u.name,u.email)&&(filter==='all'||(filter==='problems'?u.problems>0||bad.includes(u.sub_status):filter==='unverified'?u.email&&!u.email_verified:filter==='inactive'?!u.scans&&!u.devices:access(u)[1]===filter)));
+  const users=data.users.filter(u=>match(u.name,u.email)&&(filter==='all'||(filter==='problems'?u.problems>0||bad.includes(u.sub_status):filter==='unverified'?u.email&&!u.email_verified:filter==='inactive'?!u.scans&&!u.imports&&!u.devices:access(u)[1]===filter)));
   const search=<input type="search" className={styles.search} value={query} onChange={e=>setQuery(e.target.value)} placeholder="Filtrer par pseudo ou e-mail…" aria-label="Filtrer par pseudo ou e-mail"/>;
-  const Status=({u})=>{const [label,tone]=access(u);return <><span className={`${styles.badge} ${styles[tone]}`}>{label}</span>{!u.scans&&!u.devices&&<span className={`${styles.badge} ${styles.muted}`} title={u.nudged_at?'Relancé par e-mail le '+new Date(u.nudged_at).toLocaleDateString('fr-FR'):'Aucun PC relié ni scan'}>{u.nudged_at?'Inactif · relancé':'Inactif'}</span>}{u.shared_uid&&<span className={`${styles.badge} ${styles.bad}`} title={'UID déjà relié à un autre compte : '+u.shared_uid}>UID partagé</span>}</>;};
+  const Status=({u})=>{const [label,tone]=access(u);return <><span className={`${styles.badge} ${styles[tone]}`}>{label}</span>{!u.scans&&!u.imports&&!u.devices&&<span className={`${styles.badge} ${styles.muted}`} title={u.nudged_at?'Relancé par e-mail le '+new Date(u.nudged_at).toLocaleDateString('fr-FR'):'Aucun PC relié, ni scan ni import'}>{u.nudged_at?'Inactif · relancé':'Inactif'}</span>}{u.shared_uid&&<span className={`${styles.badge} ${styles.bad}`} title={'UID déjà relié à un autre compte : '+u.shared_uid}>UID partagé</span>}</>;};
 
   return <div className="app-shell"><aside className="sidebar">
     <Link className="brand" href="/app"><img src="/assets/mark.svg" width="38" height="38" alt=""/><span>GENSHIN<span className="brand-small">TRACKER</span></span></Link>
@@ -105,7 +105,7 @@ export default function Admin() {
       <div className={styles.tableWrap}><table className={styles.table}><thead><tr><th>Compte</th><th>Accès</th><th>Kamera</th><th>Activité</th><th>Problèmes 7 j</th><th><span className="sr-only">Actions</span></th></tr></thead><tbody>
         {users.map(u=><tr key={u.id}><td><strong>{u.name}</strong><small>{u.email??'sans e-mail'}</small>{u.email&&<span className={`${styles.badge} ${u.email_verified?styles.ok:styles.bad}`}>{u.email_verified?'E-mail confirmé':'E-mail non confirmé'}</span>}<small>Inscrit le {when(u.created)}</small></td>
           <td><Status u={u}/>{u.sub_until&&<small>Échéance {when(u.sub_until)}</small>}</td>
-          <td>{u.devices} PC · {u.scans} scan(s)<small>Dernier : {ago(u.last_scan)}</small></td><td>{ago(u.last_seen)}</td>
+          <td>{u.devices} PC · {u.scans} scan(s) Kamera<small>Dernier : {ago(u.last_scan)}</small>{u.imports>0&&<small>{u.imports} import(s) manuel(s) · dernier : {ago(u.last_import)}</small>}</td><td>{ago(u.last_seen)}</td>
           <td>{u.problems>0?<button className={`${styles.badge} ${styles.bad}`} onClick={()=>{setQuery(u.name);open('problems');}}>{u.problems} — voir</button>:<span className={styles.muted}>0</span>}</td>
           <td><details className={styles.menu} name="user-menu"><summary>Gérer</summary><div>
             <form className={styles.grant} onSubmit={e=>{e.preventDefault();const f=new FormData(e.currentTarget);act(u,'extend',{days:Number(f.get('n'))*Number(f.get('unit'))});}}>
