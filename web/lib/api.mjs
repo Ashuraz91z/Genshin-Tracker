@@ -57,7 +57,7 @@ export function createApi({dbPath=resolve('data/tracker.sqlite'),publicUrl='',do
     try{const info=await mailer({to,...mail});console.info('[mail] accepté par le SMTP :',mail.subject,'→ @'+String(to).split('@').pop(),info?.response??'',info?.rejected?.length?'refusé : '+info.rejected.length:'');}catch(error){console.error('[mail]',error.message);}
   }
   const sendVerification=(user,email,origin,welcome)=>sendMail(email,mails.verify(user.name,origin+'/api/email/verify?token='+store.issueToken(user.id,'verify',2*864e5),welcome));
-  const paid=async userId=>{const plan=await billing(userId);if(!plan.active)throw new Problem('Votre essai gratuit est terminé. Choisissez une formule pour continuer.',402);
+  const paid=async userId=>{const plan=await billing(userId);if(!plan.active)throw new Problem(store.sharedUid(userId)?'Ce compte Genshin est déjà relié à un autre compte Genshin Tracker : votre essai gratuit a été arrêté. Choisissez une formule pour continuer.':'Votre essai gratuit est terminé. Choisissez une formule pour continuer.',402);
     // One trial per real inbox (no throwaway-address trial farms); only enforced once mails can actually be sent.
     if(plan.trial&&mailer&&!store.profile(userId).emailVerified)throw new Problem('Confirmez votre adresse e-mail (lien reçu à l’inscription, renvoyable depuis votre compte) pour utiliser l’essai gratuit.',403);};
   // Admins are listed by e-mail and must have confirmed it: a pseudo could be registered by anyone first.
@@ -108,7 +108,7 @@ export function createApi({dbPath=resolve('data/tracker.sqlite'),publicUrl='',do
         return json(200,{user:{name:account.name}},{'Set-Cookie':cookie(store.session(account))});
       }
       if(method==='POST' && path==='/api/logout'){store.logout(session);return json(200,{ok:true},{'Set-Cookie':cookie('',true)});}
-      if(method==='GET' && path==='/api/account'){const u=requireUser(),plan=await billing(u.id);const admin=isAdmin(u);if(!plan.active)return json(200,{user:{name:u.name,admin},billing:plan,locked:true});const account=store.account(u);return json(200,{...account,user:{...account.user,admin},billing:plan});}
+      if(method==='GET' && path==='/api/account'){const u=requireUser(),plan=await billing(u.id);const admin=isAdmin(u);if(!plan.active)return json(200,{user:{name:u.name,admin},billing:plan,locked:true,sharedUid:store.sharedUid(u.id)});const account=store.account(u);return json(200,{...account,user:{...account.user,admin},billing:plan});}
       if(method==='POST' && path==='/api/account/email') {
         const u=requireUser(),input=await body(),current=store.profile(u.id);
         if(typeof input.email==='string'&&input.email.trim().toLowerCase()!==current.email) {

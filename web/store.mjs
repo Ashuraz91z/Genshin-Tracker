@@ -164,6 +164,8 @@ export function openStore(path) {
       const salt=secret();db.prepare('UPDATE users SET salt=?,password=? WHERE id=?').run(salt,scryptSync(password,salt,64).toString('hex'),userId);
       db.prepare('DELETE FROM sessions WHERE user_id=?').run(userId);
     },
+    // The trial was refused because the Genshin account belongs to another tracker account (never true once subscribed).
+    sharedUid(userId) { return !!db.prepare('SELECT 1 FROM uid_conflicts c JOIN users u ON u.id=c.user_id WHERE u.id=? AND u.sub_status IS NULL').get(userId); },
     billing(userId) { return db.prepare('SELECT trial_ends,stripe_customer,stripe_subscription,sub_status,sub_plan,sub_until,sub_checked,sub_cancel FROM users WHERE id=?').get(userId); },
     // Annual plans renewing in 31–45 days whose reminder for this period is not sent yet (art. L215-1 Code de la consommation).
     renewalsDue(now=Date.now()) { return db.prepare(`SELECT id,name,email,stripe_subscription,sub_until FROM users WHERE sub_plan='year' AND sub_status='active' AND COALESCE(sub_cancel,0)=0 AND email IS NOT NULL AND sub_until BETWEEN ? AND ? AND (sub_reminded IS NULL OR sub_reminded<>sub_until)`).all(now+31*864e5,now+45*864e5); },

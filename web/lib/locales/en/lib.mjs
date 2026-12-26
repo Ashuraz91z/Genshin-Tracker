@@ -128,6 +128,7 @@ const exact = {
   'Nom du PC invalide.': 'Invalid PC name.', 'Sujet : 3 à 120 caractères.': 'Subject: 3 to 120 characters.', 'Message : 10 à 5000 caractères.': 'Message: 10 to 5000 characters.',
   'Indiquez votre nom ou pseudo.': 'Enter your name or username.', 'Message : 1 à 5000 caractères.': 'Message: 1 to 5000 characters.', 'Statut inconnu.': 'Unknown status.',
   'Limite de corrections atteinte.': 'Correction limit reached.', 'Correction introuvable.': 'Correction not found.', 'Équipe introuvable.': 'Team not found.', '50 équipes maximum.': '50 teams maximum.',
+  'Ce compte Genshin est déjà relié à un autre compte Genshin Tracker : votre essai gratuit a été arrêté. Choisissez une formule pour continuer.': 'This Genshin account is already linked to another Genshin Tracker account: your free trial has been stopped. Choose a plan to continue.',
   'Votre essai gratuit est terminé. Choisissez une formule pour continuer.': 'Your free trial has ended. Choose a plan to continue.',
   'Confirmez votre adresse e-mail (lien reçu à l’inscription, renvoyable depuis votre compte) pour utiliser l’essai gratuit.': 'Confirm your email address (link sent when you signed up, can be resent from your account) to use the free trial.',
   'Configurer PUBLIC_URL avant un accès distant.': 'Set PUBLIC_URL before allowing remote access.', 'Origine de requête refusée.': 'Request origin refused.', 'Origine de requête requise.': 'Request origin required.',

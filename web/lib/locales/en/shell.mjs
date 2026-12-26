@@ -40,8 +40,11 @@ export default {
   'Vos appareils et la provenance de chaque relevé.': 'Your devices and where each scan came from.',
   // Tracker: paywall and heading
   'VOTRE ESSAI GRATUIT EST TERMINÉ': 'YOUR FREE TRIAL HAS ENDED',
+  'ESSAI GRATUIT ARRÊTÉ': 'FREE TRIAL STOPPED',
+  'Compte Genshin déjà utilisé': 'Genshin account already in use',
+  'Nous avons détecté que votre compte Genshin est déjà relié à un autre compte Genshin Tracker. L’essai gratuit n’est accordé qu’une fois par compte Genshin : votre accès est donc arrêté. Pour accéder à votre carnet ici, choisissez une formule. Sinon, déconnectez-vous et reprenez votre premier compte.': 'We detected that your Genshin account is already linked to another Genshin Tracker account. The free trial is only granted once per Genshin account, so your access has been stopped. To open your notebook here, choose a plan. Otherwise, sign out and go back to your first account.',
   'Votre carnet vous attend': 'Your notebook is waiting',
-  'Vos personnages, équipements et équipes sont conservés tels quels. Reprenez là où vous vous êtes arrêté, pour moins d’un euro par mois.': 'Your characters, gear and teams are kept exactly as they were. Pick up where you left off, for less than one euro a month.',
+  'Vos personnages, équipements et équipes sont conservés tels quels. Reprenez là où vous vous êtes arrêté, dès 1,25 € par mois avec la formule annuelle.': 'Your characters, gear and teams are kept exactly as they were. Pick up where you left off, from €1.25 a month with the yearly plan.',
   'Gérer mon abonnement existant': 'Manage my existing subscription',
   'Se déconnecter': 'Log out',
   'LE VOYAGE CONTINUE': 'THE JOURNEY CONTINUES',

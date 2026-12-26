@@ -29,7 +29,10 @@ test('trial grants access, expiry locks the account, checkout + confirm unlock i
 
   api.store.db.prepare('UPDATE users SET trial_ends=?').run(new Date(Date.now()-1000).toISOString());
   account=await call('/api/account');
-  assert.equal(account.body.locked,true);assert.equal(account.body.data,undefined);
+  assert.equal(account.body.locked,true);assert.equal(account.body.data,undefined);assert.equal(account.body.sharedUid,false);
+  api.store.db.prepare('INSERT INTO uid_conflicts VALUES(?,?,?)').run('720864276',userId,new Date().toISOString());
+  assert.equal((await call('/api/account')).body.sharedUid,true,'the paywall can say why the trial was stopped');
+  assert.match((await call('/api/pair','POST',{})).body.error,/déjà relié à un autre compte/);
   assert.equal((await call('/api/teams','POST',{})).status,402);
   assert.equal((await call('/api/pair','POST',{})).status,402);
   assert.equal((await call('/api/billing/checkout','POST',{plan:'lifetime'})).status,400);
@@ -45,7 +48,7 @@ test('trial grants access, expiry locks the account, checkout + confirm unlock i
   assert.equal((await call('/api/billing/portal','POST',{})).body.url,'https://billing.stripe.com/p/session');
 
   subscription.status='canceled';api.store.db.prepare('UPDATE users SET sub_checked=0').run();
-  assert.equal((await call('/api/account')).body.locked,true);
+  account=await call('/api/account');assert.equal(account.body.locked,true);assert.equal(account.body.sharedUid,false,'a former subscriber sees the usual message');
 });
 
 test('the free trial needs a confirmed e-mail once mail is configured',async t=>{
