@@ -50,7 +50,7 @@ test('admin: access by confirmed e-mail, support thread, user actions, usage eve
   assert.equal((await call('/api/support/'+ticket.id,{method:'POST',data:{body:'intrusion'},cookie:boss.cookie})).status,404,'only the author replies as user');
 
   const playerId=api.store.userByEmail('joueuse@example.com').id;
-  await call('/api/admin/users/'+playerId,{method:'POST',data:{action:'extend',days:30},cookie:boss.cookie});
+  await call('/api/admin/users/'+playerId,{method:'POST',data:{action:'extend',months:1},cookie:boss.cookie});
   assert.ok(Date.parse(api.store.billing(playerId).trial_ends)>Date.now()+40*864e5);
   await call('/api/admin/users/'+playerId,{method:'POST',data:{action:'disable'},cookie:boss.cookie});
   assert.equal((await call('/api/account',{cookie:player.cookie})).status,401,'suspension closes sessions');

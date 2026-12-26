@@ -359,11 +359,11 @@ export function createApi({dbPath=resolve('data/tracker.sqlite'),publicUrl='',do
         if(kind==='users'&&id&&method==='POST') {
           const input=await body(),row=store.billing(target);if(!row)throw new Problem('Compte introuvable.',404);
           if(target===u.id&&['disable','delete'].includes(input.action))throw new Problem('Impossible sur votre propre compte.',409);
-          const actions={extend:()=>store.extendTrial(target,input.days),disable:()=>store.setDisabled(target,true),enable:()=>store.setDisabled(target,false),logout:()=>store.closeSessions(target),
+          const actions={extend:()=>store.extendTrial(target,input.months),disable:()=>store.setDisabled(target,true),enable:()=>store.setDisabled(target,false),logout:()=>store.closeSessions(target),
             verify:()=>store.verifyEmail(target),delete:()=>store.deleteUser(target),billing:async()=>{if(!stripe)throw new Problem('Stripe non configuré.',404);await refreshBilling(target,row.stripe_subscription);}};
           need(Object.hasOwn(actions,input.action),'Action inconnue.');
           const who=store.profile(target).email??target;await actions[input.action]();
-          audit('user:'+input.action,input.action==='extend'?`${who} +${input.days} j`:who);
+          audit('user:'+input.action,input.action==='extend'?`${who} +${input.months} mois`:who);
           return json(200,{ok:true});
         }
         throw new Problem('Route introuvable.',404);

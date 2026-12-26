@@ -218,6 +218,21 @@ test('a UID already linked to another account ends a trial account and refuses i
   assert.equal(db.prepare('SELECT COUNT(*) n FROM uid_conflicts').get().n,1);db.close();
 });
 
+test('a UID already linked to another account does not cut an access offered from the admin',async t=>{
+  const {request,register,pair,dbPath}=await setup(t);
+  const first=await register('PremierCompte'),second=await register('SecondCompte');
+  const send=async(cookie,id)=>{const token=(await pair(cookie)).body.token,body=scan(id);body.report.profile={nickname:'Ashura91',uid:'720864276'};return request('/api/sync',{method:'POST',token,origin:false,data:body});};
+  await send(first,'uid-first');assert.equal((await send(second,'uid-second')).status,403);
+  const store=openStore(dbPath),id=store.userByEmail('secondcompte@example.com').id;
+  store.extendTrial(id,12);
+  const wanted=new Date();wanted.setMonth(wanted.getMonth()+12);
+  assert.ok(Math.abs(Date.parse(store.billing(id).trial_ends)-wanted)<60000,'12 months is a full calendar year');
+  assert.equal((await send(second,'uid-second-offered')).status,200);
+  assert.ok(Date.parse(store.billing(id).trial_ends)>Date.now()+360*864e5,'the offered access is still there after the scan');
+  for(const months of [0,1.5,121,'2',undefined])assert.throws(()=>store.extendTrial(id,months));
+  store.close();
+});
+
 test('pity and Paimon shop month are saved on the account, validated',async t=>{
   const {request,register}=await setup(t);const cookie=await register('Pity');
   assert.equal((await request('/api/prefs',{method:'POST',cookie,data:{pity:62,guaranteed:true}})).status,200);

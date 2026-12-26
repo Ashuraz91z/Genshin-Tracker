@@ -208,10 +208,11 @@ export function openStore(path) {
       db.prepare('UPDATE tickets SET status=?,updated=? WHERE id=?').run(status,at,id);
     },
     setTicketStatus(id,status) { need(['open','answered','closed'].includes(status),'Statut inconnu.');db.prepare('UPDATE tickets SET status=? WHERE id=?').run(status,id); },
-    extendTrial(userId,days) {
-      need(Number.isInteger(days)&&days>=1&&days<=3650,'Durée : 1 jour à 10 ans.');
+    extendTrial(userId,months) {
+      need(Number.isInteger(months)&&months>=1&&months<=120,'Durée : 1 à 120 mois.');
       const row=db.prepare('SELECT trial_ends FROM users WHERE id=?').get(userId);
-      db.prepare('UPDATE users SET trial_ends=? WHERE id=?').run(new Date(Math.max(Date.parse(row.trial_ends)||0,Date.now())+days*864e5).toISOString(),userId);
+      const ends=new Date(Math.max(Date.parse(row.trial_ends)||0,Date.now()));ends.setMonth(ends.getMonth()+months);
+      db.prepare('UPDATE users SET trial_ends=? WHERE id=?').run(ends.toISOString(),userId);
     },
     setDisabled(userId,value) { db.prepare('UPDATE users SET disabled=? WHERE id=?').run(value?1:0,userId);if(value)db.prepare('DELETE FROM sessions WHERE user_id=?').run(userId); },
     closeSessions(userId) { db.prepare('DELETE FROM sessions WHERE user_id=?').run(userId); },
@@ -319,8 +320,9 @@ export function openStore(path) {
         if(!owner)db.prepare('INSERT INTO uid_claims VALUES(?,?,?)').run(uid,userId,now());
         else if(owner!==userId){
           db.prepare('INSERT OR IGNORE INTO uid_conflicts VALUES(?,?,?)').run(uid,userId,now());
-          // Subscribers pay for their account: only trial accounts are stopped. The other account is never named.
-          if(!billingView(db.prepare('SELECT trial_ends,sub_status,sub_until FROM users WHERE id=?').get(userId)).subscribed){
+          // Only plain trials are stopped, not subscribers nor access offered by an admin (it ends later than any trial could). The other account is never named.
+          const row=db.prepare('SELECT created,trial_ends,sub_status,sub_until FROM users WHERE id=?').get(userId);
+          if(!billingView(row).subscribed&&Date.parse(row.trial_ends)<Date.parse(row.created)+(trialDays+1)*864e5){
             db.prepare('UPDATE users SET trial_ends=? WHERE id=? AND trial_ends>?').run(now(),userId,now());
             throw new Problem(`Ce compte Genshin (UID ${uid}) est déjà relié à un autre compte Genshin Tracker : l’essai gratuit n’est accordé qu’une fois par compte Genshin. Connectez-vous à votre premier compte, ou choisissez une formule pour continuer ici.`,403);
           }
