@@ -33,6 +33,10 @@ var aliases = Newtonsoft.Json.JsonConvert.DeserializeObject<System.Collections.G
 foreach (var pair in aliases)
     Check(pair.Key, pair.Value);
 Console.WriteLine($"{aliases.Count} paired French names passed against their English identifiers.");
+foreach (string misread in new[] { "Œil", "OEil", "CEil", "Gil" })
+    Check(misread + " de la perception", "Eye of Perception");
+Check("Coeur de cendre", aliases["Cœur de cendre"]);
+Console.WriteLine("5 checks passed: names whose œ is split or misread by OCR.");
 foreach (var sample in new[] { ("0/2100",0), ("123 / 2100",123), ("2 345 / 3 000",2345) })
     if (!FrenchRecognition.TryReadInventoryCount(sample.Item1, out var count) || count != sample.Item2) throw new Exception("Inventory count failed");
 foreach (string invalid in new[] { "1232100", "123/100", "12/?", "12/0", "-1/100", "" })

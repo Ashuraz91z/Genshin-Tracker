@@ -9,6 +9,7 @@ Format libre, du plus récent au plus ancien. Le détail des versions antérieur
 - Équipement : « Équipé par … » reste lu quand le portrait déborde sur le texte ; un propriétaire illisible sur une arme est signalé.
 - Les armes écartées par le filtre de rareté ou de niveau ne comptent plus comme des erreurs de lecture ; elles sont listées dans les étapes du scan.
 - Artéfacts : « ATQ+12 » lu « atqh2 » est réparé.
+- Noms avec « œ » (« Œil de la perception », « Cœur de cendre »…) : reconnus même quand la lecture donne « CEil », « OEil » ou « Gil ».
 - Bandeau de fin de scan : il liste de nouveau tous les problèmes, même après un premier scan dans la même session.
 
 ## Kamera 1.0.0 · site 1.0.0 (27/11/2026)

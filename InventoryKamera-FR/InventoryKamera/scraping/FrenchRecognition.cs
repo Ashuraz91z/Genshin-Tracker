@@ -23,6 +23,10 @@ namespace InventoryKamera
                 if (map.TryGetValue(key, out var existing) && existing != pair.Value)
                     throw new InvalidDataException("Nom français ambigu : " + pair.Key);
                 map[key] = pair.Value;
+                // OCR splits or misreads the ligature: "Œil" comes back as "OEil", "CEil" or "Gil".
+                foreach (string misread in new[] { "oe", "ce", "g" })
+                    if (pair.Key.IndexOf("œ", StringComparison.OrdinalIgnoreCase) >= 0)
+                        map[Normalize(pair.Key.ToLowerInvariant().Replace("œ", misread))] = pair.Value;
             }
             foreach (var pair in new Dictionary<string, string> {
                 ["PV"] = "HP", ["ATQ"] = "ATK", ["DÉF"] = "DEF",
