@@ -54,6 +54,9 @@ if(noPlus.Count!=1||noPlus[0].Key!="def"||noPlus[0].Value!=15||failures.Count!=0
 var ocr=FrenchRecognition.ReadArtifactSubstats("hp+i1,1 %\ndef+16(a\nhp+h9\natk+n,1 %\natk+hi6",Map,failures.Add);
 if(ocr.Count!=4||ocr[0].Key!="hp_"||ocr[0].Value!=11.1m||ocr[1].Value!=19||ocr[2].Key!="atk_"||ocr[2].Value!=11.1m||ocr[3].Value!=16||failures.Count!=0)throw new Exception("OCR digit-1 confusions or truncated inactive marker not handled.");
 failures.Clear();
+var gluedAtk=FrenchRecognition.ReadArtifactSubstats("atqh2",Map,failures.Add);
+if(gluedAtk.Count!=1||gluedAtk[0].Key!="atk"||gluedAtk[0].Value!=12||failures.Count!=0)throw new Exception("French stat name glued to its value not translated.");
+failures.Clear();
 var setStop=FrenchRecognition.ReadArtifactSubstats("hp+239\n2-piece: +18% ATK",Map,failures.Add);
 if(setStop.Count!=1)throw new Exception("Set bonuses were parsed as substats.");
 Console.WriteLine("Artifact OCR regressions: non-stat line gaps, inactive rolls, French decimals, truncated suffixes and set boundaries passed.");
@@ -73,7 +76,13 @@ foreach (var sample in new[] {
     ("Equipped : Raiden Shogun", "RaidenShogun"),
     ("Équipé par Shogun Raiden", "RaidenShogun"),
     ("Équipé par Nomade", "Wanderer"),
-    ("Équipé : Nomade", "Wanderer")
+    ("Équipé : Nomade", "Wanderer"),
+    // Portrait touching the label, as replayed from the 26/12/2026 recording.
+    ("\\Équipé par Skirk", "Skirk"),
+    ("- Équipé par Skirk", "Skirk"),
+    ("‘Equipé par Skirk", "Skirk"),
+    ("_Equipé par Skirk", "Skirk"),
+    ("* Equipe par Skirk", "Skirk")
 }) {
     var owner=FrenchRecognition.ReadEquippedCharacter(sample.Item1,FindEquipmentOwner);
     if(owner!=sample.Item2)throw new Exception("Equipment owner failed: "+sample.Item1+" => "+owner);
@@ -83,3 +92,15 @@ foreach (var sample in new[] {
 foreach (var text in new[] {null,"","Non équipé","Non équipé par Sangonomiya Kokomi","Sangonomiya Kokomi","Équipé par", "Equipped:","Équipé par inconnu","Équipé par Sangonomiya Kokomi 123"})
     if(FrenchRecognition.ReadEquippedCharacter(text,FindEquipmentOwner)!=null)throw new Exception("Guessed owner: "+text);
 Console.WriteLine("Equipment regressions passed: real Kokomi label without colon, French/English variants, wrapped OCR, aliases and absent/unknown owners.");
+
+// Same lookup rules as GenshinProcesor.FindElementByName: exact, else the only element containing the text.
+var elementNames=new[]{"pyro","hydro","dendro","electro","anemo","cryo","geo"};
+string FindElement(string word)=>elementNames.Contains(word)?word:elementNames.Count(e=>e.Contains(word))==1?elementNames.First(e=>e.Contains(word)):"";
+foreach (var sample in new[] {
+    ("+ Cryo / Skirk","cryo"), ("> Cryo / Skirk","cryo"), ("r Cryo / Skirk .","cryo"), ("a\n_ Cryo / Aloy","cryo"), ("‘Dendro / Yaoyao","dendro"),
+    ("Cryo / Layla","cryo"), ("Géo / Noëlle","geo"), ("Hydro Sangonomiya\n/ Kokomi","hydro"), ("+ / Skirk",""), ("/ Skirk","")
+}) {
+    var element=FrenchRecognition.ReadElement(FrenchRecognition.ForScanner(sample.Item1).ToLower().Trim().Split('/')[0],FindElement);
+    if(element!=sample.Item2)throw new Exception("Element failed: "+sample.Item1+" => "+element);
+}
+Console.WriteLine("Character header regressions passed: vision emblem read as a symbol, wrapped names and missing elements.");

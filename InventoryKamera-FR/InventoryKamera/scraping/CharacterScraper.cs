@@ -259,7 +259,7 @@ namespace InventoryKamera
 						// Long name characters might look like
 						// <Element>   <First Name>
 						// /           <Last Name>
-						element = !split[0].Contains(" ") ? GenshinProcesor.FindElementByName(split[0].Trim()) : GenshinProcesor.FindElementByName(split[0].Split(' ')[0].Trim());
+						element = FrenchRecognition.ReadElement(split[0], word => GenshinProcesor.FindElementByName(word));
 
 						// Find character based on string after /
 						// Long name characters might search by their last name only but it'll still work.

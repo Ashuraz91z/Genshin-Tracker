@@ -848,7 +848,7 @@ function render(s){
 const esc=v=>String(v==null?"–":v).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const LOGS={error:"#log-error",gear:"#log-gear",character:"#log-character"};
 function log(m){const el=$(LOGS[m.id]);if(!el)return;const stick=el.scrollHeight-el.scrollTop-el.clientHeight<40;
-  if(m.reset)el.textContent=m.text||"";else el.textContent+=m.text||"";
+  if(m.reset){el.textContent=m.text||"";if(m.id==="error")errStart=0;}else el.textContent+=m.text||"";
   if(el.textContent.length>120000)el.textContent=el.textContent.slice(-90000);if(stick)el.scrollTop=el.scrollHeight;
   if(m.id==="error"){const n=el.textContent.split("\n").filter(Boolean).length;setText($("#logCount"),n?String(n):"");}}
 function image(m){const img=$("#img-"+m.id);if(!img)return;const empty=$("#empty-"+m.id);

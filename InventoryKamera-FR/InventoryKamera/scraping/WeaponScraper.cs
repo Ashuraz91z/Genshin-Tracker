@@ -274,6 +274,9 @@ namespace InventoryKamera
 				}
 
 				await Task.WhenAll(tasks.ToArray());
+
+				if (b_equipped && string.IsNullOrWhiteSpace(equippedCharacter))
+					UserInterface.AddError($"Personnage illisible sur l'arme {name} (#{id}).");
 			}
 			return new Weapon(name, level, ascended, refinementLevel, locked, equippedCharacter, id, rarity);
 		}

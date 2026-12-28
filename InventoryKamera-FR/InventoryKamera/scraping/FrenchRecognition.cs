@@ -52,11 +52,20 @@ namespace InventoryKamera
                 .Replace('’', '\'').Replace('œ', 'o').Replace('\u00a0', ' ').Replace('\u202f', ' ');
         }
 
+        // The vision emblem can touch the text and be read as a symbol ("+ cryo / skirk"): take the first word that is an element.
+        // Words under 3 letters are skipped, because the lookup also accepts fragments ("a" would match "anemo").
+        internal static string ReadElement(string beforeSlash, Func<string,string> findElement)
+        {
+            return Regex.Split(beforeSlash ?? "", @"[^\p{L}]+").Where(word => word.Length >= 3)
+                .Select(findElement).FirstOrDefault(element => !string.IsNullOrWhiteSpace(element)) ?? "";
+        }
+
         internal static string ReadEquippedCharacter(string text, Func<string,string> findCharacter)
         {
             // French equipment labels omit the colon used by the English UI.
+            // The portrait can touch the label and be read as a symbol ("\Équipé par Layla"): skip anything but letters.
             var match = Regex.Match(ForScanner(text),
-                @"^\s*equipped(?:\s*:\s*|\s+)([\p{L}][\p{L}\s'.-]*)\s*$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+                @"^[^\p{L}]*equipped(?:\s*:\s*|\s+)([\p{L}][\p{L}\s'.-]*)\s*$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
             if (!match.Success) return null;
             string name = Regex.Replace(match.Groups[1].Value, @"[^\p{L}]", "").ToLowerInvariant();
             return findCharacter(name);
@@ -98,6 +107,8 @@ namespace InventoryKamera
                 var match=Regex.Match(line,@"^(.*?)(\d+.*)$");
                 string name=Regex.Replace(match.Groups[1].Value,@"[^\w]","");
                 string valueText=match.Groups[2].Value;
+                // "atqh2" ("ATQ+12"): glued to the digits, the French name was not translated by ForScanner yet.
+                name=Regex.Replace(Normalize(ForScanner(name)),@"[^\w]","");
                 string key=findStat(name+(valueText.Contains("%")?"%":""))??"";
                 decimal value;
                 if(string.IsNullOrWhiteSpace(key)||!TryReadNumber(valueText,out value)||value<=0||(valueText.Contains("%")&&value<1))

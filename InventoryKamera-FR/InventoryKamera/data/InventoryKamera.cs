@@ -498,6 +498,9 @@ namespace InventoryKamera
 
 		public void AssignWeapons()
 		{
+			// Weapons below the chosen filters are never read: a missing one is then expected, not a reading error.
+			bool filtered = Properties.Settings.Default.MinimumWeaponRarity > 1 || Properties.Settings.Default.MinimumWeaponLevel > 1;
+			var withoutWeapon = new List<string>();
 			foreach (Character character in Characters)
 			{
 				foreach (Weapon weapon in equippedWeapons)
@@ -509,11 +512,14 @@ namespace InventoryKamera
 						break;
 					}
 				}
-				if (character.Weapon is null)
+				if (character.Weapon is null && filtered) withoutWeapon.Add(character.NameGOOD);
+				else if (character.Weapon is null)
 				{
 					UserInterface.AddError("Arme équipée inconnue pour " + character.NameGOOD + ". Aucune arme de remplacement n’a été inventée.");
 				}
 			}
+			if (withoutWeapon.Count > 0)
+				UserInterface.Trace("Arme équipée non relevée (filtre " + Properties.Settings.Default.MinimumWeaponRarity + "★ et niveau " + Properties.Settings.Default.MinimumWeaponLevel + " minimum) : " + string.Join(", ", withoutWeapon) + ".");
 		}
 	}
 }

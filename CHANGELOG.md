@@ -2,6 +2,15 @@
 
 Format libre, du plus récent au plus ancien. Le détail des versions antérieures est dans [docs/HISTORIQUE.md](docs/HISTORIQUE.md).
 
+## Non publié
+
+### Kamera
+- Personnage manquant corrigé : la pointe de l'emblème de Skirk était lue comme un « + » devant « Cryo / Skirk », et le personnage était abandonné.
+- Équipement : « Équipé par … » reste lu quand le portrait déborde sur le texte ; un propriétaire illisible sur une arme est signalé.
+- Les armes écartées par le filtre de rareté ou de niveau ne comptent plus comme des erreurs de lecture ; elles sont listées dans les étapes du scan.
+- Artéfacts : « ATQ+12 » lu « atqh2 » est réparé.
+- Bandeau de fin de scan : il liste de nouveau tous les problèmes, même après un premier scan dans la même session.
+
 ## Kamera 1.0.0 · site 1.0.0 (27/11/2026)
 
 ### Kamera
