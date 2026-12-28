@@ -1,6 +1,6 @@
 import Help from '../../../components/Help';
 import { headers } from 'next/headers';
-import { localeFromHeaders } from '../../../lib/i18n.mjs';
+import { alternates, localeFromHeaders } from '../../../lib/i18n.mjs';
 
 const meta = {
   fr: { title: 'Aide et contact — Genshin Tracker', description: 'Questions fréquentes et formulaire de contact de Genshin Tracker.' },
@@ -9,7 +9,7 @@ const meta = {
 
 export async function generateMetadata() {
   const locale = localeFromHeaders(await headers());
-  return { ...meta[locale], alternates: { canonical: locale === 'en' ? '/en/aide' : '/aide' } };
+  return { ...meta[locale], alternates: alternates(locale, '/aide') };
 }
 
 export default async function Page() {

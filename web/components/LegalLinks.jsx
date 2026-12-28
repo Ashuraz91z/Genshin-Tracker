@@ -3,8 +3,8 @@ import styles from './legal.module.css';
 import { localePath } from '../lib/i18n.mjs';
 
 const labels = {
-  fr: { aria: 'Informations légales', legal: 'Mentions légales', privacy: 'Confidentialité', cookies: 'Cookies et stockage local', terms: 'Conditions d’utilisation', credits: 'Crédits et licences', roadmap: 'Roadmap', help: 'Aide et contact' },
-  en: { aria: 'Legal information', legal: 'Legal notice', privacy: 'Privacy', cookies: 'Cookies and local storage', terms: 'Terms of use', credits: 'Credits and licenses', roadmap: 'Roadmap', help: 'Help and contact' },
+  fr: { aria: 'Informations légales', legal: 'Mentions légales', privacy: 'Confidentialité', cookies: 'Cookies et stockage local', terms: 'Conditions d’utilisation', credits: 'Crédits et licences', farm: 'Quoi farmer aujourd’hui', roadmap: 'Roadmap', help: 'Aide et contact' },
+  en: { aria: 'Legal information', legal: 'Legal notice', privacy: 'Privacy', cookies: 'Cookies and local storage', terms: 'Terms of use', credits: 'Credits and licenses', farm: 'What to farm today', roadmap: 'Roadmap', help: 'Help and contact' },
 };
 
 export default function LegalLinks({ locale = 'fr' }) {
@@ -15,6 +15,7 @@ export default function LegalLinks({ locale = 'fr' }) {
     <Link href={L('/cookies')}>{t.cookies}</Link>
     <Link href={L('/conditions-utilisation')}>{t.terms}</Link>
     <Link href={L('/mentions-legales#credits')}>{t.credits}</Link>
+    <Link href={L('/farm')}>{t.farm}</Link>
     <Link href={L('/roadmap')}>{t.roadmap}</Link>
     <Link href={L('/aide')}>{t.help}</Link>
   </nav>;

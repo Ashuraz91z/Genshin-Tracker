@@ -14,7 +14,8 @@
 
 /* Hero */
 .hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:40px;min-height:620px;padding:48px 0 72px}
-.copy h1{font-size:clamp(42px,5.1vw,67px);letter-spacing:-.045em;line-height:1.06;margin:0 0 24px;text-wrap:balance}.copy h1 em{font-style:normal;color:var(--gold)}
+.copy h1{font-size:clamp(42px,5.1vw,67px);letter-spacing:-.045em;line-height:1.06;margin:0 0 24px;text-wrap:balance}.heroBrand{display:block;font-size:16px;line-height:1.4;letter-spacing:.02em;color:var(--gold);margin-bottom:14px}
+.copy h1 em{font-style:normal;color:var(--gold)}
 .copy>p{max-width:46ch;font-size:16px;line-height:1.8}
 .actions{display:flex;align-items:center;gap:22px;flex-wrap:wrap;margin:30px 0 17px}.actions .text-button{font-size:12px}
 .copy>small{color:var(--muted);font-size:11px}

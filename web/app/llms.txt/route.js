@@ -3,7 +3,7 @@ import { plans } from '../../lib/plans.mjs';
 const month=plans.find(plan=>plan.id==='month').price,year=plans.find(plan=>plan.id==='year').price;
 const body=`# Genshin Tracker
 
-> Carnet en ligne, en français, pour suivre son compte Genshin Impact : personnages, armes, artéfacts, matériaux, équipes et conseils de progression. Service de Lux Audere, code libre sous AGPL-3.0. Projet indépendant, non affilié à HoYoverse.
+> Carnet en ligne, en français et en anglais, pour suivre son compte Genshin Impact : personnages, armes, artéfacts, matériaux, équipes et conseils de progression. Service de Lux Audere, code libre sous AGPL-3.0. Projet indépendant, non affilié à HoYoverse.
 
 ## Fonctions
 - Personnages : niveaux, talents, constellations et équipement.
@@ -19,6 +19,8 @@ const body=`# Genshin Tracker
 
 ## Liens
 - [Accueil](https://genshin-tracker.com/)
+- [Quoi farmer aujourd'hui](https://genshin-tracker.com/farm)
+- [Version anglaise](https://genshin-tracker.com/en)
 - [Aide et questions fréquentes](https://genshin-tracker.com/aide)
 - [Conditions d'utilisation](https://genshin-tracker.com/conditions-utilisation)
 - [Confidentialité](https://genshin-tracker.com/confidentialite)

@@ -12,6 +12,9 @@ export function localePath(locale, href) {
   return href === '/' ? '/en' : '/en' + href;
 }
 
+// Metadata for a page that exists in both languages: French speakers get /, everyone else /en.
+export const alternates = (locale, path) => ({ canonical: localePath(locale, path), languages: { fr: path, en: localePath('en', path), 'x-default': localePath('en', path) } });
+
 export const localeTag = locale => locale === 'en' ? 'en-US' : 'fr-FR';
 export const LOCALE_COOKIE = 'gt-locale';
 

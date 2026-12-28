@@ -6,17 +6,17 @@ import LegalLinks from '../components/LegalLinks';
 import LanguageSwitch from '../components/LanguageSwitch';
 import styles from './landing.module.css';
 import { plans as allPlans, included as includedFr } from '../lib/plans.mjs';
-import { localeFromHeaders, localePath } from '../lib/i18n.mjs';
+import { alternates, localeFromHeaders, localePath } from '../lib/i18n.mjs';
 
 const site = 'https://genshin-tracker.com';
 // Landing copy in both languages. French is the original; English mirrors it section by section.
 const copy = {
   fr: {
     lang: 'fr_FR',
-    title: 'Genshin Tracker — Suivi de compte, inventaire et équipes Genshin Impact',
+    title: 'Genshin Tracker — Quoi farmer, inventaire et équipes Genshin Impact',
     ogTitle: 'Genshin Tracker — Votre compte Genshin Impact, en clair',
     description: 'Suivez vos personnages, artéfacts et armes Genshin Impact, importez votre inventaire avec un scanner Windows et composez vos équipes. Essai gratuit de 14 jours, sans carte bancaire.',
-    nav: { possibilities: 'Les possibilités', how: 'Comment ça marche', pricing: 'Tarifs', roadmap: 'Roadmap' },
+    nav: { possibilities: 'Les possibilités', how: 'Comment ça marche', pricing: 'Tarifs', farm: 'Farm du jour', roadmap: 'Roadmap' },
     login: 'Se connecter', trial: 'Essai gratuit', skip: 'Aller au contenu', brandAria: 'Genshin Tracker, accueil', navAria: 'Navigation du site',
     heroTitle: <>Quoi farmer aujourd’hui ?<br/>Votre carnet <em>le sait.</em></>,
     heroText: 'Importez votre compte avec le scanner Kamera FR, sans donner vos identifiants HoYoverse. Le carnet vous dit quels matériaux farmer selon le jour et votre objectif, combien de résine prévoir et quels artéfacts équiper.',
@@ -43,7 +43,7 @@ const copy = {
     vat: 'TVA non applicable, art. 293 B du CGI. Essai de 14 jours sans carte, puis paiement sécurisé par Stripe.', terms: 'Conditions',
     faqTitle: 'Questions fréquentes',
     faq: [
-      ['Qu’est-ce que Genshin Tracker ?', 'Un carnet en ligne pour suivre son compte Genshin Impact : personnages, armes, artéfacts et matériaux, équipes et estimation des dégâts de rotation, conseils de progression et matériaux à farmer. Le site est en français.'],
+      ['Qu’est-ce que Genshin Tracker ?', 'Un carnet en ligne pour suivre son compte Genshin Impact : personnages, armes, artéfacts et matériaux, équipes et estimation des dégâts de rotation, conseils de progression et matériaux à farmer. Le site est en français et en anglais.'],
       ['Comment importer mon inventaire Genshin ?', 'Lancez Kamera FR, le scanner Windows gratuit fourni avec le service : il lit les menus du jeu par captures d’écran et envoie le relevé à votre carnet. Vos données s’exportent à tout moment au format GOOD.'],
       ['Faut-il une carte bancaire pour l’essai ?', 'Non. Créez un compte avec un pseudo et un mot de passe : vous avez 14 jours d’accès complet, sans moyen de paiement. Rien n’est prélevé automatiquement à la fin de l’essai.'],
       ['Que se passe-t-il après les 14 jours ?', 'Votre carnet est mis en pause, vos données restent conservées. Choisissez une formule quand vous voulez pour tout retrouver.'],
@@ -61,10 +61,10 @@ const copy = {
   },
   en: {
     lang: 'en_US',
-    title: 'Genshin Tracker — Genshin Impact account, inventory and teams',
+    title: 'Genshin Tracker — What to farm, inventory and teams for Genshin Impact',
     ogTitle: 'Genshin Tracker — Your Genshin Impact account, made clear',
     description: 'Track your Genshin Impact characters, artifacts and weapons, import your inventory with a Windows scanner and build your teams. 14-day free trial, no credit card required.',
-    nav: { possibilities: 'Features', how: 'How it works', pricing: 'Pricing', roadmap: 'Roadmap' },
+    nav: { possibilities: 'Features', how: 'How it works', pricing: 'Pricing', farm: 'Farm today', roadmap: 'Roadmap' },
     login: 'Log in', trial: 'Free trial', skip: 'Skip to content', brandAria: 'Genshin Tracker, home', navAria: 'Site navigation',
     heroTitle: <>What should I farm today?<br/>Your notebook <em>knows.</em></>,
     heroText: 'Import your account with the Kamera FR scanner, without giving your HoYoverse login. The notebook tells you which materials to farm for the day and your goal, how much resin to plan for, and which artifacts to equip.',
@@ -72,7 +72,7 @@ const copy = {
     heroSmall: 'No credit card · No HoYoverse login · Cancel in two clicks',
     heroHint: 'Characters from a demo account. Click one to open its gear.',
     demoTitle: 'Try the notebook, no account needed', demoText: 'These are the notebook’s real screens, filled with a demo account. Change the day, open a character, run a simulation.',
-    demoTabs: ['What to farm', 'Characters', 'Teams'], simNote: ' The simulation runs in your browser: about 8 MB to download the first time.', demoNote: 'Made-up demo account. The notebook itself is in French.', demoMore: 'Show everything', demoLess: 'Collapse',
+    demoTabs: ['What to farm', 'Characters', 'Teams'], simNote: ' The simulation runs in your browser: about 8 MB to download the first time.', demoNote: 'Made-up demo account.', demoMore: 'Show everything', demoLess: 'Collapse',
     features: [
       ['Today’s farm, already sorted.', 'Based on the day and your goal (story, Abyss or Theater), the notebook lists the books and materials to gather for your characters, and tells you where to start.', '“Farm today” section: talent books open today, with the characters who need them'],
       ['Your artifacts, piece by piece.', 'The scanner records every piece with its substats and its CRIT value. A misread piece is fixed by hand in seconds.', 'Artifacts equipped on Furina: four Gilded Dreams pieces with their substats and CRIT value'],
@@ -119,7 +119,7 @@ export async function generateMetadata() {
   const locale = localeFromHeaders(await headers()), c = copy[locale], path = locale === 'en' ? '/en' : '/';
   return {
     title: c.title, description: c.description,
-    alternates: { canonical: path, languages: { fr: '/', en: '/en' } },
+    alternates: alternates(locale, '/'),
     openGraph: { type: 'website', locale: c.lang, siteName: 'Genshin Tracker', title: c.ogTitle, description: c.description, url: path },
     twitter: { card: 'summary_large_image', title: 'Genshin Tracker', description: c.description },
   };
@@ -133,6 +133,7 @@ export default async function Page() {
   const demoTabs = ['farm', 'characters', 'teams'].map((id, i) => ({ id, label: c.demoTabs[i], text: c.features[i][1] + (id === 'teams' ? c.simNote : '') }));
   // One object with @graph, not a top-level array: some browser extensions read data['@context'] directly.
   const jsonLd = JSON.stringify({ '@context': 'https://schema.org', '@graph': [
+    { '@type': 'WebSite', name: 'Genshin Tracker', alternateName: ['GenshinTracker', 'genshin-tracker.com'], url: site + '/' },
     { '@type': 'WebApplication', name: 'Genshin Tracker', url: site + (locale === 'en' ? '/en' : ''), inLanguage: locale, applicationCategory: 'GameApplication', operatingSystem: 'Web, Windows (Kamera FR scanner)', description: c.description, license: 'https://www.gnu.org/licenses/agpl-3.0.html',
       publisher: { '@type': 'Organization', name: 'Lux Audere', url: 'https://lux-audere.com' },
       offers: allPlans.map(plan => ({ '@type': 'Offer', name: c.plans[plan.id].name, price: plan.price.replace(/[^\d,]/g, '').replace(',', '.'), priceCurrency: 'EUR', url: site + (locale === 'en' ? '/en' : '') + '/#tarifs' })) },
@@ -142,9 +143,9 @@ export default async function Page() {
   return <div className={styles.landing}>
     <script nonce={nonce} type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd }} />
     <a className="skip" href="#contenu">{c.skip}</a>
-    <header className={styles.header}><Link href={L('/')} className={styles.brand} aria-label={c.brandAria}><img src="/assets/mark.svg" width="36" height="36" alt="" /><span>GENSHIN<small>TRACKER</small></span></Link><nav aria-label={c.navAria}><a href="#possibilites">{c.nav.possibilities}</a><a href="#comment">{c.nav.how}</a><a href="#tarifs">{c.nav.pricing}</a><Link href={L('/roadmap')}>{c.nav.roadmap}</Link></nav><div className={styles.headerActions}><LanguageSwitch/><Link href={L('/app?connexion')} className="text-button">{c.login}</Link><Link href={L('/app')} className="button primary">{c.trial} <Icon name="chevron" /></Link></div></header>
+    <header className={styles.header}><Link href={L('/')} className={styles.brand} aria-label={c.brandAria}><img src="/assets/mark.svg" width="36" height="36" alt="" /><span>GENSHIN<small>TRACKER</small></span></Link><nav aria-label={c.navAria}><a href="#possibilites">{c.nav.possibilities}</a><a href="#comment">{c.nav.how}</a><a href="#tarifs">{c.nav.pricing}</a><Link href={L('/farm')}>{c.nav.farm}</Link><Link href={L('/roadmap')}>{c.nav.roadmap}</Link></nav><div className={styles.headerActions}><LanguageSwitch/><Link href={L('/app?connexion')} className="text-button">{c.login}</Link><Link href={L('/app')} className="button primary">{c.trial} <Icon name="chevron" /></Link></div></header>
     <main id="contenu" className={styles.main}>
-      <section className={styles.hero} aria-labelledby="hero-title"><div className={styles.copy}><h1 id="hero-title">{c.heroTitle}</h1><p>{c.heroText}</p><div className={styles.actions}><Link href={L('/app')} className="button primary">{c.heroCta} <Icon name="chevron" /></Link><a href="#tarifs" className="text-button">{c.seePricing}</a></div><small>{c.heroSmall}</small></div><div className={styles.visual}><HeroCards hint={c.heroHint} /></div></section>
+      <section className={styles.hero} aria-labelledby="hero-title"><div className={styles.copy}><h1 id="hero-title"><span className={styles.heroBrand}>Genshin Tracker</span> {c.heroTitle}</h1><p>{c.heroText}</p><div className={styles.actions}><Link href={L('/app')} className="button primary">{c.heroCta} <Icon name="chevron" /></Link><a href="#tarifs" className="text-button">{c.seePricing}</a></div><small>{c.heroSmall}</small></div><div className={styles.visual}><HeroCards hint={c.heroHint} /></div></section>
       <section id="possibilites" className={styles.demoSection} aria-labelledby="demo-title"><div id="demo" className={styles.demoIntro}><h2 id="demo-title">{c.demoTitle}</h2><p>{c.demoText}</p></div><LandingDemo tabs={demoTabs} note={c.demoNote} more={c.demoMore} less={c.demoLess} /></section>
       <section id="comment" className={styles.stepsSection}><div><h2>{c.stepsTitle}</h2><p>{c.stepsText}</p><Link href={L('/sync')} className="text-button">{c.stepsLink}</Link></div><ol className={styles.steps}>{c.steps.map(([title, text]) => <li key={title}><strong>{title}</strong><p>{text}</p></li>)}</ol></section>
       <section id="tarifs" className={styles.section} aria-labelledby="tarifs-title"><h2 id="tarifs-title">{c.priceTitle(monthPrice)}</h2><p>{c.priceText}</p>

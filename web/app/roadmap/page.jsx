@@ -5,7 +5,7 @@ import Help from '../../components/Help';
 import LegalLinks from '../../components/LegalLinks';
 import landing from '../landing.module.css';
 import styles from './roadmap.module.css';
-import { localeFromHeaders, localePath } from '../../lib/i18n.mjs';
+import { alternates, localeFromHeaders, localePath } from '../../lib/i18n.mjs';
 
 // Same content as the "Feuille de route" section of the README: keep both in sync.
 const floating = ['TeachingsOfContention', 'TeachingsOfJustice', 'TeachingsOfOrder'];
@@ -45,7 +45,7 @@ const copy = {
 
 export async function generateMetadata() {
   const locale = localeFromHeaders(await headers());
-  return { title: copy[locale].title, description: copy[locale].description, alternates: { canonical: locale === 'en' ? '/en/roadmap' : '/roadmap' } };
+  return { title: copy[locale].title, description: copy[locale].description, alternates: alternates(locale, '/roadmap') };
 }
 
 export default async function Page() {
