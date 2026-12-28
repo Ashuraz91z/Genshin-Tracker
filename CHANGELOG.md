@@ -2,7 +2,7 @@
 
 Format libre, du plus récent au plus ancien. Le détail des versions antérieures est dans [docs/HISTORIQUE.md](docs/HISTORIQUE.md).
 
-## Non publié
+## Kamera 1.0.1 · site 1.0.1 (28/12/2026)
 
 ### Kamera
 - Personnage manquant corrigé : la pointe de l'emblème de Skirk était lue comme un « + » devant « Cryo / Skirk », et le personnage était abandonné.
