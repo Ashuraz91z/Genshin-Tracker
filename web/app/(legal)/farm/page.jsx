@@ -4,10 +4,8 @@ import styles from '../../../components/legal.module.css';
 import { alternates, localeFromHeaders, localePath, translate } from '../../../lib/i18n.mjs';
 import { dayNames } from '../../../lib/planner.mjs';
 import { farmWeek, gameDay } from '../../../lib/farm-week.mjs';
-import plannerFr from '../../../public/assets/planner.json';
-import plannerEn from '../../../public/assets/planner.en.json';
-import catalogueFr from '../../../public/assets/catalogue.json';
-import catalogueEn from '../../../public/assets/catalogue.en.json';
+import { farmCharacters } from '../../../lib/farm-character.mjs';
+import { gameData } from './data';
 
 const copy = {
   fr: {
@@ -19,7 +17,7 @@ const copy = {
     others: 'Le dimanche, tous les matériaux de cette page sont disponibles.',
     open: 'ouvert aujourd’hui', and: ' et ', books: 'Livres d’aptitudes', weapons: 'Matériaux d’arme',
     book: 'Livre', material: 'Matériau', domain: 'Donjon', characters: 'Personnages', arms: 'Armes 5★',
-    ctaTitle: 'Et pour votre compte ?', cta: 'Genshin Tracker trie cette liste selon vos personnages, ce que vous avez déjà et votre objectif, et estime la résine nécessaire.', link: 'Essayer gratuitement pendant 14 jours', home: 'Découvrir Genshin Tracker',
+    sheets: 'Matériaux par personnage', ctaTitle: 'Et pour votre compte ?', cta: 'Genshin Tracker trie cette liste selon vos personnages, ce que vous avez déjà et votre objectif, et estime la résine nécessaire.', link: 'Essayer gratuitement pendant 14 jours', home: 'Découvrir Genshin Tracker',
   },
   en: {
     title: 'What to farm today in Genshin Impact — Genshin Tracker',
@@ -30,7 +28,7 @@ const copy = {
     others: 'On Sunday, every material on this page is available.',
     open: 'open today', and: ' and ', books: 'Talent books', weapons: 'Weapon materials',
     book: 'Book', material: 'Material', domain: 'Domain', characters: 'Characters', arms: '5★ weapons',
-    ctaTitle: 'What about your account?', cta: 'Genshin Tracker sorts this list by your characters, what you already own and your goal, and estimates the resin you need.', link: 'Try it free for 14 days', home: 'Discover Genshin Tracker',
+    sheets: 'Materials by character', ctaTitle: 'What about your account?', cta: 'Genshin Tracker sorts this list by your characters, what you already own and your goal, and estimates the resin you need.', link: 'Try it free for 14 days', home: 'Discover Genshin Tracker',
   },
 };
 
@@ -46,7 +44,7 @@ function Table({ caption, first, last, rows, c }) {
 
 export default async function Page() {
   const locale = localeFromHeaders(await headers()), c = copy[locale], day = gameDay(), name = d => translate(locale, dayNames[d]);
-  const week = locale === 'en' ? farmWeek(plannerEn, catalogueEn, day) : farmWeek(plannerFr, catalogueFr, day);
+  const { planner, catalogue } = gameData[locale], week = farmWeek(planner, catalogue, day);
   return <>
     <h1>{c.h1}</h1>
     <p>{c.today(name(day))} {day === 0 ? c.sunday : c.others}</p>
@@ -56,6 +54,8 @@ export default async function Page() {
         <Table caption={`${c.books} · ${label}`} first={c.book} last={c.characters} rows={books} c={c} />
         <Table caption={`${c.weapons} · ${label}`} first={c.material} last={c.arms} rows={weapons} c={c} /></section>;
     })}
+    <h2>{c.sheets}</h2>
+    <p>{farmCharacters.map((x, i) => <span key={x.key}>{i > 0 && ' · '}<Link href={localePath(locale, '/farm/' + x.slug)}>{catalogue.characters[x.key].name}</Link></span>)}</p>
     <h2>{c.ctaTitle}</h2><p>{c.cta}</p>
     <p><Link href={localePath(locale, '/app')}>{c.link}</Link> · <Link href={localePath(locale, '/')}>{c.home}</Link></p>
   </>;

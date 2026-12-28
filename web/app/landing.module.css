@@ -133,7 +133,7 @@
 @media(max-width:700px){.footerTop{gap:28px;grid-template-columns:1.1fr 1fr 1fr}}
 @media(max-width:600px){
   .header{position:static;padding:14px 20px 4px;gap:8px 12px}
-  .header > nav{flex-wrap:nowrap;justify-content:space-between;gap:14px;overflow-x:auto;white-space:nowrap}.header > nav a{padding:10px 0}
+  .header > nav{gap:0 18px;white-space:nowrap}.header > nav a{padding:8px 0}
   .headerActions{gap:12px}.headerActions .button{font-size:10px;padding:10px}.headerActions .text-button{font-size:11px}
   .brand{font-size:12px}.brand img{width:30px;height:30px}
   .main{padding:0 20px}

@@ -14,7 +14,7 @@ export default async function LegalLayout({children}) {
   const locale = localeFromHeaders(await headers()), t = chrome[locale], L = href => localePath(locale, href);
   return <div className={styles.shell}>
     <a className="skip" href="#legal-main">{t.skip}</a>
-    <header className={styles.header}><Link href={L('/')} className={styles.brand}>Genshin Tracker</Link><div style={{display:'flex',alignItems:'center',gap:12}}><LanguageSwitch/><Link href={L('/app')} className="text-button">{t.open}</Link></div></header>
+    <header className={styles.header}><Link href={L('/')} className={styles.brand}>Genshin Tracker</Link><div className={styles.headerActions}><LanguageSwitch/><Link href={L('/app')} className="text-button">{t.open}</Link></div></header>
     <main id="legal-main" tabIndex="-1" className={styles.main}><article className={styles.article}>{children}</article></main>
     <footer className={styles.footer}><LegalLinks locale={locale}/></footer>
   </div>;

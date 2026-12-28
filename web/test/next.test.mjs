@@ -56,6 +56,9 @@ test('Next production preserves existing accounts and device keys, serves all pa
     assert.ok(html.includes('href="/confidentialite"'),'Privacy must be accessible before login');
   }
   assert.equal((await fetch(url+'/not-a-page')).status,404);
+  assert.ok((await (await fetch(url+'/farm/furina')).text()).includes('Enseignement de la Justice'));
+  const unknown=await fetch(url+'/farm/not-a-character'),unknownHtml=await unknown.text();
+  assert.ok(unknown.status===404||/<meta name="robots" content="noindex/.test(unknownHtml),'Unknown character must stay out of search engines');
   assert.equal((await fetch(url+'/api/not-a-route')).status,404);
   const references=await call('/api/catalogue');assert.equal(references.body.characters.KamisatoAyaka.name,'Kamisato Ayaka');
   for(const asset of ['/assets/mark.svg','/assets/voyage.svg',references.body.characters.KamisatoAyaka.portrait].filter(Boolean)){const r=await fetch(url+asset);assert.equal(r.status,200);await r.arrayBuffer();}

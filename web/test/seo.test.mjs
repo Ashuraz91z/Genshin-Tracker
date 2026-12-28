@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { farmWeek, gameDay } from '../lib/farm-week.mjs';
+import { characterFarm, farmCharacters } from '../lib/farm-character.mjs';
 import { alternates } from '../lib/i18n.mjs';
 const json = name => JSON.parse(readFileSync(new URL('../public/assets/' + name, import.meta.url)));
 
@@ -25,4 +26,16 @@ test('alternates point both languages at each other', () => {
   const languages = { fr: '/farm', en: '/en/farm', 'x-default': '/en/farm' };
   assert.deepEqual(alternates('fr', '/farm'), { canonical: '/farm', languages });
   assert.deepEqual(alternates('en', '/farm'), { canonical: '/en/farm', languages });
+});
+
+test('character pages have full data in both languages', () => {
+  assert.ok(farmCharacters.some(c => c.slug === 'raiden-shogun') && farmCharacters.some(c => c.slug === 'hu-tao'));
+  for (const suffix of ['', '.en']) for (const { key } of farmCharacters) {
+    const farm = characterFarm(json(`planner${suffix}.json`), json(`catalogue${suffix}.json`), key);
+    assert.equal(farm.mora, 420000 + 3 * 1652500, key);
+    assert.equal(farm.rows.length, 14, key);
+    assert.equal(farm.days.length, 2, key);
+    for (const kind of ['domain', 'crown', 'enemy', 'boss', 'weekly', 'explore']) assert.ok(farm.rows.some(r => r.kind === kind), key + ' ' + kind);
+    assert.ok(farm.rows.every(r => r.name && (r.ascension || r.talents)), key);
+  }
 });
