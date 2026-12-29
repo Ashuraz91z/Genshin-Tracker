@@ -33,7 +33,7 @@ button.badge{cursor:pointer;min-height:28px}
 .warning{padding:12px 16px;border:1px solid var(--gold);border-radius:12px;color:var(--text);font-size:13px}
 .gate{max-width:520px;margin:15vh auto;display:grid;gap:12px;justify-items:start}
 .segmented button:focus-visible,.kpi:focus-visible,.ticketList button:focus-visible,.menu summary:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
-.count{background:var(--red);color:#1a0d10;border-radius:999px;font-size:11px;padding:0 7px;min-width:20px;text-align:center}
+.count{background:var(--red);color:var(--bg);border-radius:999px;font-size:11px;padding:0 7px;min-width:20px;text-align:center}
 .stack{display:grid;gap:18px}
 .card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:20px 22px;min-width:0;box-shadow:var(--shadow,none)}
 .card h2{font-size:17px;margin:0 0 10px}
@@ -85,7 +85,7 @@ button.badge{cursor:pointer;min-height:28px}
 .menu>div .grant button:hover{background:var(--gold);filter:brightness(1.08)}
 .segmented{display:flex;border:1px solid var(--line,#435169);border-radius:10px;overflow:hidden}
 .segmented button{min-height:40px;padding:0 16px;background:none;border:0;color:var(--muted);font-weight:600;cursor:pointer}
-.segmented button[aria-checked=true]{background:var(--gold);color:#192130}
+.segmented button[aria-checked=true]{background:var(--gold);color:var(--bg)}
 .meter{display:inline-block;width:120px;height:8px;border-radius:4px;background:var(--input,#0d1727);margin-right:10px;vertical-align:middle;overflow:hidden}
 .meter span{display:block;height:100%;background:var(--gold)}
 .supportLayout{display:grid;grid-template-columns:320px minmax(0,1fr);gap:18px;align-items:start}
@@ -97,3 +97,33 @@ button.badge{cursor:pointer;min-height:28px}
 .threadHead{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:flex-start}
 @media(max-width:800px){.sideLinks{display:none}.adminShell{padding:20px 16px 40px}.supportLayout{grid-template-columns:1fr}.row{grid-template-columns:1fr}.menu>div{right:auto;left:0}}
 .fields label{display:grid;gap:4px}.fields label input,.fields label select,.fields label small{font-weight:400}.fields label small{color:var(--muted)}
+/* Admin figures */
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.kpi b{font-weight:600;color:var(--text)}
+.todo{list-style:none;margin:0;padding:0;display:grid}
+.todo button{width:100%;min-height:44px;display:flex;align-items:center;gap:12px;padding:8px 0;background:none;color:var(--text);font:inherit;text-align:left;border-bottom:1px solid var(--line,#29364b)}
+.todo li:last-child button{border-bottom:0}
+.todo strong{min-width:32px;font-size:18px}.todo button:hover span{text-decoration:underline}
+.todo button:focus-visible,.plot:focus-visible{outline:2px solid var(--gold);outline-offset:2px;border-radius:6px}
+.bars{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.bars li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;font-size:13px}
+.bars li>span:first-child{overflow-wrap:anywhere}.bars small{color:var(--muted);font-size:12px}
+.bars strong{font-variant-numeric:tabular-nums}
+.track{grid-column:1/-1;height:8px;border-radius:0 4px 4px 0;background:var(--input,#0d1727);overflow:hidden}
+.track span{display:block;height:100%;background:var(--mint);border-radius:0 4px 4px 0}
+.plotHead{display:flex;justify-content:space-between;gap:4px 16px;flex-wrap:wrap;align-items:baseline}
+.plotHead output{font-size:13px;font-variant-numeric:tabular-nums}
+.plot{display:flex;align-items:flex-end;gap:2px;height:120px;border-bottom:1px solid var(--line,#435169);touch-action:pan-y}
+.plot>div{flex:1;height:100%;display:flex;align-items:flex-end;justify-content:center}
+.plot span{width:100%;max-width:24px;background:var(--mint);border-radius:4px 4px 0 0}
+.plot .on{background:var(--input,#0d1727)}
+.axis{display:flex;justify-content:space-between;color:var(--muted);font-size:12px;margin-top:4px}
+.disclosure summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:var(--muted);font-size:13px}
+.num{text-align:right!important;font-variant-numeric:tabular-nums}
+.compact{min-width:0}
+.keyBox{display:grid;gap:10px;padding:14px;border:1px solid var(--gold);border-radius:12px;margin:12px 0}
+.keyBox code{display:block;padding:10px;overflow-wrap:anywhere;user-select:all}
+.keyForm{display:flex;gap:10px;flex-wrap:wrap;align-items:end}.keyForm label{display:grid;gap:6px;font-size:13px;font-weight:600}
+@media(max-width:1000px){.grid2{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:700px){.adminSide nav{grid-template-columns:repeat(4,minmax(0,1fr))}.cards{min-width:0}.cards thead{display:none}.cards tr{display:grid;gap:8px;padding:14px 0;border-bottom:1px solid var(--line,#29364b)}.cards td{padding:0;border:0}.cards td[data-label]{display:grid;grid-template-columns:110px minmax(0,1fr);gap:8px}.cards td[data-label]::before{content:attr(data-label);color:var(--muted);font-size:12px}.cards td[data-label]>*{grid-column:2;justify-self:start}
+.navButton{position:relative;text-align:center;justify-content:flex-start}.navButton .count{position:absolute;top:4px;right:8px;margin:0}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.segmented{overflow-x:auto;max-width:100%}.segmented button{white-space:nowrap;padding:0 12px;min-height:44px}.card{padding:16px}}

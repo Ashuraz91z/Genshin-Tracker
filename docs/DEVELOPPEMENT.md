@@ -64,6 +64,14 @@ npm start
 | `X_CLIENT_ID`, `X_CLIENT_SECRET` | App X (OAuth 2.0, client confidentiel, type « Web App ») pour les stats X de `/market`. URL de rappel : `https://<domaine>/api/market/x/callback`. Lecture seule (`tweet.read users.read offline.access`). API payante à l’usage : lecture limitée au profil et aux 10 derniers posts, au plus toutes les 12 h. |
 | `SUPPORT_EMAIL` | Boîte qui reçoit les demandes de la page `/aide` ; `contact@genshin-tracker.com` par défaut. |
 
+### Accès d’une IA à l’administration (MCP)
+
+`POST /api/mcp` est un serveur MCP en lecture seule : résumé, SEO, utilisateurs, problèmes, activité, support. Dans `/admin` → **Accès et journal**, créez une clé (90 jours, 5 au maximum) et collez la commande affichée dans le terminal. Seule l’empreinte de la clé est en base ; son propriétaire doit rester administrateur. Les e-mails sont masqués ; ni adresse IP, ni message de support ne sont transmis. N’y ajoutez pas d’outil qui écrit : les actions restent dans le panel, derrière la double authentification.
+
+### Search Console dans `/admin`
+
+Avec le même `GOOGLE_CLIENT_ID` que YouTube : activer « Google Search Console API » dans Google Cloud et ajouter l’URI de redirection `https://<domaine>/api/market/search/callback`, puis **Trafic et SEO → Connecter Search Console**.
+
 Le volume SQLite contient les comptes, sessions, appareils associés et inventaires. Gardez le même `DATABASE_PATH` lors d’une mise à jour et effectuez une sauvegarde cohérente. **Ne supprimez pas la base ou le volume Docker pour déployer une nouvelle version.** N’ajoutez ni base utilisateur, ni export privé, ni `.env`, ni secret au dépôt.
 
 ## Construire le scanner Windows

@@ -25,7 +25,7 @@ test('stats: visitors are pseudonymous, internal accounts are left out, fixed er
   await call('/api/events',{method:'POST',data:{events:[{kind:'click',name:'Créer mon compte'},{kind:'error',name:'DevCrash',detail:'test'}]},cookie:dev.cookie,headers:{'x-forwarded-for':'9.9.9.9'}});
 
   let overview=(await call('/api/admin',{cookie:boss.cookie})).body;
-  assert.equal(overview.visitors.d30,2,'same IP and browser count once, dev excluded');
+  assert.equal(overview.stats.visitors.now,2,'same IP and browser count once, dev excluded');
   assert.ok(overview.usage.some(u=>u.name==='Accueil'));
   assert.ok(!overview.usage.some(u=>u.name==='Créer mon compte'),'internal clicks are not counted');
   assert.ok(!overview.errors.some(e=>e.name==='DevCrash'),'internal errors are not listed');

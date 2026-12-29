@@ -11,6 +11,7 @@ function validEmail(email) {
 }
 import { Problem, need, validateScan } from './lib/scan.mjs';
 import { billingView } from './lib/billing.mjs';
+import { adminStats } from './lib/stats.mjs';
 import { emptyCustomization, projectInventory, validateArtifactEdit, validatePrefs, validateTeam } from './lib/customization.mjs';
 export { Problem, validateScan } from './lib/scan.mjs';
 
@@ -35,8 +36,12 @@ export function openStore(path) {
     CREATE TABLE IF NOT EXISTS meta(key TEXT PRIMARY KEY,value TEXT);`);
   // Pseudonymous visitor id (salted daily hash of IP + browser), added after the first release of events.
   for(const column of ['visitor TEXT','ip TEXT'])try{db.exec('ALTER TABLE events ADD COLUMN '+column);}catch(error){if(!/duplicate column/.test(error.message))throw error;}
-  for(const column of ['terms_at TEXT','terms_version TEXT','email TEXT','email_verified INTEGER DEFAULT 0','newsletter INTEGER DEFAULT 0','newsletter_at TEXT','trial_ends TEXT','stripe_customer TEXT','stripe_subscription TEXT','sub_status TEXT','sub_plan TEXT','sub_until INTEGER','sub_checked INTEGER','sub_cancel INTEGER DEFAULT 0','sub_reminded INTEGER','disabled INTEGER DEFAULT 0','totp_secret TEXT','totp_pending TEXT','totp_step INTEGER DEFAULT 0','ref TEXT','nudged_at TEXT'])
+  for(const column of ['terms_at TEXT','terms_version TEXT','email TEXT','email_verified INTEGER DEFAULT 0','newsletter INTEGER DEFAULT 0','newsletter_at TEXT','trial_ends TEXT','stripe_customer TEXT','stripe_subscription TEXT','sub_status TEXT','sub_plan TEXT','sub_until INTEGER','sub_checked INTEGER','sub_cancel INTEGER DEFAULT 0','sub_reminded INTEGER','disabled INTEGER DEFAULT 0','totp_secret TEXT','totp_pending TEXT','totp_step INTEGER DEFAULT 0','ref TEXT','nudged_at TEXT','source TEXT'])
     try{db.exec('ALTER TABLE users ADD COLUMN '+column);}catch(error){if(!/duplicate column/.test(error.message))throw error;}
+  // Audience: one row per arrival on the site and per speed measure, never linked to an account (purged with the events).
+  db.exec(`CREATE TABLE IF NOT EXISTS visits(at INTEGER,visitor TEXT,source TEXT,page TEXT,device TEXT,lang TEXT);CREATE INDEX IF NOT EXISTS visits_at ON visits(at);
+    CREATE TABLE IF NOT EXISTS vitals(at INTEGER,page TEXT,name TEXT,value REAL,device TEXT);CREATE INDEX IF NOT EXISTS vitals_at ON vitals(at);
+    CREATE TABLE IF NOT EXISTS admin_keys(id TEXT PRIMARY KEY,hash TEXT UNIQUE,user_id TEXT REFERENCES users(id),name TEXT,created INTEGER,expires INTEGER,last_used INTEGER);`);
   // Marketing: tracked short links (/go/slug) and their clicks, kept past the 90-day event purge.
   db.exec(`CREATE TABLE IF NOT EXISTS links(slug TEXT PRIMARY KEY,target TEXT NOT NULL,network TEXT NOT NULL,label TEXT,created TEXT,created_by TEXT);
     CREATE TABLE IF NOT EXISTS clicks(at INTEGER,slug TEXT,visitor TEXT);CREATE INDEX IF NOT EXISTS clicks_slug ON clicks(slug,at);`);
@@ -76,6 +81,20 @@ export function openStore(path) {
     setTwoFactor(userId,{secret,pending,lastStep}) { const f=this.twoFactor(userId);db.prepare('UPDATE users SET totp_secret=?,totp_pending=?,totp_step=? WHERE id=?').run(secret===undefined?f.secret:secret,pending===undefined?f.pending:pending,lastStep??f.lastStep,userId); },
     unlockAdmin(token,until) { db.prepare('UPDATE sessions SET admin_until=? WHERE hash=?').run(until,hash(token??'')); },
     adminUntil(token) { return db.prepare('SELECT admin_until FROM sessions WHERE hash=?').get(hash(token??''))?.admin_until??0; },
+    // Read-only keys for the admin MCP: only the hash is kept, 90 days at most.
+    addAdminKey(userId,name) {
+      need(typeof name==='string'&&name.trim().length>0&&name.length<=40,'Nom de la clé : 1 à 40 caractères.');
+      need(this.adminKeys().length<5,'5 clés maximum. Révoquez-en une d’abord.');
+      const key='gta_'+secret(),id=randomBytes(9).toString('base64url');
+      db.prepare('INSERT INTO admin_keys VALUES(?,?,?,?,?,?,NULL)').run(id,hash(key),userId,name.trim(),Date.now(),Date.now()+90*864e5);return key;
+    },
+    adminKeys() { db.prepare('DELETE FROM admin_keys WHERE expires<?').run(Date.now());return db.prepare('SELECT id,name,created,expires,last_used FROM admin_keys ORDER BY created DESC').all(); },
+    dropAdminKey(id) { return db.prepare('DELETE FROM admin_keys WHERE id=?').run(id).changes>0; },
+    adminKeyUser(key) {
+      if(!key)return null;
+      const row=db.prepare('SELECT u.id,u.name,k.id key_id FROM admin_keys k JOIN users u ON u.id=k.user_id WHERE k.hash=? AND k.expires>? AND COALESCE(u.disabled,0)=0').get(hash(key),Date.now());
+      if(row)db.prepare('UPDATE admin_keys SET last_used=? WHERE id=?').run(Date.now(),row.key_id);return row??null;
+    },
     link(slug) { return db.prepare('SELECT * FROM links WHERE slug=?').get(slug); },
     addLink({slug,target,network,label},userId) {
       if(this.link(slug))throw new Problem('Ce nom de lien existe déjà.',409);
@@ -138,7 +157,7 @@ export function openStore(path) {
     },
     // Everything stored about one account (GDPR art. 15 and 20), secrets and hashes excluded.
     exportData(user) {
-      const u=db.prepare('SELECT name,email,email_verified,newsletter,newsletter_at,created,terms_at,terms_version,trial_ends,sub_status,sub_plan,sub_until FROM users WHERE id=?').get(user.id);
+      const u=db.prepare('SELECT name,email,email_verified,newsletter,newsletter_at,created,terms_at,terms_version,trial_ends,sub_status,sub_plan,sub_until,source,ref FROM users WHERE id=?').get(user.id);
       const {data,customizations,devices,scans}=this.account(user);
       return {exportedAt:now(),account:{...u,email_verified:u.email_verified===1,newsletter:u.newsletter===1,sub_until:u.sub_until?new Date(u.sub_until).toISOString():null},
         inventory:data,customizations,devices,scans,support:this.tickets(user.id)};
@@ -187,6 +206,11 @@ export function openStore(path) {
       if(!row){db.prepare("INSERT INTO meta(key,value) VALUES('visitor_salt',?)").run(secret());row=db.prepare("SELECT value FROM meta WHERE key='visitor_salt'").get();}
       return hash(row.value+new Date().toISOString().slice(0,10)+ip+(agent??'')).slice(0,24);
     },
+    visit(visitor,source,page,device) { db.prepare('INSERT INTO visits VALUES(?,?,?,?,?,?)').run(Date.now(),visitor,source,page,device,/^\/en(\/|$)/.test(page)?'en':'fr'); },
+    vital(page,name,value,device) { db.prepare('INSERT INTO vitals VALUES(?,?,?,?,?)').run(Date.now(),page,name,value,device); },
+    // Where a new account came from: first arrival of the same daily visitor id.
+    setSource(userId,visitor) { if(visitor)db.prepare('UPDATE users SET source=(SELECT source FROM visits WHERE visitor=? ORDER BY at LIMIT 1) WHERE id=?').run(visitor,userId); },
+    purge(now=Date.now()) { const old=now-90*864e5;db.prepare("DELETE FROM events WHERE at<? AND kind<>'admin'").run(old);for(const table of ['visits','vitals'])db.prepare(`DELETE FROM ${table} WHERE at<?`).run(old); },
     setFix(sig,fixed) {
       if(fixed)db.prepare('INSERT OR REPLACE INTO fixes(sig,fixed_at) VALUES(?,?)').run(sig,Date.now());
       else db.prepare('DELETE FROM fixes WHERE sig=?').run(sig);
@@ -227,23 +251,22 @@ export function openStore(path) {
     deleteUser(userId) {
       db.exec('BEGIN IMMEDIATE');
       try {
-        for(const table of ['sessions','pairs','devices','accounts','scans','customizations','tokens','events','uid_claims','uid_conflicts'])db.prepare(`DELETE FROM ${table} WHERE user_id=?`).run(userId);
+        for(const table of ['sessions','pairs','devices','accounts','scans','customizations','tokens','events','admin_keys','uid_claims','uid_conflicts'])db.prepare(`DELETE FROM ${table} WHERE user_id=?`).run(userId);
         db.prepare('UPDATE tickets SET user_id=NULL WHERE user_id=?').run(userId);db.prepare('DELETE FROM users WHERE id=?').run(userId);db.exec('COMMIT');
       } catch(error){db.exec('ROLLBACK');throw error;}
     },
     adminOverview(internalEmails=new Set()) {
       const day=864e5,since=Date.now()-30*day;
-      db.prepare("DELETE FROM events WHERE at<? AND kind<>'admin'").run(Date.now()-90*day);
-      const users=db.prepare(`SELECT u.id,u.name,u.email,u.email_verified,u.newsletter,u.created,u.trial_ends,u.stripe_customer,u.sub_status,u.sub_plan,u.sub_until,COALESCE(u.disabled,0) disabled,u.nudged_at,
+      this.purge();
+      const users=db.prepare(`SELECT u.id,u.name,u.email,u.email_verified,u.newsletter,u.created,u.trial_ends,u.stripe_customer,u.sub_status,u.sub_plan,u.sub_until,COALESCE(u.disabled,0) disabled,u.nudged_at,u.source,u.ref,
         (SELECT COUNT(*) FROM devices d WHERE d.user_id=u.id) devices,(SELECT MAX(received) FROM scans s WHERE s.user_id=u.id AND s.device<>'Import manuel') last_scan,(SELECT COUNT(*) FROM scans s WHERE s.user_id=u.id AND s.device<>'Import manuel') scans,
         (SELECT MAX(received) FROM scans s WHERE s.user_id=u.id AND s.device='Import manuel') last_import,(SELECT COUNT(*) FROM scans s WHERE s.user_id=u.id AND s.device='Import manuel') imports,
         (SELECT MAX(at) FROM events e WHERE e.user_id=u.id) last_seen,(SELECT GROUP_CONCAT(uid) FROM uid_conflicts c WHERE c.user_id=u.id) shared_uid,(SELECT COUNT(*) FROM events e WHERE e.user_id=u.id AND e.at>? AND (e.status>=400 OR e.kind='error')) problems
-        FROM users u ORDER BY u.created DESC`).all(Date.now()-7*day);
+        FROM users u ORDER BY u.created DESC`).all(Date.now()-7*day).map(u=>({...u,internal:!!u.email&&internalEmails.has(u.email.toLowerCase())}));
       const names=Object.fromEntries(users.map(u=>[u.id,u.name]));
       // Internal accounts (admins, test accounts) are left out of every usage figure and error list.
-      const internal=users.filter(u=>u.email&&internalEmails.has(u.email.toLowerCase())).map(u=>u.id);
+      const internal=users.filter(u=>u.internal).map(u=>u.id);
       const outside=internal.length?` AND (user_id IS NULL OR user_id NOT IN (${internal.map(()=>'?').join(',')}))`:'';
-      const visitors=days=>db.prepare(`SELECT COUNT(DISTINCT visitor) n FROM events WHERE at>? AND visitor IS NOT NULL${outside}`).get(Date.now()-days*day,...internal).n;
       // Left out: the browser's detail-less 'Script error.' (a third-party script) and the expected 'confirm your e-mail' trial refusal.
       const errors=db.prepare(`SELECT at,user_id,kind,name,status,detail FROM events WHERE at>? AND (kind='error' OR status>=500 OR (status>=400 AND status NOT IN (401,402,404) AND name NOT LIKE '%/login' AND name NOT LIKE '%/register'))
         AND NOT (kind='error' AND name='Script error.') AND COALESCE(detail,'') NOT LIKE 'Confirmez votre adresse e-mail%'${outside} ORDER BY at DESC LIMIT 200`).all(since,...internal)
@@ -257,13 +280,13 @@ export function openStore(path) {
         return {user:names[s.user_id]??null,user_id:s.user_id,received:s.received,device:s.device,status:report.status,counts:JSON.parse(s.counts),issues,sample:(report.errors??[]).slice(0,3)};
       }).filter(s=>s.issues.length).slice(0,100);
       const usage=db.prepare(`SELECT kind,name,COUNT(*) count,COUNT(DISTINCT user_id) users,COUNT(DISTINCT visitor) visitors,MAX(at) last FROM events WHERE at>? AND kind IN ('click','page','api') AND COALESCE(status,200)<400${outside} GROUP BY kind,name ORDER BY count DESC LIMIT 150`).all(since,...internal);
-      const daily=db.prepare(`SELECT CAST(at/? AS INTEGER) day,COUNT(DISTINCT COALESCE(visitor,'u'||user_id)) visitors,COUNT(DISTINCT user_id) users,COUNT(*) events,SUM(kind='error' OR status>=500) errors FROM events WHERE at>?${outside} GROUP BY day ORDER BY day`).all(day,since,...internal).map(d=>({...d,day:new Date(d.day*day).toISOString().slice(0,10)}));
       const fixes=Object.fromEntries(db.prepare('SELECT sig,fixed_at FROM fixes').all().map(f=>[f.sig,f.fixed_at]));
       const tickets=db.prepare('SELECT t.*,(SELECT COUNT(*) FROM ticket_messages m WHERE m.ticket_id=t.id) messages FROM tickets t ORDER BY (status=\'open\') DESC,updated DESC LIMIT 200').all();
       const audit=db.prepare(`SELECT at,user_id,name,detail FROM events WHERE kind='admin' ORDER BY at DESC LIMIT 200`).all().map(e=>({...e,user:names[e.user_id]??null}));
       const activity=db.prepare('SELECT at,user_id,visitor,ip,kind,name,status,detail FROM events ORDER BY at DESC LIMIT 2000').all().map(e=>({...e,user:names[e.user_id]??null}));
-      return {users,errors,scans,usage,daily,tickets,audit,fixes,activity,visitors:{d7:visitors(7),d30:visitors(30)}};
+      return {users,errors,scans,usage,tickets,audit,fixes,activity};
     },
+    adminStats(internalEmails,days) { return adminStats(db,{days,internal:db.prepare('SELECT id,email FROM users WHERE email IS NOT NULL').all().filter(u=>internalEmails.has(u.email.toLowerCase())).map(u=>u.id)}); },
     revoke(user,id) { db.prepare('DELETE FROM devices WHERE id=? AND user_id=?').run(id,user.id); },
     account(user) {
       const row=db.prepare('SELECT data FROM accounts WHERE user_id=?').get(user.id);

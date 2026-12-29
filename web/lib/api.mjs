@@ -11,6 +11,9 @@ import { suspect } from '../components/activity.mjs';
 import { createYoutube } from './youtube.mjs';
 import { createInstagram } from './instagram.mjs';
 import { createX } from './x.mjs';
+import { createSearchConsole } from './searchconsole.mjs';
+import { createMcp } from './mcp.mjs';
+import { cleanPage, sourceOf, vitalLimits } from './stats.mjs';
 import { newSecret, check as checkTotp, uri as totpUri } from './totp.mjs';
 
 const networks=['x','youtube','instagram','tiktok','discord','reddit','autre'];
@@ -32,8 +35,8 @@ export function createApi({dbPath=resolve('data/tracker.sqlite'),publicUrl='',do
   mkdirSync(dirname(dbPath),{recursive:true,mode:0o700});
   const store=openStore(dbPath),rates=new Map(),secure=publicOrigin?.startsWith('https:');
   // Connected social accounts shown on /market (read-only stats), keyed by the name used in their routes.
-  const socials={youtube:createYoutube({store,...google}),instagram:createInstagram({store,...meta}),x:createX({store,...twitter})};
-  const socialSetup={youtube:'GOOGLE_CLIENT_ID et GOOGLE_CLIENT_SECRET',instagram:'INSTAGRAM_APP_ID et INSTAGRAM_APP_SECRET',x:'X_CLIENT_ID et X_CLIENT_SECRET'};
+  const socials={youtube:createYoutube({store,...google}),instagram:createInstagram({store,...meta}),x:createX({store,...twitter}),search:createSearchConsole({store,...(publicOrigin&&{host:new URL(publicOrigin).hostname}),...google})};
+  const socialSetup={youtube:'GOOGLE_CLIENT_ID et GOOGLE_CLIENT_SECRET',instagram:'INSTAGRAM_APP_ID et INSTAGRAM_APP_SECRET',x:'X_CLIENT_ID et X_CLIENT_SECRET',search:'GOOGLE_CLIENT_ID et GOOGLE_CLIENT_SECRET'};
   const json=(status,body,headers={})=>Response.json(body,{status,headers:{...securityHeaders,'Cache-Control':'no-store',...headers}});
   // Without a Stripe key (self-hosting, tests) every account has full access.
   async function refreshBilling(userId,subscriptionId) {
@@ -68,6 +71,7 @@ export function createApi({dbPath=resolve('data/tracker.sqlite'),publicUrl='',do
   const marketers=new Set([...admins,...marketingEmails.split(',').map(x=>x.trim().toLowerCase()).filter(Boolean)]);
   const isMarketer=u=>{if(!u)return false;const p=store.profile(u.id);return p.emailVerified&&marketers.has(p.email);};
   const isAdmin=u=>{if(!u||!admins.size)return false;const p=store.profile(u.id);return p.emailVerified&&admins.has(p.email);};
+  const mcp=createMcp({overview:()=>store.adminOverview(internal),stats:days=>store.adminStats(internal,days),search:()=>socials.search.stats()});
   const cookie=(token,remove=false)=>`gt_session=${token}; HttpOnly; SameSite=Strict; Path=/; Max-Age=${remove?0:604800}${secure?'; Secure':''}`;
   async function route(request,ctx) {
     try {
@@ -76,7 +80,7 @@ export function createApi({dbPath=resolve('data/tracker.sqlite'),publicUrl='',do
       const origin=publicOrigin??`http://${host}`,requestOrigin=request.headers.get('origin');
       if(method==='POST'||method==='DELETE') {
         if(requestOrigin && requestOrigin!==origin)throw new Problem('Origine de requête refusée.',403);
-        if(!['/api/device/pair','/api/device/login','/api/sync'].includes(path) && requestOrigin!==origin)throw new Problem('Origine de requête requise.',403);
+        if(!['/api/device/pair','/api/device/login','/api/sync','/api/mcp'].includes(path) && requestOrigin!==origin)throw new Problem('Origine de requête requise.',403);
       }
       const session=(request.headers.get('cookie')??'').split(';').map(x=>x.trim()).find(x=>x.startsWith('gt_session='))?.slice(11);
       const user=store.user(session);ctx.userId=user?.id;
@@ -103,7 +107,7 @@ export function createApi({dbPath=resolve('data/tracker.sqlite'),publicUrl='',do
         if(path==='/api/register')need(input.terms===true,'Acceptez les conditions d’utilisation pour créer un compte.');
         if(path==='/api/register'&&admins.has(String(input.email??'').trim().toLowerCase()))store.releaseEmail(input.email);
         const account=path==='/api/register'?store.register(input.name,input.password,input.email,input.newsletter):store.login(input.name,input.password);
-        ctx.userId=account.id;if(path==='/api/register'){store.acceptTerms(account.id);const ref=(request.headers.get('cookie')??'').match(/(?:^|;\s*)gt_ref=([a-z0-9-]{2,40})/)?.[1];if(ref)store.setRef(account.id,ref);}
+        ctx.userId=account.id;if(path==='/api/register'){store.acceptTerms(account.id);const ref=(request.headers.get('cookie')??'').match(/(?:^|;\s*)gt_ref=([a-z0-9-]{2,40})/)?.[1];if(ref)store.setRef(account.id,ref);store.setSource(account.id,visitor);}
         if(path==='/api/register')await sendVerification(account,store.profile(account.id).email,origin,true);
         return json(200,{user:{name:account.name}},{'Set-Cookie':cookie(store.session(account))});
       }
@@ -247,6 +251,13 @@ export function createApi({dbPath=resolve('data/tracker.sqlite'),publicUrl='',do
       if(method==='POST' && path==='/api/events') {
         const input=await body();limit('events:'+(user?.id??who),300);
         need(Array.isArray(input.events)&&input.events.length<=50,'Événements invalides.');
+        const agent=request.headers.get('user-agent')??'',device=/Mobi|Android|iPhone|iPad/i.test(agent)?'mobile':'ordinateur';
+        // Arrivals and speed measures: audience figures without robots, staff or test accounts.
+        if(!bots.test(agent)&&!(user&&internal.has(store.profile(user.id).email)))for(const e of input.events){
+          const page=cleanPage(e?.name);if(!page||/^\/(admin|market)(\/|$)/.test(page))continue;
+          if(e.kind==='entry'){const source=sourceOf(e.detail);if(source)store.visit(visitor,source,page,device);}
+          else if(e.kind==='vital'&&Object.hasOwn(vitalLimits,e.metric)&&Number.isFinite(e.value)&&e.value>=0&&e.value<6e5)store.vital(page,e.metric,e.value,device);
+        }
         for(const e of input.events)if(['click','page','error'].includes(e?.kind)&&typeof e.name==='string'&&e.name){const detail=typeof e.detail==='string'?e.detail:null;store.record(user?.id,e.kind,e.name,null,detail,visitor,suspect({kind:e.kind,name:e.name,detail})?ip:null);}
         return json(200,{ok:true});
       }
@@ -292,14 +303,14 @@ export function createApi({dbPath=resolve('data/tracker.sqlite'),publicUrl='',do
         return new Response(null,{status:302,headers:{Location:to.href,'Cache-Control':'no-store','Referrer-Policy':'no-referrer','Set-Cookie':`gt_ref=${slug}; Path=/; Max-Age=2592000; SameSite=Lax${secure?'; Secure':''}`}});
       }
       const redirect=to=>new Response(null,{status:302,headers:{Location:to,'Cache-Control':'no-store'}});
-      const social=path.match(/^\/api\/market\/(youtube|instagram|x)\/(connect|callback|disconnect)$/);
+      const social=path.match(/^\/api\/market\/(youtube|instagram|x|search)\/(connect|callback|disconnect)$/);
       if(method==='GET'&&social?.[2]==='callback') {
-        const [,name]=social,params=new URL(request.url).searchParams;
+        const [,name]=social,params=new URL(request.url).searchParams,page=origin+(name==='search'?'/admin':'/market');
         try {
           if(params.get('error'))throw new Error('Connexion annulée.');
           const by=await socials[name].finish(params.get('code')??'',params.get('state')??'',origin+'/api/market/'+name+'/callback');
-          store.record(by,'admin',name+':connect',null,null);return redirect(origin+'/market?'+name+'=ok');
-        }catch(error){console.error('['+name+']',error.message);return redirect(origin+'/market?'+name+'='+encodeURIComponent(error.message));}
+          store.record(by,'admin',name+':connect',null,null);return redirect(page+'?'+name+'=ok');
+        }catch(error){console.error('['+name+']',error.message);return redirect(page+'?'+name+'='+encodeURIComponent(error.message));}
       }
       if(path==='/api/market'||path.startsWith('/api/market/')) {
         const u=requireUser();if(!isMarketer(u))throw new Problem('Accès réservé à l’équipe marketing.',403);
@@ -326,6 +337,16 @@ export function createApi({dbPath=resolve('data/tracker.sqlite'),publicUrl='',do
         }
         throw new Problem('Route introuvable.',404);
       }
+      // Read-only MCP: a key created in the panel (behind the two-factor code), whose owner must still be an administrator.
+      if(path==='/api/mcp') {
+        if(method!=='POST')return json(405,{error:'Méthode non autorisée.'},{Allow:'POST'});
+        limit('mcp:'+who,300);
+        const bearer=request.headers.get('authorization')??'',owner=store.adminKeyUser(bearer.startsWith('Bearer ')?bearer.slice(7):null);
+        if(!owner||!isAdmin(owner))return json(401,{error:'Clé d’accès invalide, expirée ou révoquée.'},{'WWW-Authenticate':'Bearer'});
+        ctx.userId=owner.id;
+        const message=await body(),answer=await mcp(message);if(message?.method==='tools/call')ctx.note='Outil : '+String(message.params?.name).slice(0,40);
+        return answer?json(200,answer):new Response(null,{status:202,headers:securityHeaders});
+      }
       if(path==='/api/admin'||path.startsWith('/api/admin/')) {
         const u=requireUser();if(!isAdmin(u))throw new Problem('Accès réservé à l’administration.',403);
         const locked=await secondFactor(u,'/api/admin');if(locked)return locked;
@@ -337,7 +358,8 @@ export function createApi({dbPath=resolve('data/tracker.sqlite'),publicUrl='',do
             for(const status of bad)for(const s of (await stripe('GET','subscriptions',{status,limit:100})).data){const id=s.metadata?.user_id;if(id&&store.billing(id)){store.setBilling(id,subscriptionState(s));seen.add(id);}}
             for(const row of store.db.prepare(`SELECT id,stripe_subscription FROM users WHERE sub_status IN ('past_due','unpaid','incomplete')`).all())if(!seen.has(row.id))await refreshBilling(row.id,row.stripe_subscription);
           }catch(error){stripeError=error.message;}
-          return json(200,{...store.adminOverview(internal),stripe:!!stripe,stripeError,mail:!!mailer});
+          const asked=Number(new URL(request.url).searchParams.get('days')),days=[7,30,90].includes(asked)?asked:30;
+          return json(200,{...store.adminOverview(internal),stats:store.adminStats(internal,days),search:await socials.search.stats(),keys:store.adminKeys(),origin,stripe:!!stripe,stripeError,mail:!!mailer});
         }
         const [,,,kind,id]=path.split('/'),target=decodeURIComponent(id??'');
         // Audit trail of every admin write (kept past the 90-day event purge).
@@ -350,6 +372,9 @@ export function createApi({dbPath=resolve('data/tracker.sqlite'),publicUrl='',do
           if(input.status!==undefined){store.setTicketStatus(target,input.status);audit('ticket:'+input.status,target);}
           return json(200,store.ticket(target));
         }
+        // The key is shown once; only its hash is stored.
+        if(kind==='keys'&&!id&&method==='POST'){const input=await body(),key=store.addAdminKey(u.id,input.name);audit('key:create',input.name.trim());return json(200,{key});}
+        if(kind==='keys'&&id&&method==='DELETE'){if(!store.dropAdminKey(target))throw new Problem('Clé introuvable.',404);audit('key:revoke',target);return json(200,{ok:true});}
         // Mark an error group as fixed (or reopen it). A fixed group that happens again shows as « réapparue ».
         if(kind==='errors'&&method==='POST') {
           const input=await body();need(typeof input.sig==='string'&&input.sig.length<=700,'Erreur introuvable.');
@@ -388,8 +413,8 @@ export function createApi({dbPath=resolve('data/tracker.sqlite'),publicUrl='',do
   async function handle(request) {
     const ctx={},response=await route(request,ctx),{pathname}=new URL(request.url);
     // Admin reads are not logged when they succeed, but every refused attempt on them is.
-    if(pathname!=='/api/events'&&(!pathname.startsWith('/api/admin')||response.status>=400)&&(request.method!=='GET'||response.status>=400))
-      try{const name=request.method+' '+pathname.replace(/\/[A-Za-z0-9_-]{20,}/g,'/:id'),detail=ctx.attempt!=null&&response.status>=400?`Pseudo « ${ctx.attempt} » : ${ctx.error}`:ctx.error;
+    if(pathname!=='/api/events'&&response.status!==405&&(!pathname.startsWith('/api/admin')||response.status>=400)&&(request.method!=='GET'||response.status>=400))
+      try{const name=request.method+' '+pathname.replace(/\/[A-Za-z0-9_-]{20,}/g,'/:id'),detail=ctx.attempt!=null&&response.status>=400?`Pseudo « ${ctx.attempt} » : ${ctx.error}`:ctx.error??ctx.note;
         store.record(ctx.userId,'api',name,response.status,detail,ctx.visitor,suspect({kind:'api',name,status:response.status,detail})?clientIp(request):null);}catch(error){console.error('[events]',error.message);}
     return response;
   }
@@ -422,7 +447,7 @@ export function getApi() {
   if(!globalThis[key]){
     globalThis[key]=createApi({dbPath:prepareDatabase(),publicUrl:process.env.PUBLIC_URL??'',download:process.env.DOWNLOAD_PATH??undefined});
     // ponytail: in-process timer, fine for one server; move to a cron if the site ever runs on several.
-    const run=()=>{globalThis[key].sendRenewalReminders().catch(error=>console.error('[renewal]',error.message));globalThis[key].sendInactiveNudges().catch(error=>console.error('[nudge]',error.message));globalThis[key].keepSocialsAlive().catch(error=>console.error('[instagram] refresh',error.message));};
+    const run=()=>{try{globalThis[key].store.purge();}catch(error){console.error('[purge]',error.message);}globalThis[key].sendRenewalReminders().catch(error=>console.error('[renewal]',error.message));globalThis[key].sendInactiveNudges().catch(error=>console.error('[nudge]',error.message));globalThis[key].keepSocialsAlive().catch(error=>console.error('[instagram] refresh',error.message));};
     setTimeout(run,60e3).unref();setInterval(run,6*36e5).unref();
   }
   return globalThis[key];
