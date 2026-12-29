@@ -37,6 +37,7 @@ button.badge{cursor:pointer;min-height:28px}
 .stack{display:grid;gap:18px}
 .card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:20px 22px;min-width:0;box-shadow:var(--shadow,none)}
 .card h2{font-size:17px;margin:0 0 10px}
+.card h3{font-size:15px;margin:24px 0 6px}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
 .kpi{display:grid;gap:2px;text-align:left;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px 18px;color:var(--text);font:inherit}
 .kpi:disabled{opacity:1;cursor:default}.kpi:not(:disabled){cursor:pointer}.kpi:not(:disabled):hover{border-color:var(--gold)}
@@ -94,7 +95,7 @@ button.badge{cursor:pointer;min-height:28px}
 .ticketList button[aria-current=true]{border-color:var(--gold);background:var(--input,#0d1727)}
 .ticketList small{color:var(--muted);font-size:12px}
 .ticketList .badge{margin-left:0;justify-self:start}
-.threadHead{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:flex-start}
+.threadHead{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:baseline}
 @media(max-width:800px){.sideLinks{display:none}.adminShell{padding:20px 16px 40px}.supportLayout{grid-template-columns:1fr}.row{grid-template-columns:1fr}.menu>div{right:auto;left:0}}
 .fields label{display:grid;gap:4px}.fields label input,.fields label select,.fields label small{font-weight:400}.fields label small{color:var(--muted)}
 /* Admin figures */
@@ -125,5 +126,5 @@ button.badge{cursor:pointer;min-height:28px}
 .keyBox code{display:block;padding:10px;overflow-wrap:anywhere;user-select:all}
 .keyForm{display:flex;gap:10px;flex-wrap:wrap;align-items:end}.keyForm label{display:grid;gap:6px;font-size:13px;font-weight:600}
 @media(max-width:1000px){.grid2{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:700px){.adminSide nav{grid-template-columns:repeat(4,minmax(0,1fr))}.cards{min-width:0}.cards thead{display:none}.cards tr{display:grid;gap:8px;padding:14px 0;border-bottom:1px solid var(--line,#29364b)}.cards td{padding:0;border:0}.cards td[data-label]{display:grid;grid-template-columns:110px minmax(0,1fr);gap:8px}.cards td[data-label]::before{content:attr(data-label);color:var(--muted);font-size:12px}.cards td[data-label]>*{grid-column:2;justify-self:start}
-.navButton{position:relative;text-align:center;justify-content:flex-start}.navButton .count{position:absolute;top:4px;right:8px;margin:0}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.segmented{overflow-x:auto;max-width:100%}.segmented button{white-space:nowrap;padding:0 12px;min-height:44px}.card{padding:16px}}
+@media(max-width:700px){.adminSide .navButton{font-size:11px;justify-content:center}.cards{min-width:0}.cards thead{display:none}.cards tr{display:grid;gap:8px;padding:14px 0;border-bottom:1px solid var(--line,#29364b)}.cards td{padding:0;border:0}.cards td[data-label]{display:grid;grid-template-columns:110px minmax(0,1fr);gap:8px}.cards td[data-label]::before{content:attr(data-label);color:var(--muted);font-size:12px}.cards td[data-label]>*{grid-column:2;justify-self:start}
+.navButton{position:relative}.navButton .count{position:absolute;top:4px;right:8px;margin:0}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.segmented{overflow-x:auto;max-width:100%}.segmented button{white-space:nowrap;padding:0 12px;min-height:44px}.card{padding:16px}}
