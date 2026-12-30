@@ -379,16 +379,16 @@ details.adv{margin-top:14px}details.adv summary{cursor:pointer;color:var(--dim);
 .toast .errs{margin:12px 0 0;padding:10px 12px;max-height:150px;overflow:auto;border-radius:12px;background:rgba(3,7,16,.55);border:1px solid rgba(255,255,255,.07);font:12px/1.65 var(--mono);color:var(--muted);list-style:none;user-select:text}
 .toast .errs li::before{content:"• ";color:var(--gold)}
 .toast .tr{display:flex;gap:8px;justify-content:flex-end;margin-top:12px}
-.help{width:min(680px,calc(100vw - 32px));max-height:calc(100vh - 32px);overflow:auto;padding:22px 24px;border-radius:22px;color:inherit;background:#101a2c;border:0;box-shadow:0 0 0 1px rgba(255,155,155,.6),0 24px 60px -20px rgba(0,0,0,.8)}
-.help .ask{margin-top:14px;padding:14px 16px;border-radius:15px;background:rgba(231,191,124,.08);border:1px solid rgba(231,191,124,.4)}.help .ask p{margin:4px 0 12px}
-.help h3{margin:16px 0 6px;font:600 15px var(--display)}.help ul{margin:0;padding-left:18px;color:var(--muted);font-size:13px;line-height:1.6}
+.dlg{width:min(680px,calc(100vw - 32px));max-height:calc(100vh - 32px);overflow:auto;padding:22px 24px;border-radius:22px;color:inherit;background:#101a2c;border:0;box-shadow:0 0 0 1px rgba(255,155,155,.6),0 24px 60px -20px rgba(0,0,0,.8)}
+.dlg .ask{margin-top:14px;padding:14px 16px;border-radius:15px;background:rgba(231,191,124,.08);border:1px solid rgba(231,191,124,.4)}.dlg .ask p{margin:4px 0 12px}
+.dlg h3{margin:16px 0 6px;font:600 15px var(--display)}.dlg ul{margin:0;padding-left:18px;color:var(--muted);font-size:13px;line-height:1.6}
 #news{box-shadow:0 0 0 1px rgba(126,215,189,.45),0 24px 60px -20px rgba(0,0,0,.8)}
 button.ver{background:none;border:0;padding:4px 0;color:inherit;cursor:pointer;text-align:left;text-decoration:underline;text-underline-offset:3px;text-decoration-color:rgba(255,255,255,.25)}button.ver:hover{color:var(--gold)}
-.help::backdrop{background:rgba(3,7,16,.7)}
+.dlg::backdrop{background:rgba(3,7,16,.7)}
 /* Points à vérifier, pas déjà validés : case vide, « ! » sur ce qui cloche. */
-.help .tick svg{display:none}.help .chk:not(.warn) .tick{background:none;border-color:rgba(255,255,255,.3)}.help .chk.warn .tick::after{content:"!";font-weight:700}
-.help h2{margin:0 0 6px;font:600 20px var(--display)}.help p{margin:0 0 12px;color:var(--muted);font-size:13px}
-.help .tr{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;margin-top:16px}
+.dlg .tick svg{display:none}.dlg .chk:not(.warn) .tick{background:none;border-color:rgba(255,255,255,.3)}.dlg .chk.warn .tick::after{content:"!";font-weight:700}
+.dlg h2{margin:0 0 6px;font:600 20px var(--display)}.dlg p{margin:0 0 12px;color:var(--muted);font-size:13px}
+.dlg .tr{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;margin-top:16px}
 
 /* ---------- Transition douce ---------- */
 .cine{position:fixed;inset:0;z-index:80;background:rgba(5,9,18,.55);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);opacity:0;animation:cinein .22s var(--ease) forwards;pointer-events:none}
@@ -686,8 +686,8 @@ button.ver{background:none;border:0;padding:4px 0;color:inherit;cursor:pointer;t
 </div>
 
 <div class="toast glass" id="toast" role="status" hidden></div>
-<dialog class="help glass" id="scanHelp" aria-labelledby="scanHelpTitle"></dialog>
-<dialog class="help glass" id="news" aria-labelledby="newsTitle"></dialog>
+<dialog class="dlg glass" id="scanHelp" aria-labelledby="scanHelpTitle"></dialog>
+<dialog class="dlg glass" id="news" aria-labelledby="newsTitle"></dialog>
 <div class="tour" id="tour" hidden><div class="spot" id="tourSpot"></div><div class="tip glass" id="tourTip"><div class="eyebrow" id="tourK"></div><h3 id="tourT"></h3><p id="tourP"></p><div class="row"><button class="btn ghost" id="tourEnd"></button><span class="row"><button class="btn" id="tourPrev"></button><button class="btn primary" id="tourNext"></button></span></div></div></div>
 <script>
 (function(){
@@ -979,8 +979,8 @@ $("#capturePill").onclick=()=>{const c=S.capture||{};
 
 // ---------- Version et nouveautés ----------
 const NEWS=[
-  ["1.0.4",["Après un scan difficile, vous pouvez en refaire un et l’envoyer au support, avec votre accord, pour nous aider à corriger la lecture.","Fenêtre des nouveautés, et version disponible affichée en bas du menu."],
-    ["After a difficult scan, you can run another one and send it to support, if you agree, to help us fix the reading.","What’s new window, and available version shown at the bottom of the menu."]],
+  ["1.0.4",["Après un scan difficile, vous pouvez en refaire un et l’envoyer au support, avec votre accord, pour nous aider à corriger la lecture.","Fenêtre des nouveautés, et version disponible affichée en bas du menu.","Correction : les textes d’explication ne débordent plus dans de grands cadres."],
+    ["After a difficult scan, you can run another one and send it to support, if you agree, to help us fix the reading.","What’s new window, and available version shown at the bottom of the menu.","Fix: help texts no longer overflow in large frames."]],
   ["1.0.3",["Mise à jour de Kamera en un clic.","Rappel des réglages à vérifier après un scan avec beaucoup d’erreurs."],["One-click Kamera updates.","Reminder of the settings to check after a scan with many errors."]],
   ["1.0.2",["Genshin 7.3 : ajout d’Anastasya et de Danica, de 3 armes, de 2 sets d’artéfacts et de 6 matériaux."],["Genshin 7.3: Anastasya and Danica, 3 weapons, 2 artifact sets and 6 materials added."]]];
 let newsShown=false;

@@ -11,6 +11,7 @@ Format libre, du plus récent au plus ancien. Le détail des versions antérieur
 
 ### Kamera
 - Après un scan avec beaucoup d'erreurs, le joueur peut accepter d'en refaire un et de l'envoyer au support : toutes les images lues et les journaux, 5 Go au maximum, sans l'écran du profil. L'envoi se fait en arrière-plan, peut être annulé et reprend là où il s'était arrêté.
+- Correction de la 1.0.3 : les textes d'explication ne s'affichent plus dans de grands cadres qui débordent.
 - Fenêtre « Nouveautés », affichée une fois après chaque mise à jour et depuis le numéro de version en bas du menu. Elle indique aussi si une version plus récente existe et ce qu'elle apporte.
 
 ### Site
