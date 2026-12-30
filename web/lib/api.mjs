@@ -3,7 +3,7 @@ import { mkdirSync, createReadStream } from 'node:fs';
 import { Readable } from 'node:stream';
 import { dirname, resolve, join } from 'node:path';
 import { prepareDatabase } from './storage.mjs';
-import { need, reviewScan } from './scan.mjs';
+import { need } from './scan.mjs';
 import { createMailer, mails } from './mail.mjs';
 import { openStore, Problem, secret } from '../store.mjs';
 import { plans } from './plans.mjs';
@@ -445,35 +445,12 @@ export function createApi({dbPath=resolve('data/tracker.sqlite'),publicUrl='',do
     }catch(error){console.error('[nudge]',error.message);}
     return sent;
   }
-  // One-off (30/12/2026): the two players whose scans failed that day before the help mail existed. To remove once sent.
-  async function sendMissedScanHelp(sender=process.env.MAIL_FROM??process.env.SMTP_USER??'') {
-    if(!mailer)return 0;
-    const byUser=new Map();
-    for(const s of store.db.prepare("SELECT user_id,scan_id,report,counts,applied FROM scans WHERE received>='2026-12-30T00:00' AND received<'2026-12-30T12:20' AND device<>'Import manuel' ORDER BY received").all()){
-      const counts=JSON.parse(s.counts),report=JSON.parse(s.report);
-      byUser.set(s.user_id,[...(byUser.get(s.user_id)??[]),{id:s.scan_id,counts,errors:report.errorCount,many:reviewScan(report,counts,JSON.parse(s.applied)).manyErrors}]);
-    }
-    const due=[...byUser].filter(([,scans])=>scans.some(s=>s.many));
-    if(due.length!==2||!sender.includes('noreply@genshin-tracker.com')){console.error('[scan-help] envoi unique annulé :',due.length,'compte(s), expéditeur',sender);return 0;}
-    let sent=0;
-    for(const [userId,scans] of due){
-      const bad=scans.findLast(s=>s.many),last=scans.at(-1),better=bad!==last;
-      if(better&&(scans.length!==2||bad.counts.weapons!==0)){console.error('[scan-help] envoi unique : cas imprévu, rien envoyé');continue;}
-      const row=store.scanHelpDue(userId,bad.id);if(!row)continue; // claims the monthly mail, so a restart cannot send twice
-      await sendMail(row.email,mails.scanHelp(row.name,row.errors,row.resolution,(publicOrigin??'https://genshin-tracker.com')+'/sync',better?{
-        intro:`Votre premier scan Kamera d’aujourd’hui a rencontré beaucoup d’erreurs de lecture (${bad.errors}) et aucune arme n’a été lue. Le deuxième s’est mieux passé (${last.errors} erreurs), mais une partie de votre inventaire peut encore manquer sur votre carnet.`,
-        stats:[[bad.errors,'erreurs au 1er scan'],[last.errors,'erreurs au 2e scan']]}:{}));sent++;
-    }
-    console.info('[scan-help] envoi unique :',sent,'message(s), expéditeur',sender);
-    return sent;
-  }
-  return {handle,store,sendMissedScanHelp,sendRenewalReminders,sendInactiveNudges,keepSocialsAlive:()=>socials.instagram.keepAlive(),close:()=>store.close()};
+  return {handle,store,sendRenewalReminders,sendInactiveNudges,keepSocialsAlive:()=>socials.instagram.keepAlive(),close:()=>store.close()};
 }
 const key=Symbol.for('genshin.api');
 export function getApi() {
   if(!globalThis[key]){
     globalThis[key]=createApi({dbPath:prepareDatabase(),publicUrl:process.env.PUBLIC_URL??'',download:process.env.DOWNLOAD_PATH??undefined});
-    globalThis[key].sendMissedScanHelp().catch(error=>console.error('[scan-help]',error.message));
     // ponytail: in-process timer, fine for one server; move to a cron if the site ever runs on several.
     const run=()=>{try{globalThis[key].store.purge();}catch(error){console.error('[purge]',error.message);}globalThis[key].sendRenewalReminders().catch(error=>console.error('[renewal]',error.message));globalThis[key].sendInactiveNudges().catch(error=>console.error('[nudge]',error.message));globalThis[key].keepSocialsAlive().catch(error=>console.error('[instagram] refresh',error.message));};
     setTimeout(run,60e3).unref();setInterval(run,6*36e5).unref();

@@ -60,14 +60,14 @@ export const mails={
     html:layout({title:'Il vous reste une étape',link,cta:'Ouvrir le guide « Bien démarrer »',
       intro:[`Bonjour ${esc(name)},`,'Votre compte Genshin Tracker est prêt, mais il est encore vide : il ne connaît pas encore vos personnages.','Le guide <strong>« Bien démarrer »</strong> vous accompagne pas à pas : relier votre PC, lancer un premier scan, et vos personnages, armes et artefacts apparaissent tout seuls.'],
       note:'Une question ou un blocage ? Écrivez-nous depuis la page Aide et contact. C’est le seul rappel que nous vous enverrons.'})}),
-  // intro and stats can be replaced when the figures of the last scan do not tell the whole story.
-  scanHelp:(name,errors,resolution,link,{intro=`Votre dernier scan Kamera a rencontré beaucoup d’erreurs de lecture (${errors}). Une partie de votre inventaire peut manquer sur votre carnet.`,stats=[[errors,'erreurs de lecture au dernier scan']]}={})=>{
+  scanHelp:(name,errors,resolution,link)=>{
+    const intro=`Votre dernier scan Kamera a rencontré beaucoup d’erreurs de lecture (${errors}). Une partie de votre inventaire peut manquer sur votre carnet.`;
     const steps=[['Genshin en 1920 × 1080','Format 16:9.'+(resolution&&resolution!=='1920x1080'?` Votre dernier scan : ${resolution.replace('x',' × ')}.`:'')],['HDR désactivé','Coupez le HDR de Windows et les filtres d’écran.'],['La même langue des deux côtés','Français ou anglais, dans Genshin et dans les options de Kamera.'],['Genshin au premier plan','Aucune fenêtre par-dessus, et ne touchez ni la souris ni le clavier pendant le scan.'],['Ça bloque encore ?','Choisissez la vitesse « Lent » dans les options de Kamera.']];
     const fix='Le plus souvent, cela vient des réglages du jeu. Vérifiez ces points, puis relancez un scan';
     const note='Toujours des erreurs ? Dans Kamera, utilisez « Signaler un bug », ou écrivez-nous depuis la page Aide et contact. Nous n’envoyons pas ce message plus d’une fois par mois.';
     return {subject:'Votre scan Genshin a eu beaucoup d’erreurs de lecture',replyTo:'contact@genshin-tracker.com',
       text:`Bonjour ${name},\n\n${intro}\n\n${fix} :\n${steps.map(([head,detail])=>`- ${head} : ${detail}`).join('\n')}\n\nLe détail de vos scans : ${link}\n\n${note}${sign}`,
-      html:layout({badge:'Scan à vérifier',title:'Votre scan a eu beaucoup d’erreurs',stats,steps,link,cta:'Voir le détail du scan',intro:[`Bonjour ${esc(name)},`,esc(intro),esc(fix)+'.'],note})};
+      html:layout({badge:'Scan à vérifier',title:'Votre scan a eu beaucoup d’erreurs',stats:[[errors,'erreurs de lecture au dernier scan']],steps,link,cta:'Voir le détail du scan',intro:[`Bonjour ${esc(name)},`,esc(intro),esc(fix)+'.'],note})};
   },
   reply:(name,subject,body,link)=>({subject:'Re : '+subject,text:`Bonjour ${name},\n\nVoici la réponse à votre demande « ${subject} » :\n\n${body}\n\nPour répondre, ouvrez la page Aide et contact en étant connecté : ${link}\nSans compte, écrivez à contact@genshin-tracker.com.${sign}`})
 };
