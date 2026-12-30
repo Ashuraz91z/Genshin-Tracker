@@ -26,7 +26,7 @@ namespace InventoryKamera
         private bool connectionEditing;
         private WebView2 web;
         private UpdateInfo update;
-        private bool updateChecked, updating;
+        private bool updateChecked, updating, reporting;
         private Timer webTimer;
         private string lastWebState;
 
@@ -171,17 +171,7 @@ namespace InventoryKamera
                 case "gameProcess": updateExecutablesToolStripMenuItem_Click(this, EventArgs.Empty); break;
                 case "referential": DatabaseUpdateMenuItem_Click(this, EventArgs.Empty); break;
                 case "openUpdate": InstallUpdate(); break;
-                case "reportBug":
-                    try
-                    {
-                        string zip = Diagnostics.CreateBugReport(ErrorLog_TextBox.Text, out string help);
-                        Process.Start(new ProcessStartInfo("explorer.exe", "/select,\"" + zip + "\"") { UseShellExecute = true });
-                        OpenExternal(help);
-                        Notice("ok", "Rapport prêt sur le Bureau", "Le site s’ouvre : décrivez le problème et joignez ce fichier ZIP au formulaire. Pseudo, UID et noms du PC y sont masqués ; relisez-le avant de l’envoyer.");
-                    }
-                    catch (Exception error) when (error is IOException || error is UnauthorizedAccessException || error is InvalidOperationException)
-                    { Notice("bad", "Rapport impossible", error.Message); }
-                    break;
+                case "reportBug": ReportBug(); break;
                 case "signOut":
                     if (running || connectionBusy) { UserInterface.Trace("Attendez la fin du scan ou de la connexion avant de vous déconnecter."); break; }
                     ClientSync.SignOut();
@@ -191,6 +181,35 @@ namespace InventoryKamera
                     break;
                 default: if (id != null && webButtons.TryGetValue(id, out var button)) Press(button); break;
             }
+        }
+
+        private async void ReportBug()
+        {
+            if (reporting) return;
+            if (running) { Notice("bad", "Scan en cours", "Attendez la fin du scan, ou arrêtez-le avec Entrée, puis signalez le bug : ses photos seront dans le rapport."); return; }
+            reporting = true;
+            try
+            {
+                Notice("ok", "Préparation du rapport", "Kamera rassemble les journaux et les photos du dernier scan. Cela peut prendre quelques minutes.");
+                string journal = ErrorLog_TextBox.Text;
+                int captures = 0;
+                string zip = await System.Threading.Tasks.Task.Run(() => Diagnostics.CreateBugReport(journal, out captures));
+                if (IsDisposed) return;
+                long size = new FileInfo(zip).Length;
+                Process.Start(new ProcessStartInfo("explorer.exe", "/select,\"" + zip + "\"") { UseShellExecute = true });
+                OpenExternal(ClientSync.SiteUrl + "/aide?kamera=" + Diagnostics.CurrentVersion + "#contact");
+                Notice("ok", "Rapport prêt sur le Bureau", (captures == 0
+                    ? "Il ne contient aucune photo : pour en ajouter, activez « Garder les captures » dans Options et refaites un scan. "
+                    : captures + " photo(s) incluse(s), " + Math.Max(1, size / (1024 * 1024)) + " Mo. Votre pseudo, votre UID ou vos moras peuvent apparaître sur certaines. ")
+                    + "Joignez ce fichier ZIP au formulaire du site" + (size > 10 * 1024 * 1024 ? ", après vous être connecté à votre compte (obligatoire au-delà de 10 Mo)." : ".")
+                    + " Dans les journaux, pseudo, UID et noms du PC sont masqués.");
+            }
+            catch (Exception error)
+            {
+                Logger.Error(error, "Rapport de bug impossible");
+                Notice("bad", "Rapport impossible", error.Message);
+            }
+            finally { reporting = false; }
         }
 
         private async void InstallUpdate()

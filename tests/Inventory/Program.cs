@@ -135,6 +135,7 @@ try
     if(CaptureUpload.Pack(C("logging"),C("all.zip"),began,texts,CaptureLimit(100),free)!=2)throw new Exception("The diagnostic must hold this scan's captures only, without the profile.");
     using(var archive=System.IO.Compression.ZipFile.OpenRead(C("all.zip")))
         if(archive.GetEntry("infos.txt")==null||archive.GetEntry("weapons/weapon1/card.png")?.Length!=3000||archive.Entries.Count!=3)throw new Exception("Unexpected diagnostic content.");
+    if(CaptureUpload.Pack(C("logging"),C("report.zip"),DateTime.MinValue,texts,CaptureLimit(100),free)!=3)throw new Exception("A bug report must hold every capture kept, without the profile.");
     if(CaptureUpload.Pack(C("logging"),C("cut.zip"),began,texts,1024*1024+3000,free)!=1)throw new Exception("The size limit was ignored.");
     using(var archive=System.IO.Compression.ZipFile.OpenRead(C("cut.zip")))if(archive.GetEntry("ocr-errors/weapon-1/card.png")==null)throw new Exception("Failed pieces must come first.");
     try{CaptureUpload.Pack(C("logging"),C("full.zip"),began,texts,CaptureLimit(100),10);throw new Exception("A full disk was ignored.");}catch(System.IO.IOException){}

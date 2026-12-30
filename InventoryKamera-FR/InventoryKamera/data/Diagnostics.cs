@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
-using System.IO.Compression;
 using System.Net;
 using System.Net.Http;
 using System.Reflection;
@@ -89,13 +88,12 @@ namespace InventoryKamera
             return texts;
         }
 
-        internal static string CreateBugReport(string journal, out string helpUrl)
+        // Texts plus the captures still in the logging folder (last scan, and failed reads of earlier ones). Slow with thousands of captures: not on the interface thread.
+        internal static string CreateBugReport(string journal, out int captures)
         {
             string path = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), "Kamera-rapport-" + DateTime.Now.ToString("yyyyMMdd-HHmmss") + ".zip");
-            using (var zip = new ZipArchive(File.Create(path), ZipArchiveMode.Create))
-                foreach (var text in Texts(journal))
-                    using (var writer = new StreamWriter(zip.CreateEntry(text.Key).Open(), new UTF8Encoding(false))) writer.Write(text.Value);
-            helpUrl = ClientSync.SiteUrl + "/aide?kamera=" + CurrentVersion + "#contact";
+            try { captures = CaptureUpload.Pack("logging", path, DateTime.MinValue, Texts(journal), CaptureUpload.MaxSize, new DriveInfo(Path.GetPathRoot(path)).AvailableFreeSpace - 500L * 1024 * 1024); }
+            catch { File.Delete(path); throw; } // no half-written ZIP on the Desktop
             return path;
         }
     }
