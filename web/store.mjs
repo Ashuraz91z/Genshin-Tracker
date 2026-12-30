@@ -42,6 +42,8 @@ export function openStore(path) {
   db.exec(`CREATE TABLE IF NOT EXISTS visits(at INTEGER,visitor TEXT,source TEXT,page TEXT,device TEXT,lang TEXT);CREATE INDEX IF NOT EXISTS visits_at ON visits(at);
     CREATE TABLE IF NOT EXISTS vitals(at INTEGER,page TEXT,name TEXT,value REAL,device TEXT);CREATE INDEX IF NOT EXISTS vitals_at ON vitals(at);
     CREATE TABLE IF NOT EXISTS admin_keys(id TEXT PRIMARY KEY,hash TEXT UNIQUE,user_id TEXT REFERENCES users(id),name TEXT,created INTEGER,expires INTEGER,last_used INTEGER);`);
+  // Every mail the site sends, for the admin panel: purged after 90 days, deleted with the account.
+  db.exec('CREATE TABLE IF NOT EXISTS mails(at INTEGER,user_id TEXT,recipient TEXT,subject TEXT,body TEXT,status TEXT,error TEXT);CREATE INDEX IF NOT EXISTS mails_at ON mails(at)');
   // Marketing: tracked short links (/go/slug) and their clicks, kept past the 90-day event purge.
   db.exec(`CREATE TABLE IF NOT EXISTS links(slug TEXT PRIMARY KEY,target TEXT NOT NULL,network TEXT NOT NULL,label TEXT,created TEXT,created_by TEXT);
     CREATE TABLE IF NOT EXISTS clicks(at INTEGER,slug TEXT,visitor TEXT);CREATE INDEX IF NOT EXISTS clicks_slug ON clicks(slug,at);`);
@@ -206,6 +208,8 @@ export function openStore(path) {
     },
     // The full IP is kept only on suspicious events (security, deleted with them after 90 days).
     record(userId,kind,name,status=null,detail=null,visitor=null,ip=null) { db.prepare('INSERT INTO events(at,user_id,kind,name,status,detail,visitor,ip) VALUES(?,?,?,?,?,?,?,?)').run(Date.now(),userId??null,kind,String(name).slice(0,120),status,detail==null?null:String(detail).slice(0,500),visitor,ip?String(ip).slice(0,64):null); },
+    // One-time links (address confirmation, password reset) are masked: a copy must never open an account.
+    recordMail(to,{subject,text},status,error=null) { db.prepare('INSERT INTO mails VALUES(?,(SELECT id FROM users WHERE email=? COLLATE NOCASE),?,?,?,?,?)').run(Date.now(),to,to,subject,text.replace(/([?&]token=)[\w-]+/g,'$1(masqué)'),status,error); },
     // Salted, rotating daily: the IP itself is never stored, only this hash.
     visitor(ip,agent) {
       if(!ip)return null;
@@ -217,7 +221,7 @@ export function openStore(path) {
     vital(page,name,value,device) { db.prepare('INSERT INTO vitals VALUES(?,?,?,?,?)').run(Date.now(),page,name,value,device); },
     // Where a new account came from: first arrival of the same daily visitor id.
     setSource(userId,visitor) { if(visitor)db.prepare('UPDATE users SET source=(SELECT source FROM visits WHERE visitor=? ORDER BY at LIMIT 1) WHERE id=?').run(visitor,userId); },
-    purge(now=Date.now()) { const old=now-90*864e5;db.prepare("DELETE FROM events WHERE at<? AND kind<>'admin'").run(old);for(const table of ['visits','vitals'])db.prepare(`DELETE FROM ${table} WHERE at<?`).run(old); },
+    purge(now=Date.now()) { const old=now-90*864e5;db.prepare("DELETE FROM events WHERE at<? AND kind<>'admin'").run(old);for(const table of ['visits','vitals','mails'])db.prepare(`DELETE FROM ${table} WHERE at<?`).run(old); },
     setFix(sig,fixed) {
       if(fixed)db.prepare('INSERT OR REPLACE INTO fixes(sig,fixed_at) VALUES(?,?)').run(sig,Date.now());
       else db.prepare('DELETE FROM fixes WHERE sig=?').run(sig);
@@ -258,7 +262,7 @@ export function openStore(path) {
     deleteUser(userId) {
       db.exec('BEGIN IMMEDIATE');
       try {
-        for(const table of ['sessions','pairs','devices','accounts','scans','customizations','tokens','events','admin_keys','uid_claims','uid_conflicts'])db.prepare(`DELETE FROM ${table} WHERE user_id=?`).run(userId);
+        for(const table of ['sessions','pairs','devices','accounts','scans','customizations','tokens','events','mails','admin_keys','uid_claims','uid_conflicts'])db.prepare(`DELETE FROM ${table} WHERE user_id=?`).run(userId);
         db.prepare('UPDATE tickets SET user_id=NULL WHERE user_id=?').run(userId);db.prepare('DELETE FROM users WHERE id=?').run(userId);db.exec('COMMIT');
       } catch(error){db.exec('ROLLBACK');throw error;}
     },
@@ -287,7 +291,8 @@ export function openStore(path) {
       const tickets=db.prepare('SELECT t.*,(SELECT COUNT(*) FROM ticket_messages m WHERE m.ticket_id=t.id) messages FROM tickets t ORDER BY (status=\'open\') DESC,updated DESC LIMIT 200').all();
       const audit=db.prepare(`SELECT at,user_id,name,detail FROM events WHERE kind='admin' ORDER BY at DESC LIMIT 200`).all().map(e=>({...e,user:names[e.user_id]??null}));
       const activity=db.prepare('SELECT at,user_id,visitor,ip,kind,name,status,detail FROM events ORDER BY at DESC LIMIT 2000').all().map(e=>({...e,user:names[e.user_id]??null}));
-      return {users,errors,scans,usage,tickets,audit,fixes,activity};
+      const mails=db.prepare('SELECT at,user_id,recipient,subject,body,status,error FROM mails ORDER BY at DESC LIMIT 200').all().map(m=>({...m,user:names[m.user_id]??null}));
+      return {users,errors,scans,usage,tickets,audit,fixes,activity,mails};
     },
     adminStats(internalEmails,days) { return adminStats(db,{days,internal:db.prepare('SELECT id,email FROM users WHERE email IS NOT NULL').all().filter(u=>internalEmails.has(u.email.toLowerCase())).map(u=>u.id)}); },
     revoke(user,id) { db.prepare('DELETE FROM devices WHERE id=? AND user_id=?').run(id,user.id); },

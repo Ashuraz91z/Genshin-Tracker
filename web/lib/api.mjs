@@ -56,8 +56,10 @@ export function createApi({dbPath=resolve('data/tracker.sqlite'),publicUrl='',do
     return view;
   }
   async function sendMail(to,mail) {
-    if(!mailer){console.info('[mail] SMTP non configuré, message non envoyé :',mail.subject);return;}
-    try{const info=await mailer({to,...mail});console.info('[mail] accepté par le SMTP :',mail.subject,'→ @'+String(to).split('@').pop(),info?.response??'',info?.rejected?.length?'refusé : '+info.rejected.length:'');}catch(error){console.error('[mail]',error.message);}
+    // The panel's copy must never prevent or fail a mail.
+    const keep=(status,error)=>{try{store.recordMail(to,mail,status,error);}catch(e){console.error('[mail] copie',e.message);}};
+    if(!mailer){keep('off');console.info('[mail] SMTP non configuré, message non envoyé :',mail.subject);return;}
+    try{const info=await mailer({to,...mail});console.info('[mail] accepté par le SMTP :',mail.subject,'→ @'+String(to).split('@').pop(),info?.response??'',info?.rejected?.length?'refusé : '+info.rejected.length:'');keep('sent');}catch(error){console.error('[mail]',error.message);keep('failed',error.message);}
   }
   const sendVerification=(user,email,origin,welcome)=>sendMail(email,mails.verify(user.name,origin+'/api/email/verify?token='+store.issueToken(user.id,'verify',2*864e5),welcome));
   const paid=async userId=>{const plan=await billing(userId);if(!plan.active)throw new Problem(store.sharedUid(userId)?'Ce compte Genshin est déjà relié à un autre compte Genshin Tracker : votre essai gratuit a été arrêté. Choisissez une formule pour continuer.':'Votre essai gratuit est terminé. Choisissez une formule pour continuer.',402);

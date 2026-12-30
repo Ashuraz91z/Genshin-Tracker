@@ -16,7 +16,8 @@ const kindLabel={page:'Page',click:'Bouton',api:'Action serveur',error:'Navigate
 const statusLabel={open:'À traiter',answered:'Répondu',closed:'Fermé'};
 const kindTone={page:'blue',click:'violet',api:'teal',error:'red',admin:'amber'};
 const scanLabel={bad:'Échec',info:'À vérifier',ok:'Réussi'},categoryLabel={characters:'Personnages',weapons:'Armes',artifacts:'Artéfacts',materials:'Matériaux'};
-const tabs=[['overview','Vue d’ensemble','dashboard','blue'],['seo','Trafic et SEO','eye','teal'],['users','Utilisateurs','users','violet'],['scans','Scans','refresh','green'],['payments','Paiements','lock','amber'],['problems','Problèmes','info','red'],['activity','Activité','monitor','blue'],['support','Support','bulb','pink'],['settings','Accès et journal','clock','teal']];
+const mailLabel={sent:'Envoyé',failed:'Échec',off:'Non envoyé'};
+const tabs=[['overview','Vue d’ensemble','dashboard','blue'],['seo','Trafic et SEO','eye','teal'],['users','Utilisateurs','users','violet'],['scans','Scans','refresh','green'],['mails','E-mails','mail','pink'],['payments','Paiements','lock','amber'],['problems','Problèmes','info','red'],['activity','Activité','monitor','blue'],['support','Support','bulb','pink'],['settings','Accès et journal','clock','teal']];
 const tabTone=Object.fromEntries(tabs.map(([id,,,tone])=>[id,tone]));
 const moved={usage:'seo',audit:'settings'}; // old bookmarks
 
@@ -141,6 +142,16 @@ export default function Admin() {
             <td data-label="Contenu lu"><div>{Object.entries(s.counts).map(([k,v])=><div key={k} className={v?undefined:styles.muted}>{categoryLabel[k]??k} : {v}{s.expected[k]!=null&&s.expected[k]!==v&&` sur ${s.expected[k]} en jeu`}</div>)}</div></td>
             <td data-label="Problèmes"><div>{s.issues.length?s.issues.map(issue=><div key={issue}>{issue}</div>):<span className={styles.muted}>Aucun</span>}{s.setup&&<small>{s.setup}</small>}{s.lastStep&&<small>Dernière étape : {s.lastStep}</small>}
               {s.errors.length>0&&<details className={styles.disclosure}><summary>Voir les erreurs</summary><ul className={styles.list}>{s.errors.map(e=><li key={e.text}><strong>{e.count}×</strong><span>{e.text}</span></li>)}</ul></details>}</div></td></tr>)}</tbody></table></div>:<p className={styles.empty}>Aucun scan ne correspond.</p>}</section></section>;})()}
+
+    {tab==='mails'&&(()=>{
+      const rows=data.mails.filter(m=>match(m.user,m.recipient,m.subject));
+      return <section className={styles.stack}><div className={styles.toolbar}>{search}</div>
+      <section className={styles.card}><h2>E-mails envoyés par le site</h2><p className={styles.muted}>Les 200 derniers, gardés 90 jours. Envoyé : accepté par le serveur de messagerie, ce qui ne garantit ni l’arrivée en boîte de réception ni la lecture. Les liens de confirmation et de mot de passe sont masqués.</p>
+        {rows.length?<div className={styles.tableWrap}><table className={`${styles.table} ${styles.cards}`}><thead><tr><th>Statut</th><th>Quand</th><th>À qui</th><th>E-mail</th></tr></thead><tbody>
+          {rows.map((m,i)=><tr key={i}><td data-label="Statut"><span className={`${styles.badge} ${m.status==='sent'?styles.ok:styles.bad}`}>{mailLabel[m.status]}</span></td><td data-label="Quand"><div>{ago(m.at)}<small>{when(m.at)}</small></div></td>
+            <td data-label="À qui"><div>{m.user??'sans compte'}<small>{m.recipient}</small></div></td>
+            <td data-label="E-mail"><div><strong>{m.subject}</strong>{m.status!=='sent'&&<small className={styles.error}>{m.error??'SMTP non configuré'}</small>}
+              <details className={styles.disclosure}><summary>Lire le message</summary><div className={styles.message}><p>{m.body}</p></div></details></div></td></tr>)}</tbody></table></div>:<p className={styles.empty}>{data.mails.length?'Aucun e-mail ne correspond.':'Aucun e-mail enregistré pour l’instant.'}</p>}</section></section>;})()}
 
     {tab==='activity'&&(()=>{
       const who=e=>e.user_id?(e.user??'compte supprimé'):e.visitor?'visiteur '+e.visitor.slice(0,6):'visiteur',key=e=>e.user_id?'u:'+e.user_id:e.visitor?'v:'+e.visitor:'',all=data.activity.map(e=>({...e,why:suspect(e)}));

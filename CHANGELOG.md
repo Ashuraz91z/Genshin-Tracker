@@ -2,6 +2,10 @@
 
 Format libre, du plus récent au plus ancien. Le détail des versions antérieures est dans [docs/HISTORIQUE.md](docs/HISTORIQUE.md).
 
+## Site (30/12/2026, e-mails)
+
+- Admin : nouvelle rubrique « E-mails » avec chaque message envoyé par le site (destinataire, texte, envoyé ou en échec), gardé 90 jours. Les liens de confirmation et de mot de passe y sont masqués. Page Confidentialité mise à jour.
+
 ## Kamera 1.0.3 · site 1.0.3 (30/12/2026)
 
 ### Kamera
