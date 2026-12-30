@@ -30,7 +30,7 @@ export function packageName(head) {
   const name=head.length>=30&&head.readUInt32LE(0)===0x04034b50?head.toString('utf8',30,30+head.readUInt16LE(26)):'';
   return (name.match(/^(GenshinTracker-KameraFR-\d+\.\d+\.\d+)\//)?.[1]??'GenshinTracker-KameraFR')+'.zip';
 }
-export function createApi({dbPath=resolve('data/tracker.sqlite'),publicUrl='',download=resolve('../dist/GenshinTracker-KameraFR-1.0.4.zip'),publicDirectory=resolve('public'),stripe=stripeClient(process.env.STRIPE_SECRET_KEY),mailer=createMailer(),publishableKey=process.env.STRIPE_PUBLISHABLE_KEY??'',adminEmails=process.env.ADMIN_EMAILS??'',internalEmails=process.env.INTERNAL_EMAILS??'',marketingEmails=process.env.MARKETING_EMAILS??'',google={},meta={},twitter={},supportEmail=process.env.SUPPORT_EMAIL??'contact@genshin-tracker.com'}={}) {
+export function createApi({dbPath=resolve('data/tracker.sqlite'),publicUrl='',download=resolve('../dist/GenshinTracker-KameraFR-1.0.5.zip'),publicDirectory=resolve('public'),stripe=stripeClient(process.env.STRIPE_SECRET_KEY),mailer=createMailer(),publishableKey=process.env.STRIPE_PUBLISHABLE_KEY??'',adminEmails=process.env.ADMIN_EMAILS??'',internalEmails=process.env.INTERNAL_EMAILS??'',marketingEmails=process.env.MARKETING_EMAILS??'',google={},meta={},twitter={},supportEmail=process.env.SUPPORT_EMAIL??'contact@genshin-tracker.com'}={}) {
   const publicOrigin=publicUrl?new URL(publicUrl).origin:null;
   if(publicOrigin && !publicOrigin.startsWith('https://') && !/^http:\/\/(localhost|127\.0\.0\.1|\[::1\])(?::\d+)?$/.test(publicOrigin))throw new Error('PUBLIC_URL doit utiliser HTTPS hors localhost.');
   mkdirSync(dirname(dbPath),{recursive:true,mode:0o700});
@@ -282,8 +282,9 @@ export function createApi({dbPath=resolve('data/tracker.sqlite'),publicUrl='',do
       if(path==='/api/support' && method==='POST') {
         const input=await body();limit('support:'+(user?.id??who),user?5:30);
         if(input.website)return json(200,{ok:true}); // honeypot field, invisible to people
-        const ticket=store.openTicket({userId:user?.id??null,name:user?.name??input.name,email:(user&&store.profile(user.id).email)||input.email,subject:input.subject,body:input.body});
-        await sendMail(supportEmail,mails.ticket(ticket,input.body.trim(),origin+'/admin?ticket='+ticket.id));
+        if(input.file!==undefined)limit('support-file:'+who,5);
+        const ticket=store.openTicket({file:input.file,userId:user?.id??null,name:user?.name??input.name,email:(user&&store.profile(user.id).email)||input.email,subject:input.subject,body:input.body});
+        await sendMail(supportEmail,mails.ticket(ticket,input.body.trim()+(input.file?'\n\nUn fichier ZIP est joint : à télécharger depuis le panel.':''),origin+'/admin?ticket='+ticket.id));
         return json(200,{ok:true,email:ticket.email});
       }
       if(method==='POST' && /^\/api\/support\/[^/]+$/.test(path)) {
@@ -388,6 +389,11 @@ export function createApi({dbPath=resolve('data/tracker.sqlite'),publicUrl='',do
           if(input.body!==undefined){store.reply(target,'admin',input.body,'answered');audit('ticket:reply',target);await sendMail(ticket.email,mails.reply(ticket.name,ticket.subject,String(input.body).trim(),origin+'/aide'));}
           if(input.status!==undefined){store.setTicketStatus(target,input.status);audit('ticket:'+input.status,target);}
           return json(200,store.ticket(target));
+        }
+        if(kind==='ticket-files'&&id&&method==='GET') {
+          const file=store.ticketFile(target);if(!file)throw new Problem('Fichier introuvable ou effacé (30 jours).',404);
+          audit('ticket-file:download',target);
+          return new Response(file,{headers:{...securityHeaders,'Content-Type':'application/zip','Content-Disposition':'attachment; filename="rapport-joueur.zip"','Cache-Control':'no-store'}});
         }
         // Shown in a sandboxed frame of the panel: inline styles and our logo only, no script, and links do nothing.
         if(kind==='mails'&&id&&method==='GET') {

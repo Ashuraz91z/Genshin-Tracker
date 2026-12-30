@@ -174,10 +174,10 @@ namespace InventoryKamera
                 case "reportBug":
                     try
                     {
-                        string zip = Diagnostics.CreateBugReport(ErrorLog_TextBox.Text, out string issue);
+                        string zip = Diagnostics.CreateBugReport(ErrorLog_TextBox.Text, out string help);
                         Process.Start(new ProcessStartInfo("explorer.exe", "/select,\"" + zip + "\"") { UseShellExecute = true });
-                        OpenExternal(issue);
-                        Notice("ok", "Rapport prêt sur le Bureau", "Joignez le fichier ZIP à votre signalement GitHub. Pseudo, UID et noms du PC y sont masqués ; relisez-le avant de l’envoyer.");
+                        OpenExternal(help);
+                        Notice("ok", "Rapport prêt sur le Bureau", "Le site s’ouvre : décrivez le problème et joignez ce fichier ZIP au formulaire. Pseudo, UID et noms du PC y sont masqués ; relisez-le avant de l’envoyer.");
                     }
                     catch (Exception error) when (error is IOException || error is UnauthorizedAccessException || error is InvalidOperationException)
                     { Notice("bad", "Rapport impossible", error.Message); }

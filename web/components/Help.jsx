@@ -20,6 +20,7 @@ const T = {
     message: 'Message', ideaMessage: 'À quoi elle vous servirait', ideaBodyPlaceholder: 'Décrivez ce que vous aimeriez faire et dans quelle situation de jeu.', bodyPlaceholder: 'Décrivez ce que vous faisiez et ce qui s’est passé.',
     sending: 'Envoi…', proposeIdea: 'Proposer cette idée', send: 'Envoyer', ideaPrefix: 'Idée : ',
     title: 'Aide et contact', intro: 'Les réponses aux questions fréquentes, et un formulaire pour nous écrire si quelque chose ne fonctionne pas.', faqTitle: 'Questions fréquentes',
+    file: 'Fichier ZIP (facultatif)', fileHint: 'Bug dans Kamera ? Joignez le fichier « Kamera-rapport-… » créé sur votre Bureau. 10 Mo maximum, effacé après 30 jours.', fileTooBig: 'Fichier trop volumineux (10 Mo maximum).', fileUnreadable: 'Impossible de lire le fichier.', bugSubject: v => `Bug dans Kamera ${v}`,
     yourRequests: 'Vos demandes', team: 'Genshin Tracker', you: 'Vous', reply: 'Répondre', sendReply: 'Envoyer la réponse', writeUs: 'Nous écrire',
   },
   en: {
@@ -37,6 +38,7 @@ const T = {
     message: 'Message', ideaMessage: 'What would you use it for', ideaBodyPlaceholder: 'Describe what you would like to do and in which game situation.', bodyPlaceholder: 'Describe what you were doing and what happened.',
     sending: 'Sending…', proposeIdea: 'Suggest this idea', send: 'Send', ideaPrefix: 'Idea: ',
     title: 'Help and contact', intro: 'Answers to frequently asked questions, and a form to write to us if something does not work.', faqTitle: 'Frequently asked questions',
+    file: 'ZIP file (optional)', fileHint: 'Bug in Kamera? Attach the “Kamera-rapport-…” file created on your Desktop. 10 MB maximum, erased after 30 days.', fileTooBig: 'File too large (10 MB maximum).', fileUnreadable: 'The file could not be read.', bugSubject: v => `Bug in Kamera ${v}`,
     yourRequests: 'Your requests', team: 'Genshin Tracker', you: 'You', reply: 'Reply', sendReply: 'Send reply', writeUs: 'Write to us',
   },
 };
@@ -48,27 +50,37 @@ const api = async (path, options = {}, error) => {
   return result;
 };
 
-export default function Help({ idea = false, locale = 'fr' }) {
+const base64 = (file, error) => new Promise((done, fail) => { const r = new FileReader(); r.onload = () => done(r.result.split(',')[1]); r.onerror = () => fail(new Error(error)); r.readAsDataURL(file); });
+
+export default function Help({ idea = false, locale = 'fr', kamera }) {
   const t = T[locale], href = path => localePath(locale, path);
   const when = value => new Date(value).toLocaleString(t.dateLocale, { dateStyle: 'medium', timeStyle: 'short' });
   const [tickets, setTickets] = useState(null), [signedIn, setSignedIn] = useState(false), [busy, setBusy] = useState(false), [notice, setNotice] = useState(null);
   const load = () => api('/api/support', {}, t.error).then(r => { setTickets(r.tickets); setSignedIn(true); }).catch(() => setSignedIn(false));
   useEffect(() => { load(); }, []);
+  async function contact(f) {
+    const { file, ...fields } = Object.fromEntries(f);
+    if (idea) fields.subject = t.ideaPrefix + fields.subject;
+    if (!file?.size) return fields;
+    if (file.size > 10 * 1024 * 1024) throw new Error(t.fileTooBig);
+    return { ...fields, file: await base64(file, t.fileUnreadable) };
+  }
   async function send(event, path, payload) {
     event.preventDefault(); const form = event.currentTarget; setBusy(true); setNotice(null);
     try {
-      const result = await api(path, { method: 'POST', body: JSON.stringify(payload(new FormData(form))) }, t.error); form.reset();
+      const result = await api(path, { method: 'POST', body: JSON.stringify(await payload(new FormData(form))) }, t.error); form.reset();
       if (result.tickets) setTickets(result.tickets); else await load();
       setNotice({ text: result.email ? t.sentTo(result.email) : t.sent });
     } catch (error) { setNotice({ text: error.message, error: true }); } finally { setBusy(false); }
   }
   const form = <>
     {!signedIn && <p>{t.signedInNote} <Link href={href('/app')}>{t.signIn}</Link> {t.signedInTail} {idea ? <>{t.inAid} <Link href={href('/aide')}>{t.aidLink}</Link></> : t.here}. {t.otherwise}</p>}
-    <form className={styles.form} onSubmit={e => send(e, '/api/support', f => ({ ...Object.fromEntries(f), ...(idea && { subject: t.ideaPrefix + f.get('subject') }) }))}>
+    <form className={styles.form} onSubmit={e => send(e, '/api/support', contact)}>
       {!signedIn && <div className={styles.row}><div><label htmlFor="help-name">{t.name}</label><input id="help-name" name="name" autoComplete="nickname" maxLength="64" required /></div>
         <div><label htmlFor="help-email">{t.email}</label><input id="help-email" name="email" type="email" autoComplete="email" maxLength="254" required /></div></div>}
-      <label htmlFor="help-subject">{idea ? t.ideaSubject : t.subject}</label><input id="help-subject" name="subject" minLength="3" maxLength={idea ? 113 : 120} required placeholder={idea ? t.ideaPlaceholder : t.subjectPlaceholder} />
+      <label htmlFor="help-subject">{idea ? t.ideaSubject : t.subject}</label><input id="help-subject" name="subject" minLength="3" maxLength={idea ? 113 : 120} defaultValue={kamera && t.bugSubject(kamera)} required placeholder={idea ? t.ideaPlaceholder : t.subjectPlaceholder} />
       <label htmlFor="help-body">{idea ? t.ideaMessage : t.message}</label><textarea id="help-body" name="body" rows="6" minLength="10" maxLength="5000" required placeholder={idea ? t.ideaBodyPlaceholder : t.bodyPlaceholder} />
+      {!idea && <><label htmlFor="help-file">{t.file}</label><input id="help-file" name="file" type="file" accept=".zip,application/zip" aria-describedby="help-file-hint" /><small id="help-file-hint" className={styles.muted}>{t.fileHint}</small></>}
       <input className={styles.trap} name="website" tabIndex="-1" autoComplete="off" aria-hidden="true" />
       <button className="button primary" disabled={busy}>{busy ? t.sending : idea ? t.proposeIdea : t.send}</button>
     </form>
@@ -88,7 +100,7 @@ export default function Help({ idea = false, locale = 'fr' }) {
         <button className="button secondary" disabled={busy}>{t.sendReply}</button></form>
     </details>)}</div></>}
 
-    <h2>{t.writeUs}</h2>
+    <h2 id="contact">{t.writeUs}</h2>
     {form}
   </>;
 }

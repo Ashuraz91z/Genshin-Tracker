@@ -78,7 +78,7 @@ Ouvrez **http://127.0.0.1:8788**. Un clone privé nécessite un accès au dépô
 - [Provenance des composants et des données](UPSTREAM.md)
 - [Notes techniques historiques](docs/HISTORIQUE.md)
 
-Pour signaler un problème, ouvrez une [issue](https://github.com/Ashuraz91z/Genshin-Tracker/issues) avec les étapes, la version et le résultat attendu. Retirez les données personnelles des captures et journaux. Pour un problème de sécurité ou d’accès à un compte, écrivez à **contact@genshin-tracker.com** sans publier de mot de passe ni de clé d’appareil.
+Pour signaler un problème, utilisez le [formulaire du site](https://genshin-tracker.com/aide#contact) (sans compte GitHub) ou ouvrez une [issue](https://github.com/Ashuraz91z/Genshin-Tracker/issues) avec les étapes, la version et le résultat attendu. Retirez les données personnelles des captures et journaux. Pour un problème de sécurité ou d’accès à un compte, écrivez à **contact@genshin-tracker.com** sans publier de mot de passe ni de clé d’appareil.
 
 ## Où va l’argent
 

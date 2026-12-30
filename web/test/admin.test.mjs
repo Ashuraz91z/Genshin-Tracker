@@ -6,6 +6,31 @@ import { join } from 'node:path';
 import { createApi } from '../lib/api.mjs';
 import { unlock } from './admin-unlock.mjs';
 
+test('support: a ZIP can be attached without an account, only an unlocked admin downloads it, and it is erased',async t=>{
+  const folder=mkdtempSync(join(tmpdir(),'gt-file-')),api=createApi({dbPath:join(folder,'t.sqlite'),adminEmails:'boss@example.com'});
+  t.after(()=>{api.close();rmSync(folder,{recursive:true,force:true});});
+  const raw=(path,{method='GET',data,cookie}={})=>api.handle(new Request('http://localhost'+path,{method,headers:{host:'localhost',origin:'http://localhost',...(cookie?{cookie}:{}),...(data?{'content-type':'application/json'}:{})},body:data&&JSON.stringify(data)}));
+  const call=async(...args)=>{const r=await raw(...args);return {status:r.status,cookie:r.headers.get('set-cookie')?.split(';')[0],body:await r.json()};};
+  const join1=(name)=>call('/api/register',{method:'POST',data:{name,password:'long-password-1',email:name+'@example.com',terms:true}});
+  const boss=await join1('boss'),player=await join1('player');
+  const zip=Buffer.concat([Buffer.from([0x50,0x4b,3,4]),Buffer.alloc(100,7)]),ask=(file,cookie)=>call('/api/support',{method:'POST',cookie,data:{name:'Anonyme',email:'anon@example.com',subject:'Bug dans Kamera',body:'Le scan est bloqué.',file}});
+  assert.equal((await ask(Buffer.from('<html>not a zip, long enough</html>').toString('base64'))).status,400);
+  assert.equal((await ask(Buffer.alloc(10*1024*1024+4).toString('base64'))).status,413);
+  assert.equal((await ask(zip.toString('base64'))).status,200);
+  assert.equal((await ask(zip.toString('base64'),player.cookie)).status,200);
+  const mine=(await call('/api/support',{cookie:player.cookie})).body.tickets[0];assert.equal(mine.file,zip.length);
+  const url='/api/admin/ticket-files/'+mine.id;
+  assert.equal((await raw(url,{cookie:player.cookie})).status,403);
+  api.store.verifyEmail(api.store.userByEmail('boss@example.com').id);
+  assert.equal((await raw(url,{cookie:boss.cookie})).status,403,'second factor required');
+  await unlock(call,boss.cookie);
+  assert.deepEqual(Buffer.from(await (await raw(url,{cookie:boss.cookie})).arrayBuffer()),zip);
+  api.store.deleteUser(api.store.userByEmail('player@example.com').id);
+  assert.equal((await raw(url,{cookie:boss.cookie})).status,404,'erased with the account');
+  const count=()=>api.store.db.prepare('SELECT COUNT(*) n FROM ticket_files').get().n;
+  assert.equal(count(),1);api.store.purge(Date.now()+31*864e5);assert.equal(count(),0,'erased after 30 days');
+});
+
 test('admin: access by confirmed e-mail, support thread, user actions, usage events',async t=>{
   const folder=mkdtempSync(join(tmpdir(),'gt-admin-')),sent=[];
   const api=createApi({dbPath:join(folder,'t.sqlite'),mailer:async mail=>{sent.push(mail);},adminEmails:'boss@example.com',supportEmail:'support@example.com'});

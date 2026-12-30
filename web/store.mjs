@@ -15,6 +15,8 @@ import { adminStats } from './lib/stats.mjs';
 import { emptyCustomization, projectInventory, validateArtifactEdit, validatePrefs, validateTeam } from './lib/customization.mjs';
 export { Problem, validateScan } from './lib/scan.mjs';
 
+// ZIP joined to a support request: 10 MB each, 500 MB in all, erased after 30 days.
+const maxTicketFile=10*1024*1024,maxTicketFiles=500*1024*1024;
 export function openStore(path) {
   const db=new DatabaseSync(path);
   db.exec(`PRAGMA journal_mode=WAL; PRAGMA foreign_keys=ON;
@@ -32,6 +34,7 @@ export function openStore(path) {
   db.exec(`CREATE TABLE IF NOT EXISTS events(at INTEGER,user_id TEXT,kind TEXT,name TEXT,status INTEGER,detail TEXT);CREATE INDEX IF NOT EXISTS events_at ON events(at);
     CREATE TABLE IF NOT EXISTS tickets(id TEXT PRIMARY KEY,user_id TEXT,name TEXT,email TEXT,subject TEXT,status TEXT,created TEXT,updated TEXT);
     CREATE TABLE IF NOT EXISTS ticket_messages(ticket_id TEXT REFERENCES tickets(id) ON DELETE CASCADE,at TEXT,author TEXT,body TEXT);
+    CREATE TABLE IF NOT EXISTS ticket_files(ticket_id TEXT PRIMARY KEY REFERENCES tickets(id) ON DELETE CASCADE,at INTEGER,data BLOB);
     CREATE TABLE IF NOT EXISTS fixes(sig TEXT PRIMARY KEY,fixed_at INTEGER);
     CREATE TABLE IF NOT EXISTS meta(key TEXT PRIMARY KEY,value TEXT);`);
   // Pseudonymous visitor id (salted daily hash of IP + browser), added after the first release of events.
@@ -226,23 +229,32 @@ export function openStore(path) {
     vital(page,name,value,device) { db.prepare('INSERT INTO vitals VALUES(?,?,?,?,?)').run(Date.now(),page,name,value,device); },
     // Where a new account came from: first arrival of the same daily visitor id.
     setSource(userId,visitor) { if(visitor)db.prepare('UPDATE users SET source=(SELECT source FROM visits WHERE visitor=? ORDER BY at LIMIT 1) WHERE id=?').run(visitor,userId); },
-    purge(now=Date.now()) { const old=now-90*864e5;db.prepare("DELETE FROM events WHERE at<? AND kind<>'admin'").run(old);for(const table of ['visits','vitals','mails'])db.prepare(`DELETE FROM ${table} WHERE at<?`).run(old); },
+    purge(now=Date.now()) { const old=now-90*864e5;db.prepare("DELETE FROM events WHERE at<? AND kind<>'admin'").run(old);for(const table of ['visits','vitals','mails'])db.prepare(`DELETE FROM ${table} WHERE at<?`).run(old);
+      db.prepare('DELETE FROM ticket_files WHERE at<?').run(now-30*864e5); },
     setFix(sig,fixed) {
       if(fixed)db.prepare('INSERT OR REPLACE INTO fixes(sig,fixed_at) VALUES(?,?)').run(sig,Date.now());
       else db.prepare('DELETE FROM fixes WHERE sig=?').run(sig);
     },
-    openTicket({userId=null,name,email,subject,body}) {
+    openTicket({userId=null,name,email,subject,body,file}) {
       need(typeof subject==='string'&&subject.trim().length>=3&&subject.length<=120,'Sujet : 3 à 120 caractères.');
       need(typeof body==='string'&&body.trim().length>=10&&body.length<=5000,'Message : 10 à 5000 caractères.');
       need(typeof name==='string'&&name.trim().length>0&&name.length<=64,'Indiquez votre nom ou pseudo.');
+      if(file!==undefined) {
+        need(typeof file==='string','Fichier joint invalide.');
+        if(file.length>maxTicketFile*4/3+4)throw new Problem('Fichier trop volumineux (10 Mo maximum).',413);
+        file=Buffer.from(file,'base64');need(file.length>=22&&file.readUInt32LE(0)===0x04034b50,'Le fichier joint doit être un ZIP.');
+        if(db.prepare('SELECT COALESCE(SUM(LENGTH(data)),0) n FROM ticket_files').get().n+file.length>maxTicketFiles)throw new Problem('L’espace réservé aux fichiers est plein pour le moment. Envoyez votre message sans fichier.',403);
+      }
       // Subject and name end up in mail headers: no control characters (CR/LF header injection).
       const line=value=>value.replace(/[\u0000-\u001f\u007f]+/g,' ').trim();subject=line(subject);name=line(name);
       const id=secret(),at=now();email=validEmail(email);
       db.prepare('INSERT INTO tickets VALUES(?,?,?,?,?,?,?,?)').run(id,userId,name.trim(),email,subject.trim(),'open',at,at);
       db.prepare('INSERT INTO ticket_messages VALUES(?,?,?,?)').run(id,at,'user',body.trim());
+      if(file)db.prepare('INSERT INTO ticket_files VALUES(?,?,?)').run(id,Date.now(),file);
       return {id,email,name:name.trim(),subject:subject.trim()};
     },
-    ticket(id) { const t=db.prepare('SELECT * FROM tickets WHERE id=?').get(id);return t&&{...t,messages:db.prepare('SELECT at,author,body FROM ticket_messages WHERE ticket_id=? ORDER BY at').all(id)}; },
+    ticket(id) { const t=db.prepare('SELECT * FROM tickets WHERE id=?').get(id);return t&&{...t,file:db.prepare('SELECT LENGTH(data) size FROM ticket_files WHERE ticket_id=?').get(id)?.size??null,messages:db.prepare('SELECT at,author,body FROM ticket_messages WHERE ticket_id=? ORDER BY at').all(id)}; },
+    ticketFile(id) { return db.prepare('SELECT data FROM ticket_files WHERE ticket_id=?').get(id)?.data; },
     tickets(userId) { return db.prepare('SELECT id FROM tickets WHERE user_id=? ORDER BY updated DESC LIMIT 50').all(userId).map(t=>this.ticket(t.id)); },
     reply(id,author,body,status) {
       need(typeof body==='string'&&body.trim().length>0&&body.length<=5000,'Message : 1 à 5000 caractères.');
@@ -268,6 +280,7 @@ export function openStore(path) {
       db.exec('BEGIN IMMEDIATE');
       try {
         for(const table of ['sessions','pairs','devices','accounts','scans','customizations','tokens','events','mails','admin_keys','uid_claims','uid_conflicts',...(db.prepare("SELECT 1 FROM sqlite_master WHERE name='captures'").get()?['captures']:[])])db.prepare(`DELETE FROM ${table} WHERE user_id=?`).run(userId);
+        db.prepare('DELETE FROM ticket_files WHERE ticket_id IN (SELECT id FROM tickets WHERE user_id=?)').run(userId);
         db.prepare('UPDATE tickets SET user_id=NULL WHERE user_id=?').run(userId);db.prepare('DELETE FROM users WHERE id=?').run(userId);db.exec('COMMIT');
       } catch(error){db.exec('ROLLBACK');throw error;}
     },

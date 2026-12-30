@@ -12,7 +12,9 @@ export async function generateMetadata() {
   return { ...meta[locale], alternates: alternates(locale, '/aide') };
 }
 
-export default async function Page() {
+// ?kamera=1.0.5 comes from « Signaler un bug » in Kamera and fills in the subject.
+export default async function Page({ searchParams }) {
+  const { kamera } = await searchParams;
   const locale = localeFromHeaders(await headers());
-  return <Help locale={locale} />;
+  return <Help locale={locale} kamera={/^\d+\.\d+\.\d+$/.test(kamera) ? kamera : undefined} />;
 }

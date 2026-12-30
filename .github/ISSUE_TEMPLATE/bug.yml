@@ -5,14 +5,14 @@ body:
   - type: markdown
     attributes:
       value: |
-        Merci de prendre le temps de signaler. **Dans Kamera, le bouton « Signaler un bug »** prépare un ZIP sur le Bureau (version, réglages, journaux ; pseudo, UID et noms du PC masqués) et ouvre ce formulaire. Joignez-le ici par glisser-déposer.
+        Merci de prendre le temps de signaler. **Dans Kamera, le bouton « Signaler un bug »** prépare un ZIP sur le Bureau (version, réglages, journaux ; pseudo, UID et noms du PC masqués) et ouvre le formulaire du site, sans compte GitHub : https://genshin-tracker.com/aide#contact. Vous pouvez aussi le joindre ici par glisser-déposer.
         Ne publiez jamais de mot de passe, de clé d'accès ni de capture montrant votre UID.
   - type: input
     id: version
     attributes:
       label: Version de Kamera
       description: Visible en bas du menu latéral de Kamera.
-      placeholder: "1.0.4"
+      placeholder: "1.0.5"
     validations:
       required: true
   - type: dropdown

@@ -2,6 +2,11 @@
 
 Format libre, du plus récent au plus ancien. Le détail des versions antérieures est dans [docs/HISTORIQUE.md](docs/HISTORIQUE.md).
 
+## Kamera 1.0.5 · site 1.0.5 (30/12/2026)
+
+- Kamera : « Signaler un bug » ouvre le formulaire d'aide du site au lieu de GitHub, avec la version déjà remplie.
+- Site : un fichier ZIP (10 Mo maximum) peut être joint au formulaire « Aide et contact », avec ou sans compte. Il se télécharge depuis la demande dans l'admin et s'efface après 30 jours ou avec le compte. Page Confidentialité mise à jour.
+
 ## Site (30/12/2026, e-mails)
 
 - Admin : nouvelle rubrique « E-mails » avec chaque message envoyé par le site (destinataire, texte, envoyé ou en échec), gardé 90 jours. Les liens de confirmation et de mot de passe y sont masqués. Page Confidentialité mise à jour.

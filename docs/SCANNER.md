@@ -33,7 +33,7 @@ Pendant un scan avec **Profil et monnaies**, l'onglet Scan affiche en direct le 
 
 Au démarrage, Kamera consulte les releases publiques du dépôt GitHub (une simple requête, sans donnée personnelle). Si une version plus récente existe, Kamera propose de l'installer (message au démarrage, puis bouton **Mise à jour** en haut). Rien n'est installé sans votre clic. Après le clic, Kamera télécharge le paquet, contrôle son empreinte SHA-256, se ferme, remplace ses fichiers et se rouvre. Vos réglages, exports et journaux restent en place ; si l'installation échoue, l'ancienne version est remise. Les versions 1.0.2 et antérieures ouvrent seulement la page de la release : installez la 1.0.3 à la main une fois.
 
-**Signaler un bug** (menu latéral, page Journal, ou bandeau de fin de scan) crée sur le Bureau un ZIP « Kamera-rapport-… » avec la version, vos réglages et les journaux (pseudo, UID et noms du PC masqués), puis ouvre le formulaire GitHub. Joignez le ZIP et dites quel objet est mal lu. Les captures ne sont pas incluses.
+**Signaler un bug** (menu latéral, page Journal, ou bandeau de fin de scan) crée sur le Bureau un ZIP « Kamera-rapport-… » avec la version, vos réglages et les journaux (pseudo, UID et noms du PC masqués), puis ouvre le formulaire du site (aucun compte GitHub nécessaire). Joignez le ZIP et dites quel objet est mal lu. Les captures ne sont pas incluses.
 
 Par défaut, Kamera ne garde pas les captures de chaque objet : seules celles des pièces invalides sont conservées. L'option « Garder les captures » (Options) les enregistre toutes, ce qui peut dépasser 500 Mo pour un scan complet ; seule la dernière archive est gardée.
 
@@ -89,7 +89,7 @@ Après un scan, le scanner garde les exports sur le PC et tente de les envoyer a
 
 Sur le site, un scan partiel ne remplace pas un inventaire complet d’équipements déjà connu. Un remplacement manuel est possible après un choix explicite dans l’interface ; il peut retirer les équipements absents du fichier. Lisez ce choix avant de confirmer.
 
-Pour obtenir de l’aide, ouvrez une [issue](https://github.com/Ashuraz91z/Genshin-Tracker/issues) avec les étapes et la version. Retirez les noms personnels, chemins locaux, clés et mots de passe des journaux ou captures avant de les partager.
+Pour obtenir de l’aide, utilisez le [formulaire du site](https://genshin-tracker.com/aide#contact) ou ouvrez une [issue](https://github.com/Ashuraz91z/Genshin-Tracker/issues) avec les étapes et la version. Retirez les noms personnels, chemins locaux, clés et mots de passe des journaux ou captures avant de les partager.
 
 ## Licence
 

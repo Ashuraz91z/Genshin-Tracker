@@ -89,14 +89,13 @@ namespace InventoryKamera
             return texts;
         }
 
-        internal static string CreateBugReport(string journal, out string issueUrl)
+        internal static string CreateBugReport(string journal, out string helpUrl)
         {
             string path = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), "Kamera-rapport-" + DateTime.Now.ToString("yyyyMMdd-HHmmss") + ".zip");
             using (var zip = new ZipArchive(File.Create(path), ZipArchiveMode.Create))
                 foreach (var text in Texts(journal))
                     using (var writer = new StreamWriter(zip.CreateEntry(text.Key).Open(), new UTF8Encoding(false))) writer.Write(text.Value);
-            issueUrl = "https://github.com/" + Repo + "/issues/new?template=bug.yml&version=" + Uri.EscapeDataString(CurrentVersion)
-                + "&title=" + Uri.EscapeDataString("[Kamera " + CurrentVersion + "] ");
+            helpUrl = ClientSync.SiteUrl + "/aide?kamera=" + CurrentVersion + "#contact";
             return path;
         }
     }
