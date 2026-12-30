@@ -158,12 +158,12 @@ export default function Admin() {
     {tab==='mails'&&(()=>{
       const rows=data.mails.filter(m=>match(m.user,m.recipient,m.subject));
       return <section className={styles.stack}><div className={styles.toolbar}>{search}</div>
-      <section className={styles.card}><h2>E-mails envoyés par le site</h2><p className={styles.muted}>Les 200 derniers, gardés 90 jours. Envoyé : accepté par le serveur de messagerie, ce qui ne garantit ni l’arrivée en boîte de réception ni la lecture. Les liens de confirmation et de mot de passe sont masqués.</p>
+      <section className={styles.card}><h2>E-mails envoyés par le site</h2><p className={styles.muted}>Les 200 derniers, gardés 90 jours. Envoyé : accepté par le serveur de messagerie, ce qui ne garantit ni l’arrivée en boîte de réception ni la lecture. Les liens de confirmation et de mot de passe sont masqués. Les e-mails sans design, ou envoyés avant le 30/12/2026 au soir, s’affichent en texte.</p>
         {rows.length?<div className={styles.tableWrap}><table className={`${styles.table} ${styles.cards}`}><thead><tr><th>Statut</th><th>Quand</th><th>À qui</th><th>E-mail</th></tr></thead><tbody>
           {rows.map((m,i)=><tr key={i}><td data-label="Statut"><span className={`${styles.badge} ${m.status==='sent'?styles.ok:styles.bad}`}>{mailLabel[m.status]}</span></td><td data-label="Quand"><div>{ago(m.at)}<small>{when(m.at)}</small></div></td>
             <td data-label="À qui"><div>{m.user??'sans compte'}<small>{m.recipient}</small></div></td>
             <td data-label="E-mail"><div><strong>{m.subject}</strong>{m.status!=='sent'&&<small className={styles.error}>{m.error??'SMTP non configuré'}</small>}
-              <details className={styles.disclosure}><summary>Lire le message</summary><div className={styles.message}><p>{m.body}</p></div></details></div></td></tr>)}</tbody></table></div>:<p className={styles.empty}>{data.mails.length?'Aucun e-mail ne correspond.':'Aucun e-mail enregistré pour l’instant.'}</p>}</section></section>;})()}
+              <details className={styles.disclosure}><summary>Lire le message</summary>{m.designed?<iframe className={styles.mailFrame} src={'/api/admin/mails/'+m.id} title={'E-mail : '+m.subject} sandbox="" loading="lazy"/>:<div className={styles.message}><p>{m.body}</p></div>}</details></div></td></tr>)}</tbody></table></div>:<p className={styles.empty}>{data.mails.length?'Aucun e-mail ne correspond.':'Aucun e-mail enregistré pour l’instant.'}</p>}</section></section>;})()}
 
     {tab==='activity'&&(()=>{
       const who=e=>e.user_id?(e.user??'compte supprimé'):e.visitor?'visiteur '+e.visitor.slice(0,6):'visiteur',key=e=>e.user_id?'u:'+e.user_id:e.visitor?'v:'+e.visitor:'',all=data.activity.map(e=>({...e,why:suspect(e)}));

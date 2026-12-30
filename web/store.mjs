@@ -44,6 +44,7 @@ export function openStore(path) {
     CREATE TABLE IF NOT EXISTS admin_keys(id TEXT PRIMARY KEY,hash TEXT UNIQUE,user_id TEXT REFERENCES users(id),name TEXT,created INTEGER,expires INTEGER,last_used INTEGER);`);
   // Every mail the site sends, for the admin panel: purged after 90 days, deleted with the account.
   db.exec('CREATE TABLE IF NOT EXISTS mails(at INTEGER,user_id TEXT,recipient TEXT,subject TEXT,body TEXT,status TEXT,error TEXT);CREATE INDEX IF NOT EXISTS mails_at ON mails(at)');
+  try{db.exec('ALTER TABLE mails ADD COLUMN html TEXT');}catch(error){if(!/duplicate column/.test(error.message))throw error;}
   // Marketing: tracked short links (/go/slug) and their clicks, kept past the 90-day event purge.
   db.exec(`CREATE TABLE IF NOT EXISTS links(slug TEXT PRIMARY KEY,target TEXT NOT NULL,network TEXT NOT NULL,label TEXT,created TEXT,created_by TEXT);
     CREATE TABLE IF NOT EXISTS clicks(at INTEGER,slug TEXT,visitor TEXT);CREATE INDEX IF NOT EXISTS clicks_slug ON clicks(slug,at);`);
@@ -209,7 +210,11 @@ export function openStore(path) {
     // The full IP is kept only on suspicious events (security, deleted with them after 90 days).
     record(userId,kind,name,status=null,detail=null,visitor=null,ip=null) { db.prepare('INSERT INTO events(at,user_id,kind,name,status,detail,visitor,ip) VALUES(?,?,?,?,?,?,?,?)').run(Date.now(),userId??null,kind,String(name).slice(0,120),status,detail==null?null:String(detail).slice(0,500),visitor,ip?String(ip).slice(0,64):null); },
     // One-time links (address confirmation, password reset) are masked: a copy must never open an account.
-    recordMail(to,{subject,text},status,error=null) { db.prepare('INSERT INTO mails VALUES(?,(SELECT id FROM users WHERE email=? COLLATE NOCASE),?,?,?,?,?)').run(Date.now(),to,to,subject,text.replace(/([?&]token=)[\w-]+/g,'$1(masqué)'),status,error); },
+    recordMail(to,{subject,text,html},status,error=null) {
+      const mask=v=>v?.replace(/\b(token=)[\w-]+/g,'$1(masqué)')??null;
+      db.prepare('INSERT INTO mails(at,user_id,recipient,subject,body,status,error,html) VALUES(?,(SELECT id FROM users WHERE email=? COLLATE NOCASE),?,?,?,?,?,?)').run(Date.now(),to,to,subject,mask(text),status,error,mask(html));
+    },
+    mailHtml(id) { return db.prepare('SELECT html FROM mails WHERE rowid=?').get(id)?.html; },
     // Salted, rotating daily: the IP itself is never stored, only this hash.
     visitor(ip,agent) {
       if(!ip)return null;
@@ -291,7 +296,7 @@ export function openStore(path) {
       const tickets=db.prepare('SELECT t.*,(SELECT COUNT(*) FROM ticket_messages m WHERE m.ticket_id=t.id) messages FROM tickets t ORDER BY (status=\'open\') DESC,updated DESC LIMIT 200').all();
       const audit=db.prepare(`SELECT at,user_id,name,detail FROM events WHERE kind='admin' ORDER BY at DESC LIMIT 200`).all().map(e=>({...e,user:names[e.user_id]??null}));
       const activity=db.prepare('SELECT at,user_id,visitor,ip,kind,name,status,detail FROM events ORDER BY at DESC LIMIT 2000').all().map(e=>({...e,user:names[e.user_id]??null}));
-      const mails=db.prepare('SELECT at,user_id,recipient,subject,body,status,error FROM mails ORDER BY at DESC LIMIT 200').all().map(m=>({...m,user:names[m.user_id]??null}));
+      const mails=db.prepare('SELECT rowid id,at,user_id,recipient,subject,body,status,error,html IS NOT NULL designed FROM mails ORDER BY at DESC LIMIT 200').all().map(m=>({...m,user:names[m.user_id]??null}));
       return {users,errors,scans,usage,tickets,audit,fixes,activity,mails};
     },
     adminStats(internalEmails,days) { return adminStats(db,{days,internal:db.prepare('SELECT id,email FROM users WHERE email IS NOT NULL').all().filter(u=>internalEmails.has(u.email.toLowerCase())).map(u=>u.id)}); },

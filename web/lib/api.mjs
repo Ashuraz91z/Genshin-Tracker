@@ -389,6 +389,12 @@ export function createApi({dbPath=resolve('data/tracker.sqlite'),publicUrl='',do
           if(input.status!==undefined){store.setTicketStatus(target,input.status);audit('ticket:'+input.status,target);}
           return json(200,store.ticket(target));
         }
+        // Shown in a sandboxed frame of the panel: inline styles and our logo only, no script, and links do nothing.
+        if(kind==='mails'&&id&&method==='GET') {
+          const html=store.mailHtml(target);if(!html)throw new Problem('E-mail introuvable.',404);
+          return new Response(html.replace('<head>','<head><base target="_blank">'),{headers:{...securityHeaders,'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store',
+            'Content-Security-Policy':"default-src 'none'; style-src 'unsafe-inline'; img-src https://genshin-tracker.com; frame-ancestors 'self'; base-uri 'none'; form-action 'none'; sandbox"}});
+        }
         if(kind==='captures'&&id) {
           if(method==='DELETE'){if(!captures.remove(target))throw new Problem('Captures introuvables.',404);audit('captures:delete',target);return json(200,{ok:true});}
           const found=captures.find(target);if(method!=='GET'||!found)throw new Problem('Captures introuvables.',404);

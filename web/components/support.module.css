@@ -119,6 +119,7 @@ button.badge{cursor:pointer;min-height:28px}
 .plot span{width:100%;max-width:24px;background:var(--tone,var(--mint));border-radius:4px 4px 0 0}
 .plot .on{background:var(--input,#0d1727)}
 .axis{display:flex;justify-content:space-between;color:var(--muted);font-size:12px;margin-top:4px}
+.mailFrame{display:block;width:100%;height:680px;border:1px solid var(--line);border-radius:12px;background:#edf1fa}
 .disclosure summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:var(--muted);font-size:13px}
 .num{text-align:right!important;font-variant-numeric:tabular-nums}
 .compact{min-width:0}

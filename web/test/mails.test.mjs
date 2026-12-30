@@ -16,6 +16,9 @@ test('every mail is kept for the panel, without its one-time link, until 90 days
   assert.equal(mails.length,2);assert.equal(ok.user,'Alpha');assert.equal(ok.recipient,'alpha@example.com');assert.equal(ok.subject,sent[0].subject);
   const token=sent[0].text.match(/token=([\w-]+)/)[1];
   assert.ok(!JSON.stringify(mails).includes(token));assert.match(ok.body,/token=\(masqué\)/);
+  assert.equal(ok.designed,1);const html=api.store.mailHtml(ok.id);
+  assert.ok(sent[0].html.includes(token)&&!html.includes(token));assert.match(html,/Choisir un nouveau mot de passe/);
+  assert.notEqual((await api.handle(new Request('http://localhost/api/admin/mails/'+ok.id,{headers:{Host:'localhost'}}))).status,200,'admins only');
   assert.equal(failed.error,'SMTP en panne');
   api.store.db.prepare("UPDATE mails SET at=? WHERE status='sent'").run(Date.now()-91*864e5);
   assert.equal(api.store.adminOverview().mails.length,1,'purged after 90 days');
