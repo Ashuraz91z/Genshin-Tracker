@@ -19,7 +19,7 @@ const en = text => translate('en', text);
 // A French sentence is "covered" when it changes and no obvious French word is left behind.
 const leftovers = /\b(niveau|vœux?|moras|artéfacts?|pièces?|personnages?|aptitudes?|équipe|ouvert|Livres|Matériaux|Donjon|pity douce|Au pire|Avec vos?|garanti|Réactions?|Survie|Résonance|porté|manque|identifié)/;
 // Words that are identical in both languages.
-const same = new Set(['Phase 2', 'Excellent', 'Natlan', 'Nod-Krai', 'Raiden National', 'Raiden hypercarry', 'Skirk Cryo/Hydro', 'Neuvillette Hydro', 'Set', '7.2 · Phase 2']);
+const same = new Set(['Phase 2', 'Excellent', 'Natlan', 'Nod-Krai', 'Raiden National', 'Raiden hypercarry', 'Skirk Cryo/Hydro', 'Neuvillette Hydro', 'Set', '7.2 · Phase 2', '7.3 · Phase 1']);
 const covered = (text, where = '') => { const out = en(text); if (same.has(text)) return out; assert.notEqual(out, text, `not translated ${where}: ${text}`); assert.doesNotMatch(out, leftovers, `French left in: ${out}`); return out; };
 
 test('advice tips are fully translated, whatever branch built them', () => {
@@ -59,8 +59,10 @@ test('primogem forecast, banners and rates are translated', () => {
   for (const r of rows) covered(r.name, 'source');
   for (const b of nextBanners(new Date(2026, 11, 2), 4)) covered(b.label);
   covered(baseRates.fiftyFifty);
-  const up = featuredFor(new Date(2026, 10, 25));
-  covered(up.version); covered(up.checked);
+  for (const date of [new Date(2026, 10, 25), new Date(2026, 11, 30)]) {
+    const up = featuredFor(date);
+    covered(up.version); covered(up.checked);
+  }
 });
 
 test('team analysis, summaries and recommendations are translated', () => {

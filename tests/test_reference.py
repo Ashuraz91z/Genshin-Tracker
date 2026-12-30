@@ -14,4 +14,7 @@ assert characters['wanderer']['GOOD']=='Wanderer'
 assert characters['amber']['ConstellationOrder']==['burst','skill']
 assert json.loads((folder/'artifacts.json').read_text())['gladiatorsfinale']['GOOD']=='GladiatorsFinale'
 assert json.loads((folder/'weapons.json').read_text())['wolfsgravestone']=='WolfsGravestone'
-print('10 reference checks passed: canonical GOOD keys, Traveler, Wanderer and constellation bonuses.')
+aliases=json.loads((folder/'french-aliases.json').read_text())
+assert characters['anastasya']['GOOD']=='Anastasya' and characters['danica']['GOOD']=='Danica'
+assert aliases["Aube d'argent"]=='Silverdawn' and aliases['Séjour empyréen']=='Empyrean Sojourn'
+print('12 reference checks passed: canonical GOOD keys, Traveler, Wanderer and constellation bonuses.')

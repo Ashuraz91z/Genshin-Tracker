@@ -19,7 +19,8 @@ import { featuredFor, nextBanners, wishesToGuarantee } from '../lib/primos.mjs';
 test('featured banner lookup returns the ups only inside their dates', () => {
   assert.deepEqual(featuredFor(new Date(2026,10,24,9)).featured,['Zibai','Linnea']);
   assert.equal(featuredFor(new Date(2026,10,20)),null);
-  assert.equal(featuredFor(new Date(2026,11,16)),null);
+  assert.deepEqual(featuredFor(new Date(2026,11,16)).featured,['Anastasya','Danica']);
+  assert.equal(featuredFor(new Date(2027,0,5)),null);
 });
 test('banner calendar follows the 42-day version cycle and phase 2', () => {
   const [a,b,c]=nextBanners(new Date(2026,10,19,15),3);

@@ -59,7 +59,9 @@ export function fiveStarChances(wishes,pity=0,guaranteed=false) {
 export const baseRates={fiveStar:{base:0.6,softPityFrom:74,hardPity:90},fourStar:{base:5.1,guaranteedEvery:10},
   fiftyFifty:'Un 5★ sur deux est le personnage à l’affiche ; si on perd, le suivant est garanti.'};
 // Personnages à l’affiche (« ups »), saisis à la main d’après des guides : à vérifier en jeu.
-export const featuredBanners=[{start:[2026,10,24],end:[2026,11,15],version:'7.2 · Phase 2',featured:['Zibai','Linnea'],checked:'24 novembre 2026, guides communautaires'}];
+export const featuredBanners=[
+  {start:[2026,10,24],end:[2026,11,15],version:'7.2 · Phase 2',featured:['Zibai','Linnea'],checked:'24 novembre 2026, guides communautaires'},
+  {start:[2026,11,16],end:[2027,0,4],version:'7.3 · Phase 1',featured:['Anastasya','Danica'],checked:'30 décembre 2026, guides communautaires'}];
 export function featuredFor(date) {
   const d=new Date(date.getFullYear(),date.getMonth(),date.getDate());
   return featuredBanners.find(b=>d>=new Date(...b.start)&&d<=new Date(...b.end))??null;

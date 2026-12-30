@@ -1,21 +1,21 @@
 {
   "source": "https://github.com/theBowja/genshin-db",
-  "commit": "8e5badd60b5d894284ccc927a56c9683529d2592",
+  "commit": "8fe27b7425891d567ec8b7378fb8d59aa913cce4",
   "language": "French",
   "counts": {
-    "characters": 126,
-    "weapons": 256,
-    "materials": 931,
-    "artifacts": 63,
-    "talents": 129,
-    "constellations": 129
+    "characters": 128,
+    "weapons": 259,
+    "materials": 937,
+    "artifacts": 65,
+    "talents": 131,
+    "constellations": 131
   },
-  "aliases": 1519,
+  "aliases": 1540,
   "scannerLookupCounts": {
-    "characters": 123,
-    "weapons": 254,
-    "artifacts": 63,
-    "materials": 916
+    "characters": 125,
+    "weapons": 257,
+    "artifacts": 65,
+    "materials": 922
   },
   "notice": "Snapshot communautaire ; couverture actuelle du jeu à contrôler."
 }

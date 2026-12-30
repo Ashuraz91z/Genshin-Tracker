@@ -83,6 +83,20 @@
     ],
     "WeaponType": 3
   },
+  "anastasya": {
+    "GOOD": "Anastasya",
+    "ConstellationName": [
+      "Autocratrix Anastasis"
+    ],
+    "ConstellationOrder": [
+      "burst",
+      "skill"
+    ],
+    "Element": [
+      "cryo"
+    ],
+    "WeaponType": 3
+  },
   "aratakiitto": {
     "GOOD": "AratakiItto",
     "ConstellationName": [
@@ -334,6 +348,20 @@
       "hydro"
     ],
     "WeaponType": 0
+  },
+  "danica": {
+    "GOOD": "Danica",
+    "ConstellationName": [
+      "Orcinus Orca"
+    ],
+    "ConstellationOrder": [
+      "burst",
+      "skill"
+    ],
+    "Element": [
+      "electro"
+    ],
+    "WeaponType": 1
   },
   "dehya": {
     "GOOD": "Dehya",

@@ -14,9 +14,10 @@ const exact = {
   'Quêtes quotidiennes': 'Daily Commissions', 'Récompense quotidienne': 'Daily Reward', 'Bénédiction de la lune': 'Blessing of the Welkin Moon', 'Profondeurs spiralées (36 étoiles)': 'Spiral Abyss (36 stars)',
   'Théâtre imaginarium': 'Imaginarium Theater', 'Assaut stygien': 'Stygian Onslaught', 'Maintenance et codes du live': 'Maintenance and livestream codes',
   'Événements et quêtes de version': 'Events and version quests', 'Passe de combat (Hymne gnostique)': 'Battle Pass (Gnostic Hymn)', 'Boutique de Paimon (poussière)': 'Paimon’s Bargains (Stardust)',
-  'Nouvelle version': 'New version', 'Phase 2': 'Phase 2', '7.2 · Phase 2': '7.2 · Phase 2',
+  'Nouvelle version': 'New version', 'Phase 2': 'Phase 2', '7.2 · Phase 2': '7.2 · Phase 2', '7.3 · Phase 1': '7.3 · Phase 1',
   'Un 5★ sur deux est le personnage à l’affiche ; si on perd, le suivant est garanti.': 'Half of 5★ pulls are the featured character; if you lose the 50/50, the next one is guaranteed.',
   '24 novembre 2026, guides communautaires': 'November 24, 2026, community guides',
+  '30 décembre 2026, guides communautaires': 'December 30, 2026, community guides',
   'presque 100 %': 'almost 100%', 'moins de 1 %': 'under 1%',
 
   // ---- advice.mjs

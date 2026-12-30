@@ -113,3 +113,4 @@ if mirror_commit:
     with (dest/'SOURCES.md').open('a') as sources:sources.write('Illustrations complémentaires : https://github.com/MadeBaruna/paimon-moe/tree/'+mirror_commit+'/static/images (miroir des illustrations du jeu, droits HoYoverse).\n')
 
 with (dest/'SOURCES.md').open('a') as sources:sources.write('Images manquantes : https://enka.network/ui/ et https://gi.yatta.moe/assets/UI/ ; identifiants et icônes manquants vérifiés via https://gi.yatta.moe/api/v2/en/avatar/<id>.\n')
+with (dest/'SOURCES.md').open('a') as sources:sources.write("Accueil (cartes du haut de page) : illustrations de vœu https://enka.network/ui/UI_Gacha_AvatarImg_<Nom>.png, recadrées et converties en WebP (droits HoYoverse).\nIcônes d'ennemis et de boss (web/public/assets/enemies) : noms de fichiers genshin-db src/data/image/enemies.json, images https://enka.network/ui/ (repli gi.yatta.moe), converties en WebP 96 px (droits HoYoverse).\n")

@@ -36,6 +36,11 @@
       "englishName": "Amber"
     },
     {
+      "id": 10000149,
+      "name": "Anastasya",
+      "englishName": "Anastasya"
+    },
+    {
       "id": 10000057,
       "name": "Arataki Itto",
       "englishName": "Arataki Itto"
@@ -124,6 +129,11 @@
       "id": 10000115,
       "name": "Dahlia",
       "englishName": "Dahlia"
+    },
+    {
+      "id": 10000147,
+      "name": "Danica",
+      "englishName": "Danica"
     },
     {
       "id": 10000079,
@@ -776,6 +786,11 @@
       "id": 12436,
       "name": "Lame de rédemption",
       "englishName": "Blade of Atonement"
+    },
+    {
+      "id": 12438,
+      "name": "Croc-de-lion flamboyant",
+      "englishName": "Blazing Lionfang"
     },
     {
       "id": 13516,
@@ -1563,6 +1578,11 @@
       "englishName": "Sharpshooter's Oath"
     },
     {
+      "id": 15517,
+      "name": "Aube d'argent",
+      "englishName": "Silverdawn"
+    },
+    {
       "id": 11438,
       "name": "Lumière argentée",
       "englishName": "Silver Light"
@@ -1796,6 +1816,11 @@
       "id": 14514,
       "name": "Tome du flux éternel",
       "englishName": "Tome of the Eternal Flow"
+    },
+    {
+      "id": 12517,
+      "name": "Torrents de printemps",
+      "englishName": "Torrents of Spring"
     },
     {
       "id": 11422,
@@ -2670,6 +2695,11 @@
       "englishName": "Concealed Unguis"
     },
     {
+      "id": 200130,
+      "name": "Cristal condensé",
+      "englishName": "Condensed Crystallum"
+    },
+    {
       "id": 220007,
       "name": "Résine condensée",
       "englishName": "Condensed Resin"
@@ -2848,6 +2878,11 @@
       "id": 113043,
       "name": "Cloche de daka",
       "englishName": "Daka's Bell"
+    },
+    {
+      "id": 113097,
+      "name": "Silex endommagé",
+      "englishName": "Damaged Flint"
     },
     {
       "id": 112005,
@@ -3078,6 +3113,21 @@
       "id": 100095,
       "name": "Anguille",
       "englishName": "Eel Meat"
+    },
+    {
+      "id": 113094,
+      "name": "Armure de l'illusion éclatante",
+      "englishName": "Effulgent Illusion's Armor"
+    },
+    {
+      "id": 113095,
+      "name": "Couronne de l'illusion éclatante",
+      "englishName": "Effulgent Illusion's Crown"
+    },
+    {
+      "id": 113096,
+      "name": "Essence de l'illusion éclatante",
+      "englishName": "Effulgent Illusion's Essence"
     },
     {
       "id": 100054,
@@ -6520,6 +6570,11 @@
       "englishName": "Winter Icelea"
     },
     {
+      "id": 222006,
+      "name": "Vitrail de givre",
+      "englishName": "Winterlight Frostpane"
+    },
+    {
       "id": 200902,
       "name": "Faiseur de vœux",
       "englishName": "Wishmaker"
@@ -6650,6 +6705,16 @@
       "id": 15020,
       "name": "Emblème du destin brisé",
       "englishName": "Emblem of Severed Fate"
+    },
+    {
+      "id": 15050,
+      "name": "Séjour empyréen",
+      "englishName": "Empyrean Sojourn"
+    },
+    {
+      "id": 15049,
+      "name": "Avènement historique",
+      "englishName": "Epochal Advent"
     },
     {
       "id": 15040,
@@ -8394,6 +8459,281 @@
             {
               "id": 113005,
               "name": "Souffle de Stormterror",
+              "count": 2
+            },
+            {
+              "id": 104319,
+              "name": "Couronne de la sagesse",
+              "count": 1
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": 14901,
+      "name": "Anastasya",
+      "englishName": "Anastasya",
+      "data": {
+        "id": 14901,
+        "name": "Anastasya",
+        "combat1": {
+          "name": "L'aube au-delà de l'hiver éternel",
+          "descriptionRaw": "<color=#FFD780FF>Attaque normale</color>\nEnchaîne jusqu'à 5 tirs consécutifs.\n\n<color=#FFD780FF>Attaque chargée</color>\nEffectue un <color=#FFD780FF>tir visé</color> plus précis infligeant davantage de DGT.\nLors de la visée, la flèche se charge de glace, infligeant de considérables <color=#99FFFFFF>DGT Cryo</color> quand elle est complètement chargée.\n\n<color=#FFD780FF>Attaque plongeante</color>\nTire une pluie de flèches depuis les airs et plonge au sol, attaquant les ennemis en chemin et infligeant des DGT de zone à l'impact.",
+          "description": "Attaque normale\nEnchaîne jusqu'à 5 tirs consécutifs.\n\nAttaque chargée\nEffectue un tir visé plus précis infligeant davantage de DGT.\nLors de la visée, la flèche se charge de glace, infligeant de considérables DGT Cryo quand elle est complètement chargée.\n\nAttaque plongeante\nTire une pluie de flèches depuis les airs et plonge au sol, attaquant les ennemis en chemin et infligeant des DGT de zone à l'impact.",
+          "attributes": {
+            "labels": [
+              "DGT 1er coup|{param1:F1P}",
+              "DGT 2e coup|{param2:F1P}",
+              "DGT 3e coup|{param3:F1P} ×2",
+              "DGT 4e coup|{param4:F1P} ×3",
+              "DGT 5e coup|{param5:F1P}",
+              "DGT tir visé|{param6:F1P}",
+              "DGT tir visé (pleine charge)|{param7:F1P}",
+              "DGT durant la chute|{param8:F1P}",
+              "DGT chute basse/élevée|{param9:F1P}/{param10:F1P}"
+            ]
+          }
+        },
+        "combat2": {
+          "name": "Le jugement divin de l'étoile polaire",
+          "descriptionRaw": "Anastasya révèle la véritable nature de la transcendance, infligeant des <color=#99FFFFFF>DGT Cryo de zone</color>, libérant sa puissance de différentes manières selon la méthode de déclenchement et obtenant différentes {LINK#N11490001}<color=#FFD780FF>bénédictions</color>{/LINK}.\n\n<color=#FFD780FF>Appui simple</color>\nAccorde la bénédiction de l'<color=#FFD780FF>amour</color> et projette la <color=#FFD780FF>couronne de l'étoile pâle</color>, un héritage de la cour impériale.\nLa <color=#FFD780FF>couronne de l'étoile pâle</color> suit le personnage déployé et inflige deux fois des <color=#99FFFFFF>DGT Cryo de zone</color> aux ennemis proches toutes les 2 s.\n{LINK#N11500004}<color=#FFD780FF>Radiance astrale</color>{/LINK} : les DGT infligés lors du 2e coup de la <color=#FFD780FF>couronne de l'étoile pâle</color> sont convertis en <color=#99FFFFFF>DGT Cryo de zone</color> considérés comme des DGT de réaction astrale correspondante.\n\n<color=#FFD780FF>Appui long</color>\nAccorde la bénédiction de l'<color=#FFD780FF>honneur</color> et déploie une maîtrise exceptionnelle des armes héritée de la cour impériale.\nDans cet état, les attaques normales d'Anastasya sont converties en un enchaînement de 5 coups avec la <color=#FFD780FF>lance bénie « Dolgomernoye »</color>, infligeant des <color=#99FFFFFF>DGT Cryo de zone</color> ne pouvant pas être enchantés, elle ne peut pas utiliser d'attaques chargées, sa RÉS à l'interruption augmente et elle peut se déplacer sur l'eau.\n<color=#FFD780FF>Radiance astrale</color> : les derniers DGT infligés par chaque coup d'une attaque normale avec la <color=#FFD780FF>lance bénie</color> sont convertis en <color=#99FFFFFF>DGT Cryo de zone</color> considérés comme des DGT de réaction astrale correspondante.",
+          "description": "Anastasya révèle la véritable nature de la transcendance, infligeant des DGT Cryo de zone, libérant sa puissance de différentes manières selon la méthode de déclenchement et obtenant différentes **bénédictions**.\n\nAppui simple\nAccorde la bénédiction de l'amour et projette la couronne de l'étoile pâle, un héritage de la cour impériale.\nLa couronne de l'étoile pâle suit le personnage déployé et inflige deux fois des DGT Cryo de zone aux ennemis proches toutes les 2 s.\n**Radiance astrale** : les DGT infligés lors du 2e coup de la couronne de l'étoile pâle sont convertis en DGT Cryo de zone considérés comme des DGT de réaction astrale correspondante.\n\nAppui long\nAccorde la bénédiction de l'honneur et déploie une maîtrise exceptionnelle des armes héritée de la cour impériale.\nDans cet état, les attaques normales d'Anastasya sont converties en un enchaînement de 5 coups avec la lance bénie « Dolgomernoye », infligeant des DGT Cryo de zone ne pouvant pas être enchantés, elle ne peut pas utiliser d'attaques chargées, sa RÉS à l'interruption augmente et elle peut se déplacer sur l'eau.\nRadiance astrale : les derniers DGT infligés par chaque coup d'une attaque normale avec la lance bénie sont convertis en DGT Cryo de zone considérés comme des DGT de réaction astrale correspondante.",
+          "attributes": {
+            "labels": [
+              "DGT appui simple|{param1:F1P}",
+              "DGT appui long|{param2:F1P}",
+              "DGT Cryo (couronne de l'étoile pâle)|{param3:F1P} ×2",
+              "DGT d'Astroconduction/Astrodispersion (couronne de l'étoile pâle)|{param4:F1P}/{param5:F1P}",
+              "DGT Cryo 1er coup|{param6:F1P}",
+              "DGT Cryo 2e coup|{param7:F1P} ×2",
+              "DGT Cryo 3e coup|{param8:F1P}",
+              "DGT Cryo 4e coup|{param9:F1P} ×3",
+              "DGT Cryo 5e coup|{param10:F1P} ×3",
+              "DGT d'Astroconduction/Astrodispersion (1er coup)|{param11:F1P}/{param12:F1P}",
+              "DGT d'Astroconduction/Astrodispersion (2e coup)|{param13:F1P}/{param14:F1P}",
+              "DGT d'Astroconduction/Astrodispersion (3e coup)|{param15:F1P}/{param16:F1P}",
+              "DGT d'Astroconduction/Astrodispersion (4e coup)|{param17:F1P}/{param18:F1P}",
+              "DGT d'Astroconduction/Astrodispersion (5e coup)|{param19:F1P}/{param20:F1P}",
+              "Durée de couronne de l'étoile pâle|{param21:F1} s",
+              "Durée de bénédiction de l'honneur|{param22:F1} s",
+              "Temps de recharge|{param23:F1} s"
+            ]
+          }
+        },
+        "combat3": {
+          "name": "Au nouveau monde",
+          "descriptionRaw": "La {LINK#N11490001}<color=#FFD780FF>bénédiction</color>{/LINK} actuelle d'Anastasya détermine quel déchaînement élémentaire elle peut utiliser et comment elle manie le pouvoir du {LINK#N11490002}<color=#FFD780FF>scellement</color>{/LINK}.\n\n<color=#FFD780FF>Au nouveau monde</color>\nDisponible lorsque Anastasya bénéficie de la bénédiction de l'<color=#FFD780FF>amour</color>, cette attaque inflige des <color=#99FFFFFF>DGT Cryo de zone</color> et met en pause la durée de la couronne de l'étoile pâle.\nPendant ce temps, les DGT de réaction astrale infligés par tous les personnages de l'équipe à proximité augmentent et l'attaque de la couronne de l'étoile pâle inflige une instance supplémentaire de <color=#99FFFFFF>DGT Cryo de zone</color> considérés comme des DGT de réaction d'Astroconduction. De plus, Anastasya se <color=#FFD780FF>scelle</color> lorsqu'elle n'est plus déployée pendant ce temps et, à la fin du <color=#FFD780FF>scellement</color>, peut utiliser sa compétence élémentaire de descellement spéciale {LINK#N11490003}<color=#FFD780FF>Édit de l'étoile pâle : Triomphe</color>{/LINK}.\n\n<color=#FFD780FF>Nuit éternelle cédant devant l'aube</color>\nDisponible lorsque Anastasya bénéficie de la bénédiction de l'<color=#FFD780FF>honneur</color>, cette attaque libère la puissance de la <color=#FFD780FF>lance bénie</color> pour infliger des <color=#99FFFFFF>DGT Cryo de zone</color> considérés comme des DGT de réaction d'Astroconduction et met en pause la durée de la bénédiction.\nDe plus, Anastasya <color=#FFD780FF>scelle</color> un maximum de 3 autres personnages dans l'équipe et, à la fin du <color=#FFD780FF>scellement</color>, peut utiliser sa compétence élémentaire de descellement spéciale {LINK#N11490004}<color=#FFD780FF>Édit de l'étoile pâle : Annihilation</color>{/LINK}.\n\n<color=#FFD780FF>Radiance astrale</color> : tous ces DGT de réaction d'Astroconduction sont convertis en <color=#99FFFFFF>DGT Cryo de zone</color> considérés comme des DGT de réaction astrale correspondante.",
+          "description": "La **bénédiction** actuelle d'Anastasya détermine quel déchaînement élémentaire elle peut utiliser et comment elle manie le pouvoir du **scellement**.\n\nAu nouveau monde\nDisponible lorsque Anastasya bénéficie de la bénédiction de l'amour, cette attaque inflige des DGT Cryo de zone et met en pause la durée de la couronne de l'étoile pâle.\nPendant ce temps, les DGT de réaction astrale infligés par tous les personnages de l'équipe à proximité augmentent et l'attaque de la couronne de l'étoile pâle inflige une instance supplémentaire de DGT Cryo de zone considérés comme des DGT de réaction d'Astroconduction. De plus, Anastasya se scelle lorsqu'elle n'est plus déployée pendant ce temps et, à la fin du scellement, peut utiliser sa compétence élémentaire de descellement spéciale **Édit de l'étoile pâle : Triomphe**.\n\nNuit éternelle cédant devant l'aube\nDisponible lorsque Anastasya bénéficie de la bénédiction de l'honneur, cette attaque libère la puissance de la lance bénie pour infliger des DGT Cryo de zone considérés comme des DGT de réaction d'Astroconduction et met en pause la durée de la bénédiction.\nDe plus, Anastasya scelle un maximum de 3 autres personnages dans l'équipe et, à la fin du scellement, peut utiliser sa compétence élémentaire de descellement spéciale **Édit de l'étoile pâle : Annihilation**.\n\nRadiance astrale : tous ces DGT de réaction d'Astroconduction sont convertis en DGT Cryo de zone considérés comme des DGT de réaction astrale correspondante.",
+          "attributes": {
+            "labels": [
+              "DGT compétence (Au nouveau monde)|{param1:F1P}",
+              "Bonus de DGT de réaction astrale (Au nouveau monde)|{param2:F1P}",
+              "DGT bonus d'Astroconduction/Astrodispersion (couronne de l'étoile pâle)|{param3:F1P}/{param4:F1P}",
+              "DGT d'Astroconduction/Astrodispersion (Triomphe)|{param5:F1P}/{param6:F1P}",
+              "DGT d'Astroconduction/Astrodispersion (Nuit éternelle cédant devant l'aube)|{param7:F1P}/{param8:F1P}",
+              "DGT Cryo 1er coup (Annihilation)|{param9:F1P} ×5",
+              "DGT d'Astroconduction/Astrodispersion 1er coup (Annihilation)|{param10:F1P}/{param11:F1P}",
+              "DGT d'Astroconduction/Astrodispersion 2e coup (Annihilation)|{param12:F1P}/{param13:F1P}",
+              "DGT d'Astroconduction/Astrodispersion 3e coup (Annihilation)|{param14:F1P}/{param15:F1P}",
+              "Durée d'Au nouveau monde|{param16:F1} s",
+              "Durée de Nuit éternelle cédant devant l'aube|{param17:F1} s",
+              "Temps de recharge|{param18:F1} s",
+              "Énergie élémentaire|{param19:I}"
+            ]
+          }
+        },
+        "passive1": {
+          "name": "Règne radieux de la nuit",
+          "descriptionRaw": "Lorsque Anastasya a utilisé sa compétence élémentaire <color=#FFD780FF>Le jugement divin de l'étoile polaire</color>, tous les personnages de l'équipe obtiennent une <color=#FFD780FF>distinction</color> pendant 20 s : augmente les DGT CRIT de 12 %.\nSi un personnage de l'équipe est {LINK#N11490002}<color=#FFD780FF>scellé</color>{/LINK}, sa <color=#FFD780FF>distinction</color> est temporairement répartie équitablement entre les personnages de l'équipe qui ne sont pas <color=#FFD780FF>scellés</color> et ce, jusqu'à 8 s après la fin de son scellement.",
+          "description": "Lorsque Anastasya a utilisé sa compétence élémentaire Le jugement divin de l'étoile polaire, tous les personnages de l'équipe obtiennent une distinction pendant 20 s : augmente les DGT CRIT de 12 %.\nSi un personnage de l'équipe est **scellé**, sa distinction est temporairement répartie équitablement entre les personnages de l'équipe qui ne sont pas scellés et ce, jusqu'à 8 s après la fin de son scellement."
+        },
+        "passive2": {
+          "name": "Lamentation pour les disparus",
+          "descriptionRaw": "Lorsque Anastasya fait partie de l'équipe, les réactions astrales de tous les personnages de l'équipe obtiennent les effets suivants : \n· <color=#FFD780FF>Réactions d'Astroconduction</color> : les effets bonus accordés par les étendues polaris sont davantage renforcés, et créer un prisme de lumière stellaire permet à l'étendue polaris d'accorder immédiatement un effet bonus.\n· <color=#FFD780FF>Réactions d'Astrodispersion</color> : les vortex stellaires et les vortex errants sont directement de Niv.2 lors de leur création, cet effet pouvant être déclenché une fois toutes les secondes, et le coefficient de DGT de base des réactions d'Astrodispersion augmente de 10 %.",
+          "description": "Lorsque Anastasya fait partie de l'équipe, les réactions astrales de tous les personnages de l'équipe obtiennent les effets suivants : \n· Réactions d'Astroconduction : les effets bonus accordés par les étendues polaris sont davantage renforcés, et créer un prisme de lumière stellaire permet à l'étendue polaris d'accorder immédiatement un effet bonus.\n· Réactions d'Astrodispersion : les vortex stellaires et les vortex errants sont directement de Niv.2 lors de leur création, cet effet pouvant être déclenché une fois toutes les secondes, et le coefficient de DGT de base des réactions d'Astrodispersion augmente de 10 %."
+        },
+        "passive3": {
+          "name": "Jubilé stellaire : Retour immaculé",
+          "descriptionRaw": "#Anastasya passe en <color=#FFD780FF>radiance «{NON_BREAK_SPACE}Astroconduction »</color> lorsqu'elle est dans une {LINK#N11330003}<color=#FFD780FF>étendue polaris</color>{/LINK}, et en <color=#FFD780FF>radiance «{NON_BREAK_SPACE}Astrodispersion »</color> pendant 8 s lorsqu'un personnage de l'équipe a déclenché une réaction d'Astrodispersion à proximité.\nLorsqu'un personnage de l'équipe déclenche une réaction de Supraconduction ou de Dispersion Cryo, elle est convertie en réaction d'Astroconduction ou d'Astrodispersion, dont les DGT de base augmentent selon l'ATQ d'Anastasya : chaque tranche de 100{NON_BREAK_SPACE}pts d'ATQ augmente les DGT de base de ces réactions de 0,7 %, les DGT pouvant être augmentés d'un maximum de 14 % de cette manière.",
+          "description": "Anastasya passe en radiance « Astroconduction » lorsqu'elle est dans une **étendue polaris**, et en radiance « Astrodispersion » pendant 8 s lorsqu'un personnage de l'équipe a déclenché une réaction d'Astrodispersion à proximité.\nLorsqu'un personnage de l'équipe déclenche une réaction de Supraconduction ou de Dispersion Cryo, elle est convertie en réaction d'Astroconduction ou d'Astrodispersion, dont les DGT de base augmentent selon l'ATQ d'Anastasya : chaque tranche de 100 pts d'ATQ augmente les DGT de base de ces réactions de 0,7 %, les DGT pouvant être augmentés d'un maximum de 14 % de cette manière."
+        },
+        "passive4": {
+          "name": "Faveur de la neige tombante",
+          "descriptionRaw": "Les personnages de l'équipe qui sont hors combat dans une zone de Snezhnaya, hormis Nod-Krai, récupère graduellement des PV. Cet effet ne s'applique pas dans les donjons, dans les Donjons de la conquête et dans les Profondeurs spiralées.\nDe plus, lorsque Anastasya fait partie de l'équipe, Œil de Graie ne perd pas d'énergie et son énergie est immédiatement restaurée à 30 % si elle est inférieure à ce seuil.",
+          "description": "Les personnages de l'équipe qui sont hors combat dans une zone de Snezhnaya, hormis Nod-Krai, récupère graduellement des PV. Cet effet ne s'applique pas dans les donjons, dans les Donjons de la conquête et dans les Profondeurs spiralées.\nDe plus, lorsque Anastasya fait partie de l'équipe, Œil de Graie ne perd pas d'énergie et son énergie est immédiatement restaurée à 30 % si elle est inférieure à ce seuil."
+        },
+        "costs": {
+          "lvl2": [
+            {
+              "id": 202,
+              "name": "Mora",
+              "count": 12500
+            },
+            {
+              "id": 104365,
+              "name": "Enseignement de la Charité",
+              "count": 3
+            },
+            {
+              "id": 112149,
+              "name": "Graine chimérique",
+              "count": 6
+            }
+          ],
+          "lvl3": [
+            {
+              "id": 202,
+              "name": "Mora",
+              "count": 17500
+            },
+            {
+              "id": 104366,
+              "name": "Guide de la Charité",
+              "count": 2
+            },
+            {
+              "id": 112150,
+              "name": "Noyau chimérique",
+              "count": 3
+            }
+          ],
+          "lvl4": [
+            {
+              "id": 202,
+              "name": "Mora",
+              "count": 25000
+            },
+            {
+              "id": 104366,
+              "name": "Guide de la Charité",
+              "count": 4
+            },
+            {
+              "id": 112150,
+              "name": "Noyau chimérique",
+              "count": 4
+            }
+          ],
+          "lvl5": [
+            {
+              "id": 202,
+              "name": "Mora",
+              "count": 30000
+            },
+            {
+              "id": 104366,
+              "name": "Guide de la Charité",
+              "count": 6
+            },
+            {
+              "id": 112150,
+              "name": "Noyau chimérique",
+              "count": 6
+            }
+          ],
+          "lvl6": [
+            {
+              "id": 202,
+              "name": "Mora",
+              "count": 37500
+            },
+            {
+              "id": 104366,
+              "name": "Guide de la Charité",
+              "count": 9
+            },
+            {
+              "id": 112150,
+              "name": "Noyau chimérique",
+              "count": 9
+            }
+          ],
+          "lvl7": [
+            {
+              "id": 202,
+              "name": "Mora",
+              "count": 120000
+            },
+            {
+              "id": 104367,
+              "name": "Philosophie de la Charité",
+              "count": 4
+            },
+            {
+              "id": 112151,
+              "name": "Cœur chimérique",
+              "count": 4
+            },
+            {
+              "id": 113095,
+              "name": "Couronne de l'illusion éclatante",
+              "count": 1
+            }
+          ],
+          "lvl8": [
+            {
+              "id": 202,
+              "name": "Mora",
+              "count": 260000
+            },
+            {
+              "id": 104367,
+              "name": "Philosophie de la Charité",
+              "count": 6
+            },
+            {
+              "id": 112151,
+              "name": "Cœur chimérique",
+              "count": 6
+            },
+            {
+              "id": 113095,
+              "name": "Couronne de l'illusion éclatante",
+              "count": 1
+            }
+          ],
+          "lvl9": [
+            {
+              "id": 202,
+              "name": "Mora",
+              "count": 450000
+            },
+            {
+              "id": 104367,
+              "name": "Philosophie de la Charité",
+              "count": 12
+            },
+            {
+              "id": 112151,
+              "name": "Cœur chimérique",
+              "count": 9
+            },
+            {
+              "id": 113095,
+              "name": "Couronne de l'illusion éclatante",
+              "count": 2
+            }
+          ],
+          "lvl10": [
+            {
+              "id": 202,
+              "name": "Mora",
+              "count": 700000
+            },
+            {
+              "id": 104367,
+              "name": "Philosophie de la Charité",
+              "count": 16
+            },
+            {
+              "id": 112151,
+              "name": "Cœur chimérique",
+              "count": 12
+            },
+            {
+              "id": 113095,
+              "name": "Couronne de l'illusion éclatante",
               "count": 2
             },
             {
@@ -12953,6 +13293,273 @@
             {
               "id": 113070,
               "name": "Plume érodée",
+              "count": 2
+            },
+            {
+              "id": 104319,
+              "name": "Couronne de la sagesse",
+              "count": 1
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": 14701,
+      "name": "Danica",
+      "englishName": "Danica",
+      "data": {
+        "id": 14701,
+        "name": "Danica",
+        "combat1": {
+          "name": "Canon de la propreté",
+          "descriptionRaw": "<color=#FFD780FF>Attaque normale</color>\nEnchaîne jusqu'à 4 coups d'épée.\n\n<color=#FFD780FF>Attaque chargée</color>\nConsomme de l'endurance de façon continue pour exécuter une succession d'entailles aussi rapides que tranchantes.\nL'attaque chargée se termine sur un coup puissant.\n\n<color=#FFD780FF>Attaque plongeante</color>\nPlonge depuis les airs pour frapper le sol, infligeant des DGT aux ennemis en chemin et des DGT de zone à l'impact.",
+          "description": "Attaque normale\nEnchaîne jusqu'à 4 coups d'épée.\n\nAttaque chargée\nConsomme de l'endurance de façon continue pour exécuter une succession d'entailles aussi rapides que tranchantes.\nL'attaque chargée se termine sur un coup puissant.\n\nAttaque plongeante\nPlonge depuis les airs pour frapper le sol, infligeant des DGT aux ennemis en chemin et des DGT de zone à l'impact.",
+          "attributes": {
+            "labels": [
+              "DGT 1er coup|{param1:F1P}",
+              "DGT 2e coup|{param2:F1P}",
+              "DGT 3e coup|{param3:F1P} ×2",
+              "DGT 4e coup|{param4:F1P}",
+              "DGT enchaînement attaque chargée|{param5:F1P}",
+              "DGT coup final attaque chargée|{param6:P}",
+              "Coût d'endurance attaque chargée|{param7:F1} pts/s",
+              "Durée max|{param8:F1} s",
+              "DGT durant la chute|{param9:F1P}",
+              "DGT chute basse/élevée|{param10:P}/{param11:P}"
+            ]
+          }
+        },
+        "combat2": {
+          "name": "Ancre de nettoyage",
+          "descriptionRaw": "#Utilise une chaîne et une ancre pour infliger des <color=#FFACFFFF>DGT Électro de zone</color> aux ennemis proches et invoquer une <color=#FFD780FF>ancre de tempête</color>, un outil indispensable à toute domestique.\nL'<color=#FFD780FF>ancre de tempête</color> suit votre personnage dans l'équipe et l'assiste au combat de différentes manières selon que Danica soit présente ou non sur le terrain :\n· Si Danica <color=#FFD780FF>n'est pas sur le terrain</color> : l'<color=#FFD780FF>ancre de tempête</color> effectue une attaque coordonnée infligeant des <color=#FFACFFFF>DGT Électro de zone</color> lorsqu'une attaque <color=#FFACFFFF>Électro</color> ou <color=#99FFFFFF>Cryo</color> de votre personnage déployé touche un ennemi, cet effet pouvant être déclenché une fois toutes les 1,5 s.\n· Si Danica <color=#FFD780FF>est sur le terrain</color> : elle utilise l'<color=#FFD780FF>ancre de tempête</color> pendant ses attaques normales pour infliger des <color=#FFACFFFF>DGT Électro</color> ne pouvant pas être enchantés, mais elle ne peut plus effectuer d'attaques chargées ou plongeantes.\n\nDe plus, pendant la durée d'une <color=#FFD780FF>ancre de tempête</color>, Danica peut accumuler de la {LINK#N11470001}<color=#FFD780FF>volonté de purification</color>{/LINK}, une ressource spéciale, lorsqu'une attaque <color=#FFACFFFF>Électro</color> ou <color=#99FFFFFF>Cryo</color> d'un autre personnage de l'équipe sur le terrain touche un ennemi ou qu'elle-même touche un ennemi en utilisant son <color=#FFD780FF>ancre de tempête</color> lors d'une attaque normale.\nUne fois sa <color=#FFD780FF>volonté de purification</color> au maximum, Danica peut la <color=#FFD780FF></color>consommer pour déclencher une compétence élémentaire spéciale selon qu'elle soit ou non sur le terrain :\n· Si Danica <color=#FFD780FF>n'est pas sur le terrain</color> : basculer pour Danica déclenche la compétence élémentaire spéciale {LINK#N11470002}<color=#FFD780FF>Volonté de protection</color>{/LINK}, créant une protection royale et lui permettant de devenir une {LINK#N11470004}<color=#FFD780FF>domestique «{NON_BREAK_SPACE}Garde royale »</color>{/LINK}.\n· Si Danica <color=#FFD780FF>est sur le terrain</color> : elle peut utiliser sa compétence élémentaire spéciale {LINK#N11470003}<color=#FFD780FF>Volonté d'épuration</color>{/LINK} et devenir une {LINK#N11470004}<color=#FFD780FF>domestique « Nettoyeuse »</color>{/LINK}.\n\nUtiliser à nouveau la compétence élémentaire pendant la durée d'une <color=#FFD780FF>ancre de tempête</color> ne réinitialise pas la durée de l'<color=#FFD780FF>ancre de tempête</color>.",
+          "description": "Utilise une chaîne et une ancre pour infliger des DGT Électro de zone aux ennemis proches et invoquer une ancre de tempête, un outil indispensable à toute domestique.\nL'ancre de tempête suit votre personnage dans l'équipe et l'assiste au combat de différentes manières selon que Danica soit présente ou non sur le terrain :\n· Si Danica n'est pas sur le terrain : l'ancre de tempête effectue une attaque coordonnée infligeant des DGT Électro de zone lorsqu'une attaque Électro ou Cryo de votre personnage déployé touche un ennemi, cet effet pouvant être déclenché une fois toutes les 1,5 s.\n· Si Danica est sur le terrain : elle utilise l'ancre de tempête pendant ses attaques normales pour infliger des DGT Électro ne pouvant pas être enchantés, mais elle ne peut plus effectuer d'attaques chargées ou plongeantes.\n\nDe plus, pendant la durée d'une ancre de tempête, Danica peut accumuler de la **volonté de purification**, une ressource spéciale, lorsqu'une attaque Électro ou Cryo d'un autre personnage de l'équipe sur le terrain touche un ennemi ou qu'elle-même touche un ennemi en utilisant son ancre de tempête lors d'une attaque normale.\nUne fois sa volonté de purification au maximum, Danica peut la consommer pour déclencher une compétence élémentaire spéciale selon qu'elle soit ou non sur le terrain :\n· Si Danica n'est pas sur le terrain : basculer pour Danica déclenche la compétence élémentaire spéciale **Volonté de protection**, créant une protection royale et lui permettant de devenir une **domestique « Garde royale »**.\n· Si Danica est sur le terrain : elle peut utiliser sa compétence élémentaire spéciale **Volonté d'épuration** et devenir une **domestique « Nettoyeuse »**.\n\nUtiliser à nouveau la compétence élémentaire pendant la durée d'une ancre de tempête ne réinitialise pas la durée de l'ancre de tempête.",
+          "attributes": {
+            "labels": [
+              "DGT compétence|{param1:F1P}",
+              "DGT d'Astroconduction Volonté de protection|{param2:F1P}",
+              "DGT d'Astroconduction Volonté d'épuration|{param3:F1P}",
+              "DGT attaque coordonnée (ancre de tempête)|{param4:F1P}",
+              "PV max du bouclier|{param5:F1P} ATQ + {param6:F1}",
+              "DGT Électro 1er coup (attaque normale d'ancre de tempête)|{param7:F1P}",
+              "DGT Électro 2e coup (attaque normale d'ancre de tempête)|{param8:F1P}",
+              "DGT Électro 3e coup (attaque normale d'ancre de tempête)|{param9:F1P} ×2",
+              "DGT Électro 4e coup (attaque normale d'ancre de tempête)|{param10:F1P}",
+              "Durée d'ancre de tempête|{param11:F1} s",
+              "Temps de recharge (Volonté de protection)|{param12:F1} s",
+              "Temps de recharge|{param13:F1} s"
+            ]
+          }
+        },
+        "combat3": {
+          "name": "Cérémonie de purification",
+          "descriptionRaw": "#Prend le contrôle du champ de bataille comme il sied à la fidèle servante de la Tsarine pour enchaîner 5 coups, infligeant chacun des <color=#FFACFFFF>DGT Électro de zone</color>.\n\n<color=#FFD780FF>Radiance « Astroconduction »</color> :\n· Les 1er et 5e coups infligent des <color=#FFACFFFF>DGT Électro de zone</color> supplémentaires considérés comme des DGT de réaction d'Astroconduction.\n· Divers bonus sont accordés selon la {LINK#N11470004}<color=#FFD780FF>forme de servante</color>{/LINK} de Danica pendant 20{NON_BREAK_SPACE}s après avoir utilisé un déchaînement élémentaire :\n<color=#FFD780FF>Domestique « Garde royale »</color> : l'ATQ de tous les personnages de l'équipe augmente selon l'ATQ de Danica.\n<color=#FFD780FF>Domestique « Nettoyeuse »</color> : la {LINK#N11470001}<color=#FFD780FF>volonté de purification</color>{/LINK} de Danica se remplit au maximum et sa compétence élémentaire spéciale {LINK#N11470003}<color=#FFD780FF>Volonté d'épuration</color>{/LINK} inflige davantage de DGT.\nCes bonus sont annulés lorsque Danica sort de sa <color=#FFD780FF>forme de servante</color>.",
+          "description": "Prend le contrôle du champ de bataille comme il sied à la fidèle servante de la Tsarine pour enchaîner 5 coups, infligeant chacun des DGT Électro de zone.\n\nRadiance « Astroconduction » :\n· Les 1er et 5e coups infligent des DGT Électro de zone supplémentaires considérés comme des DGT de réaction d'Astroconduction.\n· Divers bonus sont accordés selon la **forme de servante** de Danica pendant 20 s après avoir utilisé un déchaînement élémentaire :\nDomestique « Garde royale » : l'ATQ de tous les personnages de l'équipe augmente selon l'ATQ de Danica.\nDomestique « Nettoyeuse » : la **volonté de purification** de Danica se remplit au maximum et sa compétence élémentaire spéciale **Volonté d'épuration** inflige davantage de DGT.\nCes bonus sont annulés lorsque Danica sort de sa forme de servante.",
+          "attributes": {
+            "labels": [
+              "DGT Électro/Astroconduction 1er coup|{param1:F1P}/{param2:F1P}",
+              "DGT Électro 2e/3e/4e coup|{param3:F1P}",
+              "DGT Électro/Astroconduction 5e coup|{param4:F1P}/{param5:F1P}",
+              "Bonus d'ATQ|{param6:F1P}",
+              "Limite de bonus d'ATQ|{param7:F1}",
+              "Bonus DGT Volonté d'épuration|{param8:F1P}",
+              "Durée des bonus|{param9:F1} s",
+              "Temps de recharge|{param10:F1} s",
+              "Énergie élémentaire|{param11:I}"
+            ]
+          }
+        },
+        "passive1": {
+          "name": "Hymne des vagues anciennes",
+          "descriptionRaw": "#L'<color=#FFD780FF>ancre de tempête</color> diminue également la <color=#FFACFFFF>RÉS Électro</color> des ennemis proches de 15 %.\n<color=#FFD780FF>Radiance « Astroconduction »</color> : la <color=#FFACFFFF>RÉS Électro</color> des ennemis à proximité de l'<color=#FFD780FF>ancre de tempête</color> diminue de 15{NON_BREAK_SPACE}% supplémentaires et leur <color=#99FFFFFF>RÉS Cryo</color> de 30 %.",
+          "description": "L'ancre de tempête diminue également la RÉS Électro des ennemis proches de 15 %.\nRadiance « Astroconduction » : la RÉS Électro des ennemis à proximité de l'ancre de tempête diminue de 15 % supplémentaires et leur RÉS Cryo de 30 %."
+        },
+        "passive2": {
+          "name": "L'heure est au grand nettoyage",
+          "descriptionRaw": "Après avoir utilisé {LINK#N11470003}<color=#FFD780FF>Volonté d'épuration</color>{/LINK}, la VIT d'attaque de Danica augmente de 20 % et toucher un ennemi avec une attaque normale utilisant l'<color=#FFD780FF>ancre de tempête</color> accorde 25 pts de {LINK#N11470001}<color=#FFD780FF>volonté de purification</color>{/LINK} supplémentaires, ces effets pouvant être cumulés 3 fois maximum.\nAprès avoir utilisé {LINK#N11470002}<color=#FFD780FF>Volonté de protection</color>{/LINK}, l'ATQ de Danica augmente de 20 %.\nLes effets susmentionnés durent jusqu'à la fin de la {LINK#N11470004}<color=#FFD780FF>forme de servante</color>{/LINK} concernée.",
+          "description": "Après avoir utilisé **Volonté d'épuration**, la VIT d'attaque de Danica augmente de 20 % et toucher un ennemi avec une attaque normale utilisant l'ancre de tempête accorde 25 pts de **volonté de purification** supplémentaires, ces effets pouvant être cumulés 3 fois maximum.\nAprès avoir utilisé **Volonté de protection**, l'ATQ de Danica augmente de 20 %.\nLes effets susmentionnés durent jusqu'à la fin de la **forme de servante** concernée."
+        },
+        "passive3": {
+          "name": "Jubilé stellaire : Aucune négligence",
+          "descriptionRaw": "#Lorsqu'un personnage de l'équipe déclenche une réaction de Supraconduction, elle est convertie en réaction d'Astroconduction, dont les DGT de base augmentent selon l'ATQ de Danica : chaque tranche de 100 pts d'ATQ augmente les DGT de base de réaction d'Astroconduction de 0,7 %, les DGT pouvant être augmentés d'un maximum de 14 % de cette manière.\n\nDe plus, Danica passe en <color=#FFD780FF>radiance «{NON_BREAK_SPACE}Astroconduction »</color> lorsqu'elle se trouve dans une {LINK#N11330003}<color=#FFD780FF>étendue polaris</color>{/LINK}.",
+          "description": "Lorsqu'un personnage de l'équipe déclenche une réaction de Supraconduction, elle est convertie en réaction d'Astroconduction, dont les DGT de base augmentent selon l'ATQ de Danica : chaque tranche de 100 pts d'ATQ augmente les DGT de base de réaction d'Astroconduction de 0,7 %, les DGT pouvant être augmentés d'un maximum de 14 % de cette manière.\n\nDe plus, Danica passe en radiance « Astroconduction » lorsqu'elle se trouve dans une **étendue polaris**."
+        },
+        "passive4": {
+          "name": "Insensible au gel et à la neige",
+          "descriptionRaw": "Dans les zones de Grand froid, vos personnages dans l'équipe obtiennent l'effet Foulée célère : augmente la VIT de déplacement de 10 % et diminue la consommation d'endurance de 10 %.\nCet effet ne s'applique pas dans les donjons, dans les Donjons de la conquête et dans les Profondeurs spiralées, et ne peut pas être cumulé.",
+          "description": "Dans les zones de Grand froid, vos personnages dans l'équipe obtiennent l'effet Foulée célère : augmente la VIT de déplacement de 10 % et diminue la consommation d'endurance de 10 %.\nCet effet ne s'applique pas dans les donjons, dans les Donjons de la conquête et dans les Profondeurs spiralées, et ne peut pas être cumulé."
+        },
+        "costs": {
+          "lvl2": [
+            {
+              "id": 202,
+              "name": "Mora",
+              "count": 12500
+            },
+            {
+              "id": 104371,
+              "name": "Enseignement de la Gloire",
+              "count": 3
+            },
+            {
+              "id": 112146,
+              "name": "Paillette éthérée",
+              "count": 6
+            }
+          ],
+          "lvl3": [
+            {
+              "id": 202,
+              "name": "Mora",
+              "count": 17500
+            },
+            {
+              "id": 104372,
+              "name": "Guide de la Gloire",
+              "count": 2
+            },
+            {
+              "id": 112147,
+              "name": "Cristal éthéré",
+              "count": 3
+            }
+          ],
+          "lvl4": [
+            {
+              "id": 202,
+              "name": "Mora",
+              "count": 25000
+            },
+            {
+              "id": 104372,
+              "name": "Guide de la Gloire",
+              "count": 4
+            },
+            {
+              "id": 112147,
+              "name": "Cristal éthéré",
+              "count": 4
+            }
+          ],
+          "lvl5": [
+            {
+              "id": 202,
+              "name": "Mora",
+              "count": 30000
+            },
+            {
+              "id": 104372,
+              "name": "Guide de la Gloire",
+              "count": 6
+            },
+            {
+              "id": 112147,
+              "name": "Cristal éthéré",
+              "count": 6
+            }
+          ],
+          "lvl6": [
+            {
+              "id": 202,
+              "name": "Mora",
+              "count": 37500
+            },
+            {
+              "id": 104372,
+              "name": "Guide de la Gloire",
+              "count": 9
+            },
+            {
+              "id": 112147,
+              "name": "Cristal éthéré",
+              "count": 9
+            }
+          ],
+          "lvl7": [
+            {
+              "id": 202,
+              "name": "Mora",
+              "count": 120000
+            },
+            {
+              "id": 104373,
+              "name": "Philosophie de la Gloire",
+              "count": 4
+            },
+            {
+              "id": 112148,
+              "name": "Écaille éthérée",
+              "count": 4
+            },
+            {
+              "id": 113088,
+              "name": "Branche flétrie et tordue",
+              "count": 1
+            }
+          ],
+          "lvl8": [
+            {
+              "id": 202,
+              "name": "Mora",
+              "count": 260000
+            },
+            {
+              "id": 104373,
+              "name": "Philosophie de la Gloire",
+              "count": 6
+            },
+            {
+              "id": 112148,
+              "name": "Écaille éthérée",
+              "count": 6
+            },
+            {
+              "id": 113088,
+              "name": "Branche flétrie et tordue",
+              "count": 1
+            }
+          ],
+          "lvl9": [
+            {
+              "id": 202,
+              "name": "Mora",
+              "count": 450000
+            },
+            {
+              "id": 104373,
+              "name": "Philosophie de la Gloire",
+              "count": 12
+            },
+            {
+              "id": 112148,
+              "name": "Écaille éthérée",
+              "count": 9
+            },
+            {
+              "id": 113088,
+              "name": "Branche flétrie et tordue",
+              "count": 2
+            }
+          ],
+          "lvl10": [
+            {
+              "id": 202,
+              "name": "Mora",
+              "count": 700000
+            },
+            {
+              "id": 104373,
+              "name": "Philosophie de la Gloire",
+              "count": 16
+            },
+            {
+              "id": 112148,
+              "name": "Écaille éthérée",
+              "count": 12
+            },
+            {
+              "id": 113088,
+              "name": "Branche flétrie et tordue",
               "count": 2
             },
             {
@@ -39162,7 +39769,7 @@
           "description": "Chaque attaque touchant le bouclier de jade génère les effets suivants :\n· Augmente la force du bouclier de 5 %.\n· Cet effet peut être cumulé 5 fois maximum et dure jusqu'à la fin du bouclier."
         },
         "passive2": {
-          "name": "Domination de la Terre",
+          "name": "Domination de la terre",
           "descriptionRaw": "Augmente les DGT infligés par les attaques de Zhongli citées ci-dessous en fonction de ses PV max :\n· Augmentation de DGT des attaques normales, chargées et plongeantes : 1,39 % des PV max.\n· Augmentation de DGT de dorsale rocheuse, de DGT de résonance et de DGT de l'appui long de <color=#FFD780FF>Dominus Lapidis</color> : 1,9 % des PV max.\n·Augmentation de DGT de <color=#FFD780FF>Chute de météore</color> : 33 % des PV max.",
           "description": "Augmente les DGT infligés par les attaques de Zhongli citées ci-dessous en fonction de ses PV max :\n· Augmentation de DGT des attaques normales, chargées et plongeantes : 1,39 % des PV max.\n· Augmentation de DGT de dorsale rocheuse, de DGT de résonance et de DGT de l'appui long de Dominus Lapidis : 1,9 % des PV max.\n·Augmentation de DGT de Chute de météore : 33 % des PV max."
         },
@@ -39844,6 +40451,45 @@
           "name": "Feu sauvage",
           "descriptionRaw": "<color=#FFD780FF>Pluie de flèches</color> augmente la VIT de déplacement de tous les personnages de l'équipe de 15 % et leur ATQ de 15 % pendant 10 s.",
           "description": "Pluie de flèches augmente la VIT de déplacement de tous les personnages de l'équipe de 15 % et leur ATQ de 15 % pendant 10 s."
+        }
+      }
+    },
+    {
+      "id": 14901,
+      "name": "Anastasya",
+      "englishName": "Anastasya",
+      "data": {
+        "id": 14901,
+        "name": "Anastasya",
+        "c1": {
+          "name": "Aux années passées, aux cœurs encore en flammes",
+          "descriptionRaw": "L'effet de l'aptitude d'élévation {LINK#P1492101}<color=#FFD780FF>Règne radieux de la nuit</color>{/LINK} est renforcé : les <color=#FFD780FF>distinctions</color> augmentent également l'ATQ des personnages <color=#99FFFFFF>Cryo</color> de 15 % et la maîtrise élémentaire des autres personnages de 60 pts.\nDe plus, lorsqu'un personnage est {LINK#N11490002}<color=#FFD780FF>scellé</color>{/LINK}, la répartition de sa <color=#FFD780FF>distinction</color> ne lui fait pas perdre la sienne<color=#FFD780FF></color>. Si Anastasya est scellée à cause de son déchaînement élémentaire <color=#FFD780FF>Au nouveau monde</color>, les <color=#FFD780FF>distinctions</color> divisées équitablement entre chacun des autres personnages passent à 300 % de leur valeur d'origine.",
+          "description": "L'effet de l'aptitude d'élévation **Règne radieux de la nuit** est renforcé : les distinctions augmentent également l'ATQ des personnages Cryo de 15 % et la maîtrise élémentaire des autres personnages de 60 pts.\nDe plus, lorsqu'un personnage est **scellé**, la répartition de sa distinction ne lui fait pas perdre la sienne. Si Anastasya est scellée à cause de son déchaînement élémentaire Au nouveau monde, les distinctions divisées équitablement entre chacun des autres personnages passent à 300 % de leur valeur d'origine."
+        },
+        "c2": {
+          "name": "À l'hiver, à tous ceux qui en subissent la morsure",
+          "descriptionRaw": "Lorsque Anastasya a utilisé sa compétence élémentaire <color=#FFD780FF>Le jugement divin de l'étoile polaire</color>, les effets suivants sont appliqués selon sa bénédiction actuelle :\n· <color=#FFD780FF>Amour</color> : les DGT CRIT des DGT de réaction astrale infligés par tous les personnages de l'équipe à proximité augmentent de 50 % pendant 30 s.\n· <color=#FFD780FF>Honneur</color> : les attaques normales d'Anastasya, ainsi que son déchaînement élémentaire <color=#FFD780FF>Nuit éternelle cédant devant l'aube</color> et sa compétence élémentaire de descellement spéciale {LINK#N11490004}<color=#FFD780FF>Édit de l'étoile pâle : Annihilation</color>{/LINK}, infligent des DGT d'une valeur équivalant à 130 % des DGT d'origine pendant 15 s.\n\nDe plus, les DGT de réaction astrale infligés par tous les personnages de l'équipe à proximité bénéficient d'une {LINK#N11190007}<color=#FFD780FF>élévation</color>{/LINK} de 5 %.",
+          "description": "Lorsque Anastasya a utilisé sa compétence élémentaire Le jugement divin de l'étoile polaire, les effets suivants sont appliqués selon sa bénédiction actuelle :\n· Amour : les DGT CRIT des DGT de réaction astrale infligés par tous les personnages de l'équipe à proximité augmentent de 50 % pendant 30 s.\n· Honneur : les attaques normales d'Anastasya, ainsi que son déchaînement élémentaire Nuit éternelle cédant devant l'aube et sa compétence élémentaire de descellement spéciale **Édit de l'étoile pâle : Annihilation**, infligent des DGT d'une valeur équivalant à 130 % des DGT d'origine pendant 15 s.\n\nDe plus, les DGT de réaction astrale infligés par tous les personnages de l'équipe à proximité bénéficient d'une **élévation** de 5 %."
+        },
+        "c3": {
+          "name": "Aux nuits blanches, embrasons notre chagrin",
+          "descriptionRaw": "Niveau d'aptitude <color=#FFD780FF>{LINK#S11495}Au nouveau monde{/LINK}</color> +3.\nNiveau max : 15",
+          "description": "Niveau d'aptitude **Au nouveau monde** +3.\nNiveau max : 15"
+        },
+        "c4": {
+          "name": "Aux tyrans, chantez le chœur des rebelles",
+          "descriptionRaw": "L'effet des <color=#FFD780FF>{LINK#P1492101}distinctions{/LINK}{LINK#T1491}{/LINK}</color> est renforcé : les bonus de DGT CRIT, d'ATQ et de maîtrise élémentaire passent à 130 % de leur valeur d'origine.",
+          "description": "L'effet des **distinctions****** est renforcé : les bonus de DGT CRIT, d'ATQ et de maîtrise élémentaire passent à 130 % de leur valeur d'origine."
+        },
+        "c5": {
+          "name": "Marchez, jusqu'à ce que la dernière braise de la putréfaction s'éteigne",
+          "descriptionRaw": "Niveau d'aptitude <color=#FFD780FF>{LINK#S11492}Le jugement divin de l'étoile polaire{/LINK}</color> +3.\nNiveau max : 15",
+          "description": "Niveau d'aptitude **Le jugement divin de l'étoile polaire** +3.\nNiveau max : 15"
+        },
+        "c6": {
+          "name": "Levez les yeux, une aube immaculée arrivera",
+          "descriptionRaw": "Lorsque Anastasya a utilisé sa compétence élémentaire <color=#FFD780FF>Le jugement divin de l'étoile polaire</color>, les effets suivants sont appliqués selon sa bénédiction actuelle :\n· <color=#FFD780FF>Amour</color> : la prochaine fois qu'un autre personnage est déployé sur le terrain, un effet similaire à {LINK#N11490003}<color=#FFD780FF>Édit de l'étoile pâle : Triomphe</color>{/LINK} est déclenché, infligeant des DGT d'une valeur équivalant à 200 % des DGT d'origine. De plus, les DGT de réaction astrale infligés par tous les personnages de l'équipe à proximité bénéficient d'une <color=#FFD780FF>élévation</color> de 10 %.\n·<color=#FFD780FF>Honneur</color> : la prochaine fois que la compétence élémentaire est utilisée avec un appui simple, un effet similaire à la phase 3 d'{LINK#N11490004}<color=#FFD780FF>Édit de l'étoile pâle : Annihilation</color>{/LINK} est déclenché, infligeant des DGT d'une valeur équivalant à 250 % des DGT d'origine. Si aucun autre personnage de l'équipe n'est {LINK#N11490002}<color=#FFD780FF>scellé</color>{/LINK}, Anastasya est considérée comme bénéficiant des {LINK#P1492101}<color=#FFD780FF>distinctions</color>{/LINK} de tous les personnages de l'équipe pour cette attaque. Ces effets sont annulés à la fin du <color=#FFD780FF>scellement</color> des autres personnages de l'équipe. De plus, les DGT de réaction astrale infligés par Anastasya bénéficient d'une {LINK#N11190007}<color=#FFD780FF>élévation</color>{/LINK} de 20 %.\n\nCes effets durent 30 s et peuvent être déclenchés une fois toutes les 15 s.",
+          "description": "Lorsque Anastasya a utilisé sa compétence élémentaire Le jugement divin de l'étoile polaire, les effets suivants sont appliqués selon sa bénédiction actuelle :\n· Amour : la prochaine fois qu'un autre personnage est déployé sur le terrain, un effet similaire à **Édit de l'étoile pâle : Triomphe** est déclenché, infligeant des DGT d'une valeur équivalant à 200 % des DGT d'origine. De plus, les DGT de réaction astrale infligés par tous les personnages de l'équipe à proximité bénéficient d'une élévation de 10 %.\n·Honneur : la prochaine fois que la compétence élémentaire est utilisée avec un appui simple, un effet similaire à la phase 3 d'**Édit de l'étoile pâle : Annihilation** est déclenché, infligeant des DGT d'une valeur équivalant à 250 % des DGT d'origine. Si aucun autre personnage de l'équipe n'est **scellé**, Anastasya est considérée comme bénéficiant des **distinctions** de tous les personnages de l'équipe pour cette attaque. Ces effets sont annulés à la fin du scellement des autres personnages de l'équipe. De plus, les DGT de réaction astrale infligés par Anastasya bénéficient d'une **élévation** de 20 %.\n\nCes effets durent 30 s et peuvent être déclenchés une fois toutes les 15 s."
         }
       }
     },
@@ -40546,6 +41192,45 @@
           "name": "Que la joie suive",
           "descriptionRaw": "La VIT d'attaque du personnage déployé augmente de 10 % lorsqu'il est affecté par l'effet Faveur favonienne du déchaînement élémentaire <color=#FFD780FF>{LINK#S11155}Psautier radieux{/LINK}</color>.\nDe plus, lorsqu'un personnage déployé affecté par une faveur favonienne est vaincu :\n· Dahlia le réanime immédiatement.\n· Les PV de ce personnage sont restaurés à 100 %.\nCet effet peut être déclenché une fois toutes les 15 min.",
           "description": "La VIT d'attaque du personnage déployé augmente de 10 % lorsqu'il est affecté par l'effet Faveur favonienne du déchaînement élémentaire **Psautier radieux**.\nDe plus, lorsqu'un personnage déployé affecté par une faveur favonienne est vaincu :\n· Dahlia le réanime immédiatement.\n· Les PV de ce personnage sont restaurés à 100 %.\nCet effet peut être déclenché une fois toutes les 15 min."
+        }
+      }
+    },
+    {
+      "id": 14701,
+      "name": "Danica",
+      "englishName": "Danica",
+      "data": {
+        "id": 14701,
+        "name": "Danica",
+        "c1": {
+          "name": "Service dans le palais glacé",
+          "descriptionRaw": "Lorsque Danica déclenche la compétence élémentaire spéciale {LINK#N11470003}<color=#FFD780FF>Volonté d'épuration</color>{/LINK} ou {LINK#N11470002}<color=#FFD780FF>Volonté de protection</color>{/LINK}, elle récupère 20 pts d'énergie élémentaire, cet effet pouvant être déclenché une fois toutes les 14 s.\nDe plus, après avoir utilisé le déchaînement élémentaire {LINK#S11475}<color=#FFD780FF>Cérémonie de purification</color>{/LINK}, les effets bonus de la forme de {LINK#N11470004}<color=#FFD780FF>domestique « Nettoyeuse »</color>{/LINK} augmentent de 120 %, et ceux de la forme de {LINK#N11470004}<color=#FFD780FF>domestique « Garde royale »</color>{/LINK} de 100 %.",
+          "description": "Lorsque Danica déclenche la compétence élémentaire spéciale **Volonté d'épuration** ou **Volonté de protection**, elle récupère 20 pts d'énergie élémentaire, cet effet pouvant être déclenché une fois toutes les 14 s.\nDe plus, après avoir utilisé le déchaînement élémentaire **Cérémonie de purification**, les effets bonus de la forme de **domestique « Nettoyeuse »** augmentent de 120 %, et ceux de la forme de **domestique « Garde royale »** de 100 %."
+        },
+        "c2": {
+          "name": "Calme dans les sables brûlants",
+          "descriptionRaw": "#Danica peut utiliser immédiatement sa compétence élémentaire spéciale {LINK#N11470002}<color=#FFD780FF>Volonté de protection</color>{/LINK} lorsqu'elle entre en combat.\nAprès avoir utilisé sa compétence élémentaire spéciale de cette manière, Danica obtient un édit de purification pendant 6 s : permet d'utiliser son attaque normale avec un appui long pour déclencher sa compétence élémentaire spéciale {LINK#N11470003}<color=#FFD780FF>Volonté d'épuration</color>{/LINK}, infligeant des DGT d'une valeur équivalant à 150{NON_BREAK_SPACE}% des DGT d'origine, et passer en {LINK#N11470004}<color=#FFD780FF>domestique « Nettoyeuse »</color>{/LINK}. L'édit de purification est annulé lorsque Danica quitte le terrain.\nLes effets ci-dessus ne peuvent pas être déclenchés à nouveau pendant la durée de l'<color=#FFD780FF>ancre de tempête</color>.\n\nEn invoquant une <color=#FFD780FF>ancre de tempête</color>, Danica accorde également 10 cumuls de <color=#FFD780FF>chœur de célébration</color> à tous les personnages de l'équipe à proximité.\nLorsqu'un personnage avec cet effet inflige des DGT de réaction d'Astroconduction, il consomme 1 cumul de <color=#FFD780FF>chœur de célébration</color> pour augmenter les DGT infligés d'une valeur équivalant à 80 % de l'ATQ de Danica.\nDe plus, lorsque Danica inflige des DGT de réaction d'Astroconduction alors qu'elle est en forme de {LINK#N11470004}<color=#FFD780FF>domestique « Nettoyeuse »</color>{/LINK}, elle peut consommer jusqu'à 2 cumuls de <color=#FFD780FF>chœur de célébration</color> pour augmenter les DGT infligés d'une valeur équivalant à 500 % de son ATQ.\nRéinitialiser la durée de l'<color=#FFD780FF>ancre de tempête</color> ou déclencher la compétence élémentaire spéciale <color=#FFD780FF>Volonté d'épuration</color> en utilisant une attaque normale avec un appui long réinitialise le cumuls de <color=#FFD780FF>chœur de célébration</color> des personnages de l'équipe à proximité.",
+          "description": "Danica peut utiliser immédiatement sa compétence élémentaire spéciale **Volonté de protection** lorsqu'elle entre en combat.\nAprès avoir utilisé sa compétence élémentaire spéciale de cette manière, Danica obtient un édit de purification pendant 6 s : permet d'utiliser son attaque normale avec un appui long pour déclencher sa compétence élémentaire spéciale **Volonté d'épuration**, infligeant des DGT d'une valeur équivalant à 150 % des DGT d'origine, et passer en **domestique « Nettoyeuse »**. L'édit de purification est annulé lorsque Danica quitte le terrain.\nLes effets ci-dessus ne peuvent pas être déclenchés à nouveau pendant la durée de l'ancre de tempête.\n\nEn invoquant une ancre de tempête, Danica accorde également 10 cumuls de chœur de célébration à tous les personnages de l'équipe à proximité.\nLorsqu'un personnage avec cet effet inflige des DGT de réaction d'Astroconduction, il consomme 1 cumul de chœur de célébration pour augmenter les DGT infligés d'une valeur équivalant à 80 % de l'ATQ de Danica.\nDe plus, lorsque Danica inflige des DGT de réaction d'Astroconduction alors qu'elle est en forme de **domestique « Nettoyeuse »**, elle peut consommer jusqu'à 2 cumuls de chœur de célébration pour augmenter les DGT infligés d'une valeur équivalant à 500 % de son ATQ.\nRéinitialiser la durée de l'ancre de tempête ou déclencher la compétence élémentaire spéciale Volonté d'épuration en utilisant une attaque normale avec un appui long réinitialise le cumuls de chœur de célébration des personnages de l'équipe à proximité."
+        },
+        "c3": {
+          "name": "Ombre dans la forêt de lames",
+          "descriptionRaw": "Niveau d'aptitude {LINK#S11475}<color=#FFD780FF>Cérémonie de purification</color>{/LINK} +3.\nNiveau max : 15",
+          "description": "Niveau d'aptitude **Cérémonie de purification** +3.\nNiveau max : 15"
+        },
+        "c4": {
+          "name": "Bouclier dans le froid glacial",
+          "descriptionRaw": "Lorsque le personnage déployé bénéficie d'une protection royale et inflige des DGT de réaction d'Astroconduction à un ennemi, les autres personnages de l'équipe récupère 3 pts d'énergie élémentaire, cet effet pouvant être déclenché une fois toutes les 3,5 s.\nDe plus, la forme de {LINK#N11470004}<color=#FFD780FF>domestique « Nettoyeuse »</color>{/LINK} de Danica déploie également une protection royale, qui disparaît si elle sort de cette forme ou quitte le terrain.",
+          "description": "Lorsque le personnage déployé bénéficie d'une protection royale et inflige des DGT de réaction d'Astroconduction à un ennemi, les autres personnages de l'équipe récupère 3 pts d'énergie élémentaire, cet effet pouvant être déclenché une fois toutes les 3,5 s.\nDe plus, la forme de **domestique « Nettoyeuse »** de Danica déploie également une protection royale, qui disparaît si elle sort de cette forme ou quitte le terrain."
+        },
+        "c5": {
+          "name": "Médiation dans la discorde",
+          "descriptionRaw": "Niveau d'aptitude {LINK#S11472}<color=#FFD780FF>Ancre de nettoyage</color>{/LINK} +3.\nNiveau max : 15",
+          "description": "Niveau d'aptitude **Ancre de nettoyage** +3.\nNiveau max : 15"
+        },
+        "c6": {
+          "name": "L'étoile qui s'éveille avant l'aube",
+          "descriptionRaw": "#Lorsqu'une <color=#FFD780FF>ancre de tempête</color> est présente, les DGT de réaction d'Astroconduction infligés par les personnages de l'équipe à proximité bénéficient d'une {LINK#N11190007}<color=#FFD780FF>élévation</color>{/LINK} de 15 %.\nDe plus, les {LINK#N11470004}<color=#FFD780FF>formes de servante</color>{/LINK} de Danica sont renforcées :\n<color=#FFD780FF>Domestique « Garde royale »</color> : chaque tranche de 1 000 pts d'ATQ de Danica augmente les DGT de réaction d'Astroconduction infligés par votre personnage déployé de 10{NON_BREAK_SPACE}%, jusqu'à un maximum de 40 %.\n<color=#FFD780FF>Domestique « Nettoyeuse »</color> : chaque tranche de 500 pts d'ATQ de Danica augmente le taux CRIT de la compétence élémentaire spéciale {LINK#N11470003}<color=#FFD780FF>Volonté d'épuration</color>{/LINK} de Danica de 2,5 % et les DGT CRIT de 25 %, le taux CRIT pouvant être augmenté d'un maximum de 10 % et les DGT CRIT de 100 % de cette manière.\nLes renforcements susmentionnés durent jusqu'à ce que Danica quitte la <color=#FFD780FF>forme de servante</color> concernée.",
+          "description": "Lorsqu'une ancre de tempête est présente, les DGT de réaction d'Astroconduction infligés par les personnages de l'équipe à proximité bénéficient d'une **élévation** de 15 %.\nDe plus, les **formes de servante** de Danica sont renforcées :\nDomestique « Garde royale » : chaque tranche de 1 000 pts d'ATQ de Danica augmente les DGT de réaction d'Astroconduction infligés par votre personnage déployé de 10 %, jusqu'à un maximum de 40 %.\nDomestique « Nettoyeuse » : chaque tranche de 500 pts d'ATQ de Danica augmente le taux CRIT de la compétence élémentaire spéciale **Volonté d'épuration** de Danica de 2,5 % et les DGT CRIT de 25 %, le taux CRIT pouvant être augmenté d'un maximum de 10 % et les DGT CRIT de 100 % de cette manière.\nLes renforcements susmentionnés durent jusqu'à ce que Danica quitte la forme de servante concernée."
         }
       }
     },
