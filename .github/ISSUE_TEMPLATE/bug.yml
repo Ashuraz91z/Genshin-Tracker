@@ -12,7 +12,7 @@ body:
     attributes:
       label: Version de Kamera
       description: Visible en bas du menu latéral de Kamera.
-      placeholder: "1.0.2"
+      placeholder: "1.0.3"
     validations:
       required: true
   - type: dropdown

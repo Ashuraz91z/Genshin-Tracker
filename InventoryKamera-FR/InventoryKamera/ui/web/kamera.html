@@ -379,6 +379,12 @@ details.adv{margin-top:14px}details.adv summary{cursor:pointer;color:var(--dim);
 .toast .errs{margin:12px 0 0;padding:10px 12px;max-height:150px;overflow:auto;border-radius:12px;background:rgba(3,7,16,.55);border:1px solid rgba(255,255,255,.07);font:12px/1.65 var(--mono);color:var(--muted);list-style:none;user-select:text}
 .toast .errs li::before{content:"• ";color:var(--gold)}
 .toast .tr{display:flex;gap:8px;justify-content:flex-end;margin-top:12px}
+.help{width:min(680px,calc(100vw - 32px));max-height:calc(100vh - 32px);overflow:auto;padding:22px 24px;border-radius:22px;color:inherit;background:#101a2c;border:0;box-shadow:0 0 0 1px rgba(255,155,155,.6),0 24px 60px -20px rgba(0,0,0,.8)}
+.help::backdrop{background:rgba(3,7,16,.7)}
+/* Points à vérifier, pas déjà validés : case vide, « ! » sur ce qui cloche. */
+.help .tick svg{display:none}.help .chk:not(.warn) .tick{background:none;border-color:rgba(255,255,255,.3)}.help .chk.warn .tick::after{content:"!";font-weight:700}
+.help h2{margin:0 0 6px;font:600 20px var(--display)}.help p{margin:0 0 12px;color:var(--muted);font-size:13px}
+.help .tr{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;margin-top:16px}
 
 /* ---------- Transition douce ---------- */
 .cine{position:fixed;inset:0;z-index:80;background:rgba(5,9,18,.55);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);opacity:0;animation:cinein .22s var(--ease) forwards;pointer-events:none}
@@ -675,6 +681,7 @@ details.adv{margin-top:14px}details.adv summary{cursor:pointer;color:var(--dim);
 </div>
 
 <div class="toast glass" id="toast" role="status" hidden></div>
+<dialog class="help glass" id="scanHelp" aria-labelledby="scanHelpTitle"></dialog>
 <div class="tour" id="tour" hidden><div class="spot" id="tourSpot"></div><div class="tip glass" id="tourTip"><div class="eyebrow" id="tourK"></div><h3 id="tourT"></h3><p id="tourP"></p><div class="row"><button class="btn ghost" id="tourEnd"></button><span class="row"><button class="btn" id="tourPrev"></button><button class="btn primary" id="tourNext"></button></span></div></div></div>
 <script>
 (function(){
@@ -842,7 +849,9 @@ function render(s){
   if(body.dataset.sig!==sig+LANG){body.dataset.sig=sig+LANG;body.innerHTML=rows.length?rows.map(r=>"<tr>"+r.map(v=>"<td>"+esc(v)+"</td>").join("")+"</tr>").join(""):'<tr><td colspan="6" class="empty-row">'+t("Aucun personnage chargé.")+'</td></tr>';}
   setText($("#history"),t(a.history||""));
   renderProfile(s);obSync();
-  const up=$("#updatePill");up.hidden=!s.update;if(s.update)setText(up.querySelector("span"),L("Mise à jour ","Update ")+s.update.version);
+  const up=$("#updatePill");up.hidden=!s.update;if(s.update)setText(up.querySelector("span"),(s.updating?L("Installation ","Installing "):L("Mise à jour ","Update "))+s.update.version);
+  if(s.update&&!s.updating&&!updateOffered&&s.onboarded!==false&&!s.running&&$("#toast").hidden&&!$("#scanHelp").open){updateOffered=true;
+    showToast("ok",L("Kamera "+s.update.version+" est disponible","Kamera "+s.update.version+" is available"),L("Un clic suffit : Kamera se met à jour puis se rouvre. Vos réglages et vos exports sont conservés.","One click: Kamera updates, then reopens. Your settings and exports are kept."),[],[L("Mettre à jour","Update now"),()=>send({cmd:"click",id:"openUpdate"})]);}
   if(s.onboarded===false&&!obShown){obShown=true;obOpen(0);}
 }
 const esc=v=>String(v==null?"–":v).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -903,7 +912,20 @@ function cine(title,sub,done){
   setTimeout(()=>{done&&done();el.classList.add("out");setTimeout(()=>el.remove(),400);},240);}
 
 // ---------- Bandeau de fin de scan ----------
-let errStart=0,wasRunning=false;
+let errStart=0,wasRunning=false,updateOffered=false;
+// Same rule as manyErrors in web/lib/scan.mjs: a requested category left empty, or errors on more than 10 % of the pieces read (30 at least).
+function manyErrors(n,c,set,stopped){const k={scanCharacters:"characters",scanWeapons:"weapons",scanArtifacts:"artifacts"},total=(+c.characters||0)+(+c.weapons||0)+(+c.artifacts||0);
+  return n>0&&((!stopped&&Object.keys(k).some(x=>set[x]&&!+c[k[x]]))||(n>=30&&n>total*.1));}
+function showScanHelp(n,sum){const d=$("#scanHelp"),r=S.resolution,game=(S.settings||{}).language==="EN"?L("anglais","English"):L("français","French");
+  d.innerHTML='<h2 id="scanHelpTitle">'+L("Beaucoup d’erreurs de lecture","Many reading errors")+'</h2><p>'+esc(n+L(" erreur"+(n>1?"s":"")+" · "," error"+(n>1?"s":"")+" · ")+sum)+'<br>'+L("Inutile de relancer tout de suite : vérifiez d’abord ces réglages.","Don’t scan again yet: check these settings first.")+'</p>'+
+    chk(0,L("Résolution 1920 × 1080, format 16:9","Resolution 1920 × 1080, 16:9"),r?L("Votre dernier scan : ","Your last scan: ")+esc(r.replace("x"," × ")):L("Dans les paramètres graphiques de Genshin.","In Genshin’s graphics settings."),r&&r!=="1920x1080")+
+    chk(1,L("HDR et filtres d’écran désactivés","HDR and screen filters off"),L("Paramètres Windows › Système › Affichage.","Windows Settings › System › Display."))+
+    chk(2,L("Genshin en ","Genshin in ")+game,L("C’est la langue choisie dans Kamera : les deux doivent être identiques.","This is the language set in Kamera: both must match."))+
+    chk(3,L("Genshin au premier plan","Genshin in front"),L("Aucune fenêtre par-dessus. Ne touchez ni la souris ni le clavier pendant le scan.","No window over it. Don’t touch the mouse or keyboard during the scan."))+
+    chk(4,L("Vitesse « Lent » si ça continue","“Slow” speed if it keeps failing"),L("Dans les options de Kamera.","In Kamera’s settings."))+
+    '<div class="tr"><button class="btn" id="helpBug">'+L("Signaler un bug","Report a bug")+'</button><button class="btn" id="helpLog">'+L("Voir le journal","Open log")+'</button><button class="btn" id="helpOptions">'+L("Ouvrir Options","Open Settings")+'</button><button class="btn primary" id="helpOk">'+L("Compris","Got it")+'</button></div>';
+  $("#helpOk").onclick=()=>d.close();$("#helpLog").onclick=()=>{d.close();go("journal");};$("#helpOptions").onclick=()=>{d.close();go("options");};$("#helpBug").onclick=()=>{d.close();send({cmd:"click",id:"reportBug"});};
+  if(!d.open)d.showModal();$("#helpOk").focus();}
 function scanProblems(text){const out=[];const seen=new Set();const add=x=>{if(!seen.has(x)){seen.add(x);out.push(x);}};
   const art=/Unable to validate information for artifact ID#(\d+)[\s\S]*?Invalid artifact ([a-z ]+)[\s\S]*?Slot: (\w+)\s*Set: (\w+)\s*Rarity: (\d)\s*Level: (\d+)/g;let m;
   while((m=art.exec(text)))add(L("Artéfact #","Artifact #")+m[1]+" · "+m[5]+"★ "+m[3]+" · "+m[4]+" +"+m[6]+" — "+(/main/.test(m[2])?L("stat principale illisible","unreadable main stat"):L("sous-stat illisible","unreadable substat")));
@@ -911,18 +933,21 @@ function scanProblems(text){const out=[];const seen=new Set();const add=x=>{if(!
   const other=/(Failed to parse quantity for \S+|Personnage incomplet : [^\n]+|Could not determine [^\n]+|Constellation de [^\n]+|Résolution [^\n]+|Genshin a perdu le premier plan[^\n]*|Failed to scan weapon[^\n]*)/g;
   while((m=other.exec(text))){const x=m[1].trim();if(!/^Personnage incomplet : *$/.test(x))add(x.replace(/^Failed to parse quantity for /,L("Quantité illisible : ","Unreadable quantity: ")));}
   return out;}
-function showToast(kind,title,sub,items){const t=$("#toast");
+function showToast(kind,title,sub,items,action){const t=$("#toast");
   t.className="toast glass "+kind;t.hidden=false;
   t.innerHTML='<div class="th"><span class="ti"><svg class="i"><use href="#'+(kind==="ok"?"i-check":"i-info")+'"/></svg></span><div><b>'+esc(title)+'</b><small>'+esc(sub)+'</small></div></div>'+
     (items.length?'<ul class="errs">'+items.slice(0,40).map(x=>'<li>'+esc(x)+'</li>').join("")+(items.length>40?'<li>… +'+(items.length-40)+'</li>':"")+'</ul>':"")+
-    '<div class="tr">'+(items.length?'<button class="btn" id="toastBug">'+L("Signaler un bug","Report a bug")+'</button><button class="btn" id="toastLog">'+L("Voir le journal","Open log")+'</button>':"")+'<button class="btn primary" id="toastOk">'+L("Compris","Got it")+'</button></div>';
+    '<div class="tr">'+(items.length?'<button class="btn" id="toastBug">'+L("Signaler un bug","Report a bug")+'</button><button class="btn" id="toastLog">'+L("Voir le journal","Open log")+'</button>':"")+'<button class="btn'+(action?"":" primary")+'" id="toastOk">'+(action?L("Plus tard","Later"):L("Compris","Got it"))+'</button>'+(action?'<button class="btn primary" id="toastAction">'+esc(action[0])+'</button>':"")+'</div>';
+  if(action)$("#toastAction").onclick=()=>{t.hidden=true;action[1]();};
   $("#toastOk").onclick=()=>{t.hidden=true;};const lg=$("#toastLog");if(lg)lg.onclick=()=>{t.hidden=true;go("journal");};const bg=$("#toastBug");if(bg)bg.onclick=()=>{send({cmd:"click",id:"reportBug"});};}
 function onRunChange(running){
   if(running){errStart=$("#log-error").textContent.length;$("#toast").hidden=true;}
   else if(wasRunning){setTimeout(()=>{
     const c=S.counts||{},stt=((S.status||{}).text||""),items=scanProblems($("#log-error").textContent.slice(errStart));
     const sum=[c.characters+" "+L("personnages","characters"),c.weapons+" "+L("armes","weapons"),c.artifacts+" "+L("artéfacts","artifacts")].join(" · ");
-    if(/^Arr[êe]t|stopped/i.test(stt))showToast("warn",L("Scan arrêté","Scan stopped"),L("Export partiel conservé. ","Partial export kept. ")+sum,items);
+    const stopped=/^Arr[êe]t|stopped/i.test(stt),errors=S.scanErrors||0;
+    if(manyErrors(errors,c,S.settings||{},stopped)){showScanHelp(errors,sum);return;}
+    if(stopped)showToast("warn",L("Scan arrêté","Scan stopped"),L("Export partiel conservé. ","Partial export kept. ")+sum,items);
     else if(/^[ÉE]chec|failed/i.test(stt))showToast("bad",L("Le scan a échoué","The scan failed"),L("Export partiel conservé. ","Partial export kept. ")+sum,items);
     else if(items.length)showToast("warn",L("Scan terminé avec ","Scan finished with ")+items.length+L(" point"+(items.length>1?"s":"")+" à vérifier"," item"+(items.length>1?"s":"")+" to check"),sum,items);
     else showToast("ok",L("Scan terminé","Scan finished"),sum+" · "+L("aucune erreur","no errors"),[]);

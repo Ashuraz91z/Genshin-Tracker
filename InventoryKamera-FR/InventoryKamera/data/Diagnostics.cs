@@ -12,7 +12,7 @@ using Newtonsoft.Json.Linq;
 
 namespace InventoryKamera
 {
-    internal sealed class UpdateInfo { public string Version, Url; }
+    internal sealed class UpdateInfo { public string Version, Url, Package, Sha256; }
 
     /// <summary>Update check against the project's public GitHub releases, and the bug-report bundle.</summary>
     internal static class Diagnostics
@@ -22,7 +22,7 @@ namespace InventoryKamera
         internal static string CurrentVersion => Assembly.GetExecutingAssembly().GetName().Version.ToString(3);
 
         // Reads the latest public release; nothing about the user or the PC is sent (a plain GET with a generic client name).
-        // The release is only announced: the user downloads it from the release page, nothing is installed automatically.
+        // Nothing is installed without a click (see Updater). Without a published SHA-256, only the release page is offered.
         internal static async Task<UpdateInfo> CheckForUpdate()
         {
             try
@@ -39,7 +39,11 @@ namespace InventoryKamera
                     {
                         var match = Regex.Match((string)asset["name"] ?? "", @"^GenshinTracker-KameraFR-(\d+\.\d+\.\d+)\.zip$");
                         if (match.Success && Version.TryParse(match.Groups[1].Value, out var latest) && latest > new Version(CurrentVersion))
-                            return new UpdateInfo { Version = latest.ToString(3), Url = url };
+                        {
+                            string package = (string)asset["browser_download_url"] ?? "", digest = (string)asset["digest"] ?? "";
+                            bool installable = package.StartsWith("https://github.com/" + Repo + "/releases/download/") && Regex.IsMatch(digest, "^sha256:[0-9a-f]{64}$");
+                            return new UpdateInfo { Version = latest.ToString(3), Url = url, Package = installable ? package : null, Sha256 = installable ? digest.Substring(7) : null };
+                        }
                     }
                 }
             }

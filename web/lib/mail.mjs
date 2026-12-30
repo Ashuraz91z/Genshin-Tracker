@@ -54,5 +54,13 @@ export const mails={
     html:layout({title:'Il vous reste une étape',link,cta:'Ouvrir le guide « Bien démarrer »',
       intro:[`Bonjour ${esc(name)},`,'Votre compte Genshin Tracker est prêt, mais il est encore vide : il ne connaît pas encore vos personnages.','Le guide <strong>« Bien démarrer »</strong> vous accompagne pas à pas : relier votre PC, lancer un premier scan, et vos personnages, armes et artefacts apparaissent tout seuls.'],
       note:'Une question ou un blocage ? Écrivez-nous depuis la page Aide et contact. C’est le seul rappel que nous vous enverrons.'})}),
+  scanHelp:(name,errors,resolution,link)=>{
+    const steps=[`Genshin en 1920 × 1080, format 16:9${resolution&&resolution!=='1920x1080'?` (votre dernier scan : ${resolution.replace('x',' × ')})`:''}`,'HDR de Windows et filtres d’écran désactivés','la même langue dans Genshin et dans les options de Kamera (français ou anglais)','Genshin au premier plan, sans fenêtre par-dessus, sans toucher la souris ni le clavier pendant le scan','si ça bloque encore : la vitesse « Lent » dans les options de Kamera'];
+    const intro=`Votre dernier scan Kamera a rencontré beaucoup d’erreurs de lecture (${errors}). Une partie de votre inventaire peut manquer sur votre carnet.`,fix='Le plus souvent, cela vient des réglages du jeu. Vérifiez ces points, puis relancez un scan :';
+    const note='Toujours des erreurs ? Dans Kamera, utilisez « Signaler un bug », ou écrivez-nous depuis la page Aide et contact. Nous n’envoyons pas ce message plus d’une fois par mois.';
+    return {subject:'Votre scan Genshin a eu beaucoup d’erreurs de lecture',
+      text:`Bonjour ${name},\n\n${intro}\n\n${fix}\n${steps.map(s=>'- '+s).join('\n')}\n\nLe détail de vos scans : ${link}\n\n${note}${sign}`,
+      html:layout({title:'Votre scan a eu beaucoup d’erreurs',link,cta:'Voir le détail du scan',intro:[`Bonjour ${esc(name)},`,esc(intro),esc(fix),...steps.map(s=>'✓ '+esc(s[0].toUpperCase()+s.slice(1)))],note})};
+  },
   reply:(name,subject,body,link)=>({subject:'Re : '+subject,text:`Bonjour ${name},\n\nVoici la réponse à votre demande « ${subject} » :\n\n${body}\n\nPour répondre, ouvrez la page Aide et contact en étant connecté : ${link}\nSans compte, écrivez à contact@genshin-tracker.com.${sign}`})
 };

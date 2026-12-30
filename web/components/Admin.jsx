@@ -139,7 +139,7 @@ export default function Admin() {
           {rows.map((s,i)=><tr key={i}><td data-label="Résultat"><span className={`${styles.badge} ${styles[s.level]}`}>{scanLabel[s.level]}</span></td><td data-label="Reçu"><div>{ago(s.received)}<small>{when(s.received)}</small></div></td>
             <td data-label="Compte"><div>{s.user?<button className="text-button" onClick={()=>setQuery(s.user)}>{s.user}</button>:'compte supprimé'}<small>{s.device==='Import manuel'?s.device:'Kamera'}</small></div></td>
             <td data-label="Contenu lu"><div>{Object.entries(s.counts).map(([k,v])=><div key={k} className={v?undefined:styles.muted}>{categoryLabel[k]??k} : {v}{s.expected[k]!=null&&s.expected[k]!==v&&` sur ${s.expected[k]} en jeu`}</div>)}</div></td>
-            <td data-label="Problèmes"><div>{s.issues.length?s.issues.map(issue=><div key={issue}>{issue}</div>):<span className={styles.muted}>Aucun</span>}{s.lastStep&&<small>Dernière étape : {s.lastStep}</small>}
+            <td data-label="Problèmes"><div>{s.issues.length?s.issues.map(issue=><div key={issue}>{issue}</div>):<span className={styles.muted}>Aucun</span>}{s.setup&&<small>{s.setup}</small>}{s.lastStep&&<small>Dernière étape : {s.lastStep}</small>}
               {s.errors.length>0&&<details className={styles.disclosure}><summary>Voir les erreurs</summary><ul className={styles.list}>{s.errors.map(e=><li key={e.text}><strong>{e.count}×</strong><span>{e.text}</span></li>)}</ul></details>}</div></td></tr>)}</tbody></table></div>:<p className={styles.empty}>Aucun scan ne correspond.</p>}</section></section>;})()}
 
     {tab==='activity'&&(()=>{

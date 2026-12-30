@@ -31,7 +31,7 @@ Pendant un scan avec **Profil et monnaies**, l'onglet Scan affiche en direct le 
 
 ## Mises à jour et signalement de bugs
 
-Au démarrage, Kamera consulte les releases publiques du dépôt GitHub (une simple requête, sans donnée personnelle). Si une version plus récente existe, un bouton **Mise à jour** apparaît en haut : il ouvre la page de la release, rien n'est installé automatiquement.
+Au démarrage, Kamera consulte les releases publiques du dépôt GitHub (une simple requête, sans donnée personnelle). Si une version plus récente existe, Kamera propose de l'installer (message au démarrage, puis bouton **Mise à jour** en haut). Rien n'est installé sans votre clic. Après le clic, Kamera télécharge le paquet, contrôle son empreinte SHA-256, se ferme, remplace ses fichiers et se rouvre. Vos réglages, exports et journaux restent en place ; si l'installation échoue, l'ancienne version est remise. Les versions 1.0.2 et antérieures ouvrent seulement la page de la release : installez la 1.0.3 à la main une fois.
 
 **Signaler un bug** (menu latéral, page Journal, ou bandeau de fin de scan) crée sur le Bureau un ZIP « Kamera-rapport-… » avec la version, vos réglages et les journaux (pseudo, UID et noms du PC masqués), puis ouvre le formulaire GitHub. Joignez le ZIP et dites quel objet est mal lu. Les captures ne sont pas incluses.
 

@@ -15,6 +15,16 @@ namespace InventoryKamera
 		private static void Main(string[] args)
 		{
 			System.IO.Directory.SetCurrentDirectory(AppDomain.CurrentDomain.BaseDirectory);
+            if (args.Length == 3 && args[0] == Updater.Argument && int.TryParse(args[1], out int oldProcess))
+            {
+                try { Updater.Run(oldProcess, args[2]); }
+                catch (Exception error)
+                {
+                    MessageBox.Show("La mise à jour n’a pas pu être installée. Votre version actuelle est conservée.\nThe update could not be installed. Your current version is kept.\n\n" + error.Message, "Kamera FR", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                }
+                Updater.Start(args[2]);
+                return;
+            }
             ConfigureLogging();
             try
             {

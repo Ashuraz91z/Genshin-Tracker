@@ -96,3 +96,28 @@ var skirkCirclet=new Artifact("FinaleOfTheDeepGalleries",5,20,"circlet","critRat
 if(skirk!="Skirk"||(string)Newtonsoft.Json.Linq.JObject.FromObject(skirkCirclet)["location"]!="Skirk")
  throw new Exception("The artifact1 Skirk owner was lost during French parsing or GOOD export.");
 Console.WriteLine("Real artifact1 Skirk label resolves and remains in GOOD location.");
+
+var updateRoot=System.IO.Path.Combine(System.IO.Path.GetTempPath(),"kamera-update-"+Guid.NewGuid());
+try
+{
+    string P(params string[] parts)=>System.IO.Path.Combine(updateRoot,System.IO.Path.Combine(parts));
+    void Put(string path,string text){System.IO.Directory.CreateDirectory(System.IO.Path.GetDirectoryName(path));System.IO.File.WriteAllText(path,text);}
+    string Get(string path)=>System.IO.File.ReadAllText(path);
+    Put(P("package","GenshinTracker","InventoryKamera.FR.exe"),"new");Put(P("package","GenshinTracker","data","list.json"),"new");Put(P("package","GenshinTracker","zz-added.txt"),"new");
+    System.IO.Compression.ZipFile.CreateFromDirectory(P("package"),P("package.zip"));
+    string hash=Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.IO.File.ReadAllBytes(P("package.zip")))).ToLowerInvariant();
+    try{Updater.Extract(P("package.zip"),new string('0',64),P("refused"));throw new Exception("An update with a wrong SHA-256 was accepted.");}catch(System.IO.InvalidDataException){}
+    if(System.IO.Directory.Exists(P("refused")))throw new Exception("A refused update was extracted.");
+    string source=Updater.Extract(P("package.zip"),hash,P("files"));
+
+    Put(P("app","InventoryKamera.FR.exe"),"old");Put(P("app","data","list.json"),"old");Put(P("app","logging","log.txt"),"mine");
+    System.IO.Directory.CreateDirectory(P("app","zz-added.txt")); // a folder where a file must go: the last copy fails
+    try{Updater.Apply(source,P("app"));throw new InvalidOperationException("A blocked update reported success.");}catch(Exception error)when(error is System.IO.IOException||error is UnauthorizedAccessException){}
+    if(Get(P("app","InventoryKamera.FR.exe"))!="old"||Get(P("app","data","list.json"))!="old")throw new Exception("A failed update did not restore the old version.");
+    System.IO.Directory.Delete(P("app","zz-added.txt"));
+    Updater.Apply(source,P("app"));
+    if(Get(P("app","InventoryKamera.FR.exe"))!="new"||Get(P("app","data","list.json"))!="new"||Get(P("app","zz-added.txt"))!="new"||Get(P("app","logging","log.txt"))!="mine"||System.IO.Directory.Exists(P("app","update-backup")))
+        throw new Exception("The update did not replace the program files or touched the user's files.");
+}
+finally{if(System.IO.Directory.Exists(updateRoot))System.IO.Directory.Delete(updateRoot,true);}
+Console.WriteLine("Update: wrong SHA-256 refused, failed copy restored, program files replaced, user files kept.");

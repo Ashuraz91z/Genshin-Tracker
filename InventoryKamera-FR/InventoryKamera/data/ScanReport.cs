@@ -15,12 +15,14 @@ namespace InventoryKamera
         internal static void Progress(string message) { Events.Enqueue(new { at=DateTime.UtcNow.ToString("o"), message }); while(Events.Count>500) Events.TryDequeue(out _); }
         internal static int? ExpectedWeapons, ExpectedArtifacts;
         internal static bool HasErrors => !Errors.IsEmpty;
+        internal static int ErrorCount => Errors.Count;
+        internal static string Resolution;
         internal static string Status = "not_started";
         internal static void Reset()
         {
             while (Errors.TryDequeue(out _)) { }
             while (PartialCharacters.TryDequeue(out _)) { }
-            ExpectedWeapons = ExpectedArtifacts = null;
+            ExpectedWeapons = ExpectedArtifacts = null; Resolution = null;
             while (Events.TryDequeue(out _)) { }
             Status = "running";
         }
@@ -30,7 +32,7 @@ namespace InventoryKamera
         {
             var settings = Properties.Settings.Default;
             var report = new {
-                status = Status, completenessVerified = false, language = GameLanguage.Current,
+                status = Status, completenessVerified = false, language = GameLanguage.Current, resolution = Resolution, kamera = Diagnostics.CurrentVersion,
                 notice = "Scan expérimental : les données absentes ne prouvent pas l'absence d'un objet. Les personnages incomplets restent dans ce rapport, hors export GOOD.",
                 selected = new { characters = settings.ScanCharacters, weapons = settings.ScanWeapons, artifacts = settings.ScanArtifacts,
                     materials = settings.ScanMaterials, developmentItems = settings.ScanCharDevItems, profile = settings.ScanProfile },

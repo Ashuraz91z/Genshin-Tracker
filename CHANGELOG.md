@@ -2,6 +2,17 @@
 
 Format libre, du plus récent au plus ancien. Le détail des versions antérieures est dans [docs/HISTORIQUE.md](docs/HISTORIQUE.md).
 
+## Kamera 1.0.3 · site 1.0.3 (30/12/2026)
+
+### Kamera
+- Fin de scan avec beaucoup d'erreurs : une fenêtre rappelle les réglages à vérifier (résolution, HDR, langue du jeu, fenêtre au premier plan, vitesse).
+- Mise à jour en un clic : Kamera télécharge la nouvelle version, contrôle son empreinte SHA-256, remplace ses fichiers et se rouvre. Réglages, exports et journaux sont conservés ; en cas d'échec, l'ancienne version est remise en place.
+- Le rapport de scan indique la résolution du jeu et la version de Kamera.
+
+### Site
+- E-mail d'aide au joueur après un scan avec beaucoup d'erreurs : adresse confirmée seulement, une fois par mois au maximum.
+- Admin : toutes les sortes d'erreurs d'un scan sont comptées (avant, seules les 500 premières erreurs étaient gardées), avec la version de Kamera, la résolution et la langue du jeu.
+
 ## Site (30/12/2026)
 
 - Admin : nouvelle rubrique « Scans » avec le résultat de chaque relevé (réussi, à vérifier, échec), les erreurs regroupées et la dernière étape avant un arrêt ; le résultat du dernier scan est affiché sur chaque compte.

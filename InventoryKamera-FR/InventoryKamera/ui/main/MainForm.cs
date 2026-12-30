@@ -261,6 +261,7 @@ namespace InventoryKamera
                     {
                         // Get Screen Location and Size
                         Navigation.Initialize();
+                        ScanReport.Resolution = Navigation.GetSize().Width + "x" + Navigation.GetSize().Height;
 
                         List<Size> sizes = new List<Size>
                         {

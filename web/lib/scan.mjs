@@ -4,6 +4,19 @@ const substats=new Set(['hp','hp_','atk','atk_','def','def_','enerRech_','eleMas
 const key = v => typeof v==='string' && /^[A-Za-z][A-Za-z0-9]{0,100}$/.test(v);
 export const need = (condition,message) => { if (!condition) throw new Problem(message); };
 
+// Same message on several pieces → one line with its count. Done on every error received, so the 467 unreadable weapons of a scan
+// never hide the single line that explains why the artifacts are missing. Kamera announces each bad piece twice; "Unable to validate" says nothing more.
+function groupErrors(errors) {
+  const groups=new Map();
+  for(const error of errors){
+    const [first,...rest]=String(error).slice(0,2000).split('\n').map(line=>line.trim()).filter(Boolean);
+    if(!first||first.startsWith('Unable to validate information'))continue;
+    const text=[first,...rest.filter(line=>/^In[av]+lid /.test(line))].join(' · ').replace(/sur l'arme .*\(#\d+\)/,'sur une arme').replace(/#\s?\d+/g,'#…').slice(0,240);
+    groups.set(text,(groups.get(text)??0)+1);
+  }
+  return [...groups].sort((a,b)=>b[1]-a[1]).slice(0,40).map(([text,count])=>({text,count}));
+}
+
 export function validateScan(body,{recoverArtifacts=false}={}) {
   need(body && typeof body==='object' && !Array.isArray(body),'Scan invalide.');
   need(typeof body.scanId==='string' && /^[a-zA-Z0-9_-]{16,100}$/.test(body.scanId),'Identifiant du scan invalide.');
@@ -63,7 +76,8 @@ export function validateScan(body,{recoverArtifacts=false}={}) {
   const expected={};
   for(const category of ['weapons','artifacts']) expected[category]=integer(raw.expectedFromScreen?.[category],0,20000)?raw.expectedFromScreen[category]:null;
   return {scanId:body.scanId,capturedAt:new Date(time).toISOString(),good:cleaned,
-    report:{...(Object.keys(profile).length?{profile}:{}),rejectedArtifacts,errorCount:(Array.isArray(raw.errors)?raw.errors.length:0)+rejectedArtifacts,status:String(raw.status??'imported').slice(0,80),errors,selected,expectedFromScreen:expected,
+    report:{...(Object.keys(profile).length?{profile}:{}),...(/^\d{3,5}x\d{3,5}$/.test(raw.resolution)?{resolution:raw.resolution}:{}),...(['FR','EN'].includes(raw.language)?{language:raw.language}:{}),...(/^\d+\.\d+\.\d+$/.test(raw.kamera)?{kamera:raw.kamera}:{}),
+      errorGroups:groupErrors([...rejectionErrors,...(Array.isArray(raw.errors)?raw.errors.slice(0,20000):[])]),rejectedArtifacts,errorCount:(Array.isArray(raw.errors)?raw.errors.length:0)+rejectedArtifacts,status:String(raw.status??'imported').slice(0,80),errors,selected,expectedFromScreen:expected,
       events:Array.isArray(raw.events)?raw.events.slice(-500).map(e=>({at:Number.isFinite(Date.parse(e?.at))?new Date(e.at).toISOString():null,message:String(e?.message??'').slice(0,2000)})):[],
       partialCharacters:Array.isArray(raw.partialCharacters)?raw.partialCharacters.slice(0,300).map(c=>({key:String(c?.key??'Inconnu').slice(0,100),level:integer(c?.level,1,100)?c.level:null})):[],completenessVerified:false}};
 }
@@ -71,26 +85,20 @@ export function validateScan(body,{recoverArtifacts=false}={}) {
 // What the admin sees of a received scan. bad: failed, or a requested category came back empty · info: received with something to check · ok: nothing to report.
 const categoryNames={characters:'personnages',weapons:'armes',artifacts:'artéfacts',materials:'matériaux'};
 export function reviewScan(report,counts,applied) {
-  const issues=[],errors=report.errors??[],selected=report.selected??{},stopped=report.status==='interrupted';
+  const issues=[],errors=report.errors??[],selected=report.selected??{},stopped=report.status==='interrupted',total=Math.max(report.errorCount??0,errors.length);
   // Manual imports carry no selection: every category they contain was wanted.
   const wanted=category=>!Object.values(selected).some(Boolean)||selected[category]||(category==='materials'&&selected.developmentItems);
   const empty=Object.keys(counts).filter(category=>wanted(category)&&!counts[category]);
   if(report.status==='failed')issues.push('scan arrêté par une erreur');
   if(stopped)issues.push('scan arrêté avant la fin');
   if(empty.length)issues.push('rien de lu : '+empty.map(c=>categoryNames[c]??c).join(', '));
-  if(errors.length)issues.push(Math.max(report.errorCount??0,errors.length)+' erreur(s) de lecture');
+  if(total)issues.push(total+' erreur(s) de lecture');
   if(report.rejectedArtifacts)issues.push(report.rejectedArtifacts+' artéfact(s) rejeté(s)');
   if(report.partialCharacters?.length)issues.push(report.partialCharacters.length+' personnage(s) incomplet(s)');
   for(const [category,value] of Object.entries(applied))if(value==='older_scan')issues.push((categoryNames[category]??category)+' : relevé plus ancien que le précédent, ignoré');
-  // Same message on several pieces → one line. Kamera announces each bad piece twice; the "Unable to validate" line says nothing more.
-  const groups=new Map();
-  for(const error of errors){
-    const [first,...rest]=String(error).split('\n').map(line=>line.trim()).filter(Boolean);
-    if(!first||first.startsWith('Unable to validate information'))continue;
-    const text=[first,...rest.filter(line=>/^In[av]+lid /.test(line))].join(' · ').replace(/#\s?\d+/g,'#…').slice(0,240);
-    groups.set(text,(groups.get(text)??0)+1);
-  }
   return {level:report.status==='failed'||(empty.length&&!stopped)?'bad':issues.length?'info':'ok',issues,
-    errors:[...groups].sort((a,b)=>b[1]-a[1]).slice(0,8).map(([text,count])=>({text,count})),
+    // Worth telling the player to check the game settings. Same rule as the pop-up in Kamera (manyErrors in kamera.html).
+    manyErrors:total>0&&((empty.length>0&&!stopped)||(total>=30&&total>0.1*((counts.characters??0)+(counts.weapons??0)+(counts.artifacts??0)))),
+    errors:report.errorGroups??groupErrors(errors),
     lastStep:stopped||report.status==='failed'?report.events?.at(-1)?.message?.slice(0,240)??null:null};
 }

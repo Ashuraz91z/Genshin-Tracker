@@ -36,7 +36,7 @@ export function openStore(path) {
     CREATE TABLE IF NOT EXISTS meta(key TEXT PRIMARY KEY,value TEXT);`);
   // Pseudonymous visitor id (salted daily hash of IP + browser), added after the first release of events.
   for(const column of ['visitor TEXT','ip TEXT'])try{db.exec('ALTER TABLE events ADD COLUMN '+column);}catch(error){if(!/duplicate column/.test(error.message))throw error;}
-  for(const column of ['terms_at TEXT','terms_version TEXT','email TEXT','email_verified INTEGER DEFAULT 0','newsletter INTEGER DEFAULT 0','newsletter_at TEXT','trial_ends TEXT','stripe_customer TEXT','stripe_subscription TEXT','sub_status TEXT','sub_plan TEXT','sub_until INTEGER','sub_checked INTEGER','sub_cancel INTEGER DEFAULT 0','sub_reminded INTEGER','disabled INTEGER DEFAULT 0','totp_secret TEXT','totp_pending TEXT','totp_step INTEGER DEFAULT 0','ref TEXT','nudged_at TEXT','source TEXT'])
+  for(const column of ['terms_at TEXT','terms_version TEXT','email TEXT','email_verified INTEGER DEFAULT 0','newsletter INTEGER DEFAULT 0','newsletter_at TEXT','trial_ends TEXT','stripe_customer TEXT','stripe_subscription TEXT','sub_status TEXT','sub_plan TEXT','sub_until INTEGER','sub_checked INTEGER','sub_cancel INTEGER DEFAULT 0','sub_reminded INTEGER','disabled INTEGER DEFAULT 0','totp_secret TEXT','totp_pending TEXT','totp_step INTEGER DEFAULT 0','ref TEXT','nudged_at TEXT','source TEXT','scan_help_at TEXT'])
     try{db.exec('ALTER TABLE users ADD COLUMN '+column);}catch(error){if(!/duplicate column/.test(error.message))throw error;}
   // Audience: one row per arrival on the site and per speed measure, never linked to an account (purged with the events).
   db.exec(`CREATE TABLE IF NOT EXISTS visits(at INTEGER,visitor TEXT,source TEXT,page TEXT,device TEXT,lang TEXT);CREATE INDEX IF NOT EXISTS visits_at ON visits(at);
@@ -192,6 +192,13 @@ export function openStore(path) {
     inactiveDue(now=Date.now()) { return db.prepare(`SELECT id,name,email FROM users u WHERE email IS NOT NULL AND email_verified=1 AND COALESCE(disabled,0)=0 AND nudged_at IS NULL AND created BETWEEN ? AND ?
       AND NOT EXISTS(SELECT 1 FROM scans s WHERE s.user_id=u.id) AND NOT EXISTS(SELECT 1 FROM devices d WHERE d.user_id=u.id)`).all(new Date(now-30*864e5).toISOString(),new Date(now-3*864e5).toISOString()); },
     nudged(userId) { db.prepare('UPDATE users SET nudged_at=? WHERE id=?').run(new Date().toISOString(),userId); },
+    // Address to write to after a scan full of errors: confirmed e-mail, at most one such mail every 30 days (claimed here, so two scans in a row send one).
+    scanHelpDue(userId,scanId,now=Date.now()) {
+      const s=db.prepare('SELECT report,counts,applied FROM scans WHERE user_id=? AND scan_id=?').get(userId,scanId),report=JSON.parse(s.report);
+      if(!reviewScan(report,JSON.parse(s.counts),JSON.parse(s.applied)).manyErrors)return null;
+      const user=db.prepare('UPDATE users SET scan_help_at=? WHERE id=? AND email IS NOT NULL AND email_verified=1 AND COALESCE(disabled,0)=0 AND (scan_help_at IS NULL OR scan_help_at<?) RETURNING name,email').get(new Date(now).toISOString(),userId,new Date(now-30*864e5).toISOString());
+      return user?{...user,errors:report.errorCount,resolution:report.resolution}:null;
+    },
     reminded(userId,until) { db.prepare('UPDATE users SET sub_reminded=? WHERE id=?').run(until,userId); },
     checkedBilling(userId) { db.prepare('UPDATE users SET sub_checked=? WHERE id=?').run(Date.now(),userId); },
     setBilling(userId,{customer=null,subscription=null,status=null,plan=null,until=null,cancel=false}) {
@@ -273,7 +280,7 @@ export function openStore(path) {
         .map(e=>({...e,user:names[e.user_id]??null}));
       const scans=db.prepare('SELECT user_id,scan_id,received,device,report,counts,applied FROM scans ORDER BY received DESC LIMIT 300').all().map(s=>{
         const counts=JSON.parse(s.counts),report=JSON.parse(s.report);
-        return {user:names[s.user_id]??null,user_id:s.user_id,received:s.received,device:s.device,counts,expected:report.expectedFromScreen??{},...reviewScan(report,counts,JSON.parse(s.applied))};
+        return {user:names[s.user_id]??null,user_id:s.user_id,received:s.received,device:s.device,counts,expected:report.expectedFromScreen??{},setup:[report.kamera&&'Kamera '+report.kamera,report.resolution,report.language].filter(Boolean).join(' · '),...reviewScan(report,counts,JSON.parse(s.applied))};
       });
       const usage=db.prepare(`SELECT kind,name,COUNT(*) count,COUNT(DISTINCT user_id) users,COUNT(DISTINCT visitor) visitors,MAX(at) last FROM events WHERE at>? AND kind IN ('click','page','api') AND COALESCE(status,200)<400${outside} GROUP BY kind,name ORDER BY count DESC LIMIT 150`).all(since,...internal);
       const fixes=Object.fromEntries(db.prepare('SELECT sig,fixed_at FROM fixes').all().map(f=>[f.sig,f.fixed_at]));

@@ -29,7 +29,7 @@ export function packageName(head) {
   const name=head.length>=30&&head.readUInt32LE(0)===0x04034b50?head.toString('utf8',30,30+head.readUInt16LE(26)):'';
   return (name.match(/^(GenshinTracker-KameraFR-\d+\.\d+\.\d+)\//)?.[1]??'GenshinTracker-KameraFR')+'.zip';
 }
-export function createApi({dbPath=resolve('data/tracker.sqlite'),publicUrl='',download=resolve('../dist/GenshinTracker-KameraFR-1.0.2.zip'),publicDirectory=resolve('public'),stripe=stripeClient(process.env.STRIPE_SECRET_KEY),mailer=createMailer(),publishableKey=process.env.STRIPE_PUBLISHABLE_KEY??'',adminEmails=process.env.ADMIN_EMAILS??'',internalEmails=process.env.INTERNAL_EMAILS??'',marketingEmails=process.env.MARKETING_EMAILS??'',google={},meta={},twitter={},supportEmail=process.env.SUPPORT_EMAIL??'contact@genshin-tracker.com'}={}) {
+export function createApi({dbPath=resolve('data/tracker.sqlite'),publicUrl='',download=resolve('../dist/GenshinTracker-KameraFR-1.0.3.zip'),publicDirectory=resolve('public'),stripe=stripeClient(process.env.STRIPE_SECRET_KEY),mailer=createMailer(),publishableKey=process.env.STRIPE_PUBLISHABLE_KEY??'',adminEmails=process.env.ADMIN_EMAILS??'',internalEmails=process.env.INTERNAL_EMAILS??'',marketingEmails=process.env.MARKETING_EMAILS??'',google={},meta={},twitter={},supportEmail=process.env.SUPPORT_EMAIL??'contact@genshin-tracker.com'}={}) {
   const publicOrigin=publicUrl?new URL(publicUrl).origin:null;
   if(publicOrigin && !publicOrigin.startsWith('https://') && !/^http:\/\/(localhost|127\.0\.0\.1|\[::1\])(?::\d+)?$/.test(publicOrigin))throw new Error('PUBLIC_URL doit utiliser HTTPS hors localhost.');
   mkdirSync(dirname(dbPath),{recursive:true,mode:0o700});
@@ -240,7 +240,10 @@ export function createApi({dbPath=resolve('data/tracker.sqlite'),publicUrl='',do
         const authorization=request.headers.get('authorization')??'',device=store.device(authorization.startsWith('Bearer ')?authorization.slice(7):null);
         if(!device)throw new Problem('Appareil non associé ou accès révoqué.',401);
         ctx.userId=device.user_id;await paid(device.user_id);
-        return json(200,store.sync(device.user_id,device.name,await body(),device.id));
+        const receipt=store.sync(device.user_id,device.name,await body(),device.id);
+        // Not awaited: the scanner must not wait for the mail server. Nothing is claimed when no mail can leave.
+        if(mailer&&!receipt.duplicate)try{const due=store.scanHelpDue(device.user_id,receipt.scanId);if(due)sendMail(due.email,mails.scanHelp(due.name,due.errors,due.resolution,(publicOrigin??'https://genshin-tracker.com')+'/sync'));}catch(error){console.error('[scan-help]',error.message);}
+        return json(200,receipt);
       }
       if(method==='POST' && path==='/api/import'){const u=requireUser();await paid(u.id);const input=await body();input.scanId??=secret();input.capturedAt??=new Date().toISOString();return json(200,store.sync(u.id,'Import manuel',input,undefined,input.replaceInventory===true));}
       if(method==='POST'&&path==='/api/manual-artifacts'){const u=requireUser();await paid(u.id);const input=await body(),catalogue=JSON.parse(await readFile(join(publicDirectory,'assets/catalogue.json'),'utf8'));return json(200,store.saveArtifact(u,input,catalogue));}

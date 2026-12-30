@@ -26,7 +26,7 @@ namespace InventoryKamera
         private bool connectionEditing;
         private WebView2 web;
         private UpdateInfo update;
-        private bool updateChecked;
+        private bool updateChecked, updating;
         private Timer webTimer;
         private string lastWebState;
 
@@ -124,7 +124,7 @@ namespace InventoryKamera
                 switch ((string)message["cmd"])
                 {
                     case "ready":
-                        if (!updateChecked) { updateChecked = true; System.Threading.Tasks.Task.Run(async () => update = await Diagnostics.CheckForUpdate()); }
+                        if (!updateChecked) { updateChecked = true; System.Threading.Tasks.Task.Run(async () => { Updater.Clean(); update = await Diagnostics.CheckForUpdate(); }); }
                         lastWebState = null; webLogLength.Clear(); webImages.Clear(); PushWebState();
                         if (webTimer == null)
                         {
@@ -162,7 +162,7 @@ namespace InventoryKamera
                 case "cancelChange": Press(cancelConnectionButton); break;
                 case "gameProcess": updateExecutablesToolStripMenuItem_Click(this, EventArgs.Empty); break;
                 case "referential": DatabaseUpdateMenuItem_Click(this, EventArgs.Empty); break;
-                case "openUpdate": if (update != null) OpenExternal(update.Url); break;
+                case "openUpdate": InstallUpdate(); break;
                 case "reportBug":
                     try
                     {
@@ -183,6 +183,29 @@ namespace InventoryKamera
                     break;
                 default: if (id != null && webButtons.TryGetValue(id, out var button)) Press(button); break;
             }
+        }
+
+        private async void InstallUpdate()
+        {
+            if (update == null || updating) return;
+            if (update.Package == null) { OpenExternal(update.Url); return; }
+            updating = true;
+            try
+            {
+                Notice("ok", "Mise à jour " + update.Version, "Téléchargement en cours. Kamera se fermera puis se rouvrira tout seul.");
+                string source = await Updater.Download(update);
+                while (running || connectionBusy) await System.Threading.Tasks.Task.Delay(1000); // never cut a scan
+                if (IsDisposed) return;
+                Updater.Launch(source);
+                Close();
+            }
+            catch (Exception error)
+            {
+                Logger.Error(error, "Mise à jour impossible");
+                Notice("bad", "Mise à jour impossible", error.Message + " La page de téléchargement s’ouvre : vous pouvez l’installer à la main.");
+                OpenExternal(update.Url);
+            }
+            finally { updating = false; }
         }
 
         private void SetFromWeb(string id, JToken value)
@@ -298,6 +321,8 @@ namespace InventoryKamera
             {
                 ["version"] = Assembly.GetExecutingAssembly().GetName().Version.ToString(3),
                 ["running"] = running,
+                ["updating"] = updating,
+                ["scanErrors"] = ScanReport.ErrorCount, ["resolution"] = ScanReport.Resolution,
                 ["onboarded"] = OnboardingDone,
                 ["update"] = update == null ? JValue.CreateNull() : (JToken)new JObject { ["version"] = update.Version, ["url"] = update.Url },
                 ["profile"] = ProfileState(),
