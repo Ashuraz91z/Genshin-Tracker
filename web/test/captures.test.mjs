@@ -42,6 +42,21 @@ test('captures arrive in pieces, resume where they stopped, and only an admin ca
   assert.equal((await call('DELETE','/api/admin/captures/'+id,{cookie:boss.cookie})).status,200);assert.deepEqual(files(),[]);
 });
 
+test('a large ZIP joined to the help form: signed-in browser, own finished upload only',async t=>{
+  const {api,player,call}=setup(t),a=player('Alpha','a@example.com'),b=player('Beta','b@example.com'),boss=player('Boss','boss@example.com');
+  const ask=who=>call('POST','/api/support',{cookie:who.cookie,body:JSON.stringify({subject:'Bug dans Kamera',body:'Images du scan jointes.',capture:id})});
+  const noOrigin=await api.handle(new Request('http://localhost/api/captures',{method:'POST',body:start(),headers:{Host:'localhost',Cookie:a.cookie,'Content-Type':'application/json'}}));
+  assert.equal(noOrigin.status,401,'a cookie needs the site’s origin');
+  assert.equal((await call('POST','/api/captures',{cookie:a.cookie,body:start()})).status,200);
+  assert.equal((await ask(a)).status,400,'not complete yet');
+  for(const offset of [0,chunkSize])assert.equal((await call('POST',`/api/captures/${id}?offset=${offset}`,{cookie:a.cookie,body:zip.subarray(offset,offset+chunkSize)})).status,200);
+  assert.equal((await ask(b)).status,404,'someone else’s upload');
+  assert.equal((await ask(a)).status,200);
+  api.store.unlockAdmin(boss.cookie.slice(11),Date.now()+6e4);
+  const overview=await (await call('GET','/api/admin',{cookie:boss.cookie})).json();
+  assert.equal(overview.tickets.length,1,'refused requests leave no ticket');assert.equal(overview.captures[0].ticket_id,overview.tickets[0].id);
+});
+
 test('captures are limited, expire, and go with the account',async t=>{
   const {api,player,call,files,folder}=setup(t),a=player('Alpha','a@example.com');
   assert.equal((await call('POST','/api/captures',{token:a.token,body:start(5*1024**3+1)})).status,413);

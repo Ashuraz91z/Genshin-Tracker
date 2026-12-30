@@ -17,6 +17,7 @@ const statusLabel={open:'À traiter',answered:'Répondu',closed:'Fermé'};
 const kindTone={page:'blue',click:'violet',api:'teal',error:'red',admin:'amber'};
 const scanLabel={bad:'Échec',info:'À vérifier',ok:'Réussi'},categoryLabel={characters:'Personnages',weapons:'Armes',artifacts:'Artéfacts',materials:'Matériaux'};
 const mailLabel={sent:'Envoyé',failed:'Échec',off:'Non envoyé'};
+const fileSize=n=>n>=1e9?(n/1e9).toFixed(1).replace('.',',')+' Go':Math.max(1,Math.round(n/1e6))+' Mo';
 const tabs=[['overview','Vue d’ensemble','dashboard','blue'],['seo','Trafic et SEO','eye','teal'],['users','Utilisateurs','users','violet'],['scans','Scans','refresh','green'],['mails','E-mails','mail','pink'],['payments','Paiements','lock','amber'],['problems','Problèmes','info','red'],['activity','Activité','monitor','blue'],['support','Support','bulb','pink'],['settings','Accès et journal','clock','teal']];
 const tabTone=Object.fromEntries(tabs.map(([id,,,tone])=>[id,tone]));
 const moved={usage:'seo',audit:'settings'}; // old bookmarks
@@ -141,10 +142,10 @@ export default function Admin() {
       const found=data.scans.filter(s=>match(s.user)),rows=found.filter(s=>scanLevel==='all'||s.level===scanLevel);
       return <section className={styles.stack}><div className={styles.toolbar}>{search}
         <div className={styles.segmented} role="radiogroup" aria-label="Résultat du scan">{['all','bad','info','ok'].map(k=><button key={k} role="radio" aria-checked={scanLevel===k} onClick={()=>setScanLevel(k)}>{k==='all'?'Tous':scanLabel[k]} ({k==='all'?found.length:found.filter(s=>s.level===k).length})</button>)}</div></div>
-      {data.captures.length>0&&<section className={styles.card}><h2>Captures envoyées par les joueurs</h2><p className={styles.muted}>Images du jeu envoyées avec l’accord du joueur après un scan difficile. Téléchargez-les : elles sont effacées du site {data.captureDays} jours après l’envoi.</p>
+      {data.captures.length>0&&<section className={styles.card}><h2>Captures envoyées par les joueurs</h2><p className={styles.muted}>Images du jeu envoyées avec l’accord du joueur après un scan difficile, et gros fichiers joints à une demande d’aide. Téléchargez-les : elles sont effacées du site {data.captureDays} jours après l’envoi.</p>
         <div className={styles.tableWrap}><table className={`${styles.table} ${styles.cards}`}><thead><tr><th>Compte</th><th>Envoi</th><th>Taille</th><th>Scan</th><th>Actions</th></tr></thead><tbody>
           {data.captures.filter(c=>match(c.user)).map(c=><tr key={c.id}><td data-label="Compte">{c.user??'compte supprimé'}</td><td data-label="Envoi"><div>{ago(c.created)}<small>{when(c.created)}</small></div></td>
-            <td data-label="Taille"><div>{c.size>=1e9?(c.size/1e9).toFixed(1).replace('.',',')+' Go':Math.max(1,Math.round(c.size/1e6))+' Mo'}{!c.completed&&<small>Envoi en cours</small>}</div></td>
+            <td data-label="Taille"><div>{fileSize(c.size)}{!c.completed&&<small>Envoi en cours</small>}</div></td>
             <td data-label="Scan"><div>{c.errors!=null&&<div>{c.errors} erreur(s)</div>}<small>{[c.kamera&&'Kamera '+c.kamera,c.resolution,c.language].filter(Boolean).join(' · ')}</small></div></td>
             <td data-label="Actions"><div>{c.completed&&<a className="text-button" href={'/api/admin/captures/'+c.id} download>Télécharger</a>} <button className="text-button" disabled={busy} onClick={()=>dropCaptures(c)}>Supprimer</button></div></td></tr>)}</tbody></table></div></section>}
       <section className={styles.card}><h2>Scans des joueurs</h2><p className={styles.muted}>Les 300 derniers relevés reçus. Échec : le scan a planté ou une catégorie demandée est revenue vide. À vérifier : reçu, mais avec des erreurs de lecture ou un arrêt en cours de route. Un scan qui n’a jamais atteint le site n’apparaît pas ici ; un envoi refusé est dans Problèmes.</p>
@@ -194,6 +195,7 @@ export default function Admin() {
         <div className={styles.threadHead}><div><h2>{ticket.subject}</h2><p className={styles.muted}>{ticket.name} · <a href={'mailto:'+ticket.email}>{ticket.email}</a>{ticket.user_id&&(view.byId[ticket.user_id]?<> · <Status u={view.byId[ticket.user_id]}/></>:' · compte supprimé')}{!ticket.user_id&&' · sans compte'}</p></div>
           {ticket.status==='closed'?<button className="button secondary" disabled={busy} onClick={()=>updateTicket({status:'open'})}>Rouvrir</button>:<button className="button secondary" disabled={busy} onClick={()=>updateTicket({status:'closed'})}>Fermer la demande</button>}</div>
         {ticket.messages.map((m,i)=><div key={i} className={`${styles.message} ${m.author==='admin'?styles.fromAdmin:''}`}><small>{m.author==='admin'?'Vous':ticket.name} · {when(m.at)}</small><p>{m.body}</p></div>)}
+        {data.captures.filter(c=>c.ticket_id===ticket.id).map(c=><p key={c.id}><a className="text-button" href={'/api/admin/captures/'+c.id} download>Télécharger le ZIP joint ({fileSize(c.size)})</a> <small className={styles.muted}>Envoyé par le joueur, effacé après {data.captureDays} jours.</small></p>)}
         {ticket.file&&<p><a className="text-button" href={'/api/admin/ticket-files/'+ticket.id} download>Télécharger le ZIP joint ({Math.ceil(ticket.file/1024)} Ko)</a> <small className={styles.muted}>Envoyé par le joueur, effacé après 30 jours.</small></p>}
         <form className={styles.form} onSubmit={e=>{e.preventDefault();updateTicket({body:new FormData(e.currentTarget).get('body')},e.currentTarget);}}><label htmlFor="admin-reply">Votre réponse</label><textarea id="admin-reply" name="body" rows="5" maxLength="5000" required/><button className="button primary" disabled={busy}>Envoyer la réponse</button></form>
       </>:<p className={styles.empty}>Choisissez une demande.</p>}</section>

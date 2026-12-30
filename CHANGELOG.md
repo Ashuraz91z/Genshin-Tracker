@@ -5,7 +5,7 @@ Format libre, du plus récent au plus ancien. Le détail des versions antérieur
 ## Kamera 1.0.5 · site 1.0.5 (30/12/2026)
 
 - Kamera : « Signaler un bug » ouvre le formulaire d'aide du site au lieu de GitHub, avec la version déjà remplie.
-- Site : un fichier ZIP (10 Mo maximum) peut être joint au formulaire « Aide et contact », avec ou sans compte. Il se télécharge depuis la demande dans l'admin et s'efface après 30 jours ou avec le compte. Page Confidentialité mise à jour.
+- Site : un fichier ZIP peut être joint au formulaire « Aide et contact » : 10 Mo maximum sans compte, 5 Go avec un compte (envoi par morceaux, avec reprise ; trois gros envois par semaine, 25 Go au total avec les scans de diagnostic). Il se télécharge depuis la demande dans l'admin et s'efface après 30 jours ou avec le compte. Page Confidentialité mise à jour.
 
 ## Site (30/12/2026, e-mails)
 

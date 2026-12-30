@@ -11,6 +11,8 @@ const maxTotal=25*GB,perWeek=3;
 // The file on disk is the only truth for what has arrived; the table keeps who sent it and why.
 export function createCaptures({db,folder,total=maxTotal}) {
   db.exec('CREATE TABLE IF NOT EXISTS captures(id TEXT PRIMARY KEY,user_id TEXT REFERENCES users(id),created INTEGER,completed INTEGER,size INTEGER,kamera TEXT,resolution TEXT,language TEXT,errors INTEGER)');
+  // Set when the ZIP was joined to a support request from the site.
+  try{db.exec('ALTER TABLE captures ADD COLUMN ticket_id TEXT');}catch(error){if(!/duplicate column/.test(error.message))throw error;}
   mkdirSync(folder,{recursive:true,mode:0o700});
   const path=id=>join(folder,id+'.zip'),writing=new Set();
   const received=id=>stat(path(id)).then(s=>s.size,()=>0);
@@ -34,7 +36,7 @@ export function createCaptures({db,folder,total=maxTotal}) {
       if(db.prepare('SELECT COUNT(*) n FROM captures WHERE user_id=? AND created>?').get(userId,now-7*day).n>=perWeek)throw new Problem('Vous avez déjà envoyé plusieurs diagnostics cette semaine. Merci, nous avons de quoi travailler !',403);
       if(db.prepare('SELECT COALESCE(SUM(size),0) n FROM captures').get().n+input.size>total)throw new Problem('L’espace réservé aux diagnostics est plein pour le moment. Réessayez dans quelques jours.',403);
       const text=(value,pattern)=>pattern.test(value)?value:null;
-      db.prepare('INSERT INTO captures VALUES(?,?,?,NULL,?,?,?,?,?)').run(input.id,userId,now,input.size,text(input.kamera,/^\d+\.\d+\.\d+$/),text(input.resolution,/^\d{3,5}x\d{3,5}$/),text(input.language,/^(FR|EN)$/),Number.isInteger(input.errors)&&input.errors>=0?input.errors:null);
+      db.prepare('INSERT INTO captures(id,user_id,created,completed,size,kamera,resolution,language,errors) VALUES(?,?,?,NULL,?,?,?,?,?)').run(input.id,userId,now,input.size,text(input.kamera,/^\d+\.\d+\.\d+$/),text(input.resolution,/^\d{3,5}x\d{3,5}$/),text(input.language,/^(FR|EN)$/),Number.isInteger(input.errors)&&input.errors>=0?input.errors:null);
       return {received:0,chunk:chunkSize,done:false};
     },
     // A piece must start exactly where the file ends; otherwise the caller is told where to resume and nothing is written.
@@ -56,6 +58,8 @@ export function createCaptures({db,folder,total=maxTotal}) {
         return {received:start+data.length,done};
       } finally {writing.delete(id);}
     },
+    ready(id,userId) {const found=row(userId,id);need(found.completed&&!found.ticket_id,'L’envoi du fichier n’est pas terminé.');},
+    attach(id,ticketId) {db.prepare('UPDATE captures SET ticket_id=? WHERE id=?').run(ticketId,id);},
     remove(id,userId) {
       const gone=userId?db.prepare('DELETE FROM captures WHERE id=? AND user_id=?').run(id,userId):db.prepare('DELETE FROM captures WHERE id=?').run(id);
       if(gone.changes)rmSync(path(id),{force:true});

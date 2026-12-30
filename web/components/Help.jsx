@@ -1,6 +1,6 @@
 'use client';
 import Link from 'next/link';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import styles from './support.module.css';
 import { localePath } from '../lib/i18n.mjs';
 
@@ -20,7 +20,7 @@ const T = {
     message: 'Message', ideaMessage: 'À quoi elle vous servirait', ideaBodyPlaceholder: 'Décrivez ce que vous aimeriez faire et dans quelle situation de jeu.', bodyPlaceholder: 'Décrivez ce que vous faisiez et ce qui s’est passé.',
     sending: 'Envoi…', proposeIdea: 'Proposer cette idée', send: 'Envoyer', ideaPrefix: 'Idée : ',
     title: 'Aide et contact', intro: 'Les réponses aux questions fréquentes, et un formulaire pour nous écrire si quelque chose ne fonctionne pas.', faqTitle: 'Questions fréquentes',
-    file: 'Fichier ZIP (facultatif)', fileHint: 'Bug dans Kamera ? Joignez le fichier « Kamera-rapport-… » créé sur votre Bureau. 10 Mo maximum, effacé après 30 jours.', fileTooBig: 'Fichier trop volumineux (10 Mo maximum).', fileUnreadable: 'Impossible de lire le fichier.', bugSubject: v => `Bug dans Kamera ${v}`,
+    file: 'Fichier ZIP (facultatif)', fileHint: 'Bug dans Kamera ? Joignez le fichier « Kamera-rapport-… » créé sur votre Bureau. Avec beaucoup d’images, connectez-vous d’abord : 5 Go maximum avec un compte, 10 Mo sans compte. Effacé après 30 jours.', fileTooBig: 'Fichier trop volumineux (5 Go maximum).', fileNeedsAccount: 'Au-delà de 10 Mo, connectez-vous à votre compte pour envoyer le fichier.', uploading: n => `Envoi du fichier : ${n} %. Gardez cette page ouverte.`, uploadCut: 'Envoi interrompu. Cliquez de nouveau sur Envoyer pour reprendre où il s’est arrêté.', fileUnreadable: 'Impossible de lire le fichier.', bugSubject: v => `Bug dans Kamera ${v}`,
     yourRequests: 'Vos demandes', team: 'Genshin Tracker', you: 'Vous', reply: 'Répondre', sendReply: 'Envoyer la réponse', writeUs: 'Nous écrire',
   },
   en: {
@@ -38,7 +38,7 @@ const T = {
     message: 'Message', ideaMessage: 'What would you use it for', ideaBodyPlaceholder: 'Describe what you would like to do and in which game situation.', bodyPlaceholder: 'Describe what you were doing and what happened.',
     sending: 'Sending…', proposeIdea: 'Suggest this idea', send: 'Send', ideaPrefix: 'Idea: ',
     title: 'Help and contact', intro: 'Answers to frequently asked questions, and a form to write to us if something does not work.', faqTitle: 'Frequently asked questions',
-    file: 'ZIP file (optional)', fileHint: 'Bug in Kamera? Attach the “Kamera-rapport-…” file created on your Desktop. 10 MB maximum, erased after 30 days.', fileTooBig: 'File too large (10 MB maximum).', fileUnreadable: 'The file could not be read.', bugSubject: v => `Bug in Kamera ${v}`,
+    file: 'ZIP file (optional)', fileHint: 'Bug in Kamera? Attach the “Kamera-rapport-…” file created on your Desktop. With many images, sign in first: 5 GB maximum with an account, 10 MB without. Erased after 30 days.', fileTooBig: 'File too large (5 GB maximum).', fileNeedsAccount: 'Above 10 MB, sign in to your account to send the file.', uploading: n => `Sending the file: ${n}%. Keep this page open.`, uploadCut: 'Upload interrupted. Click Send again to resume where it stopped.', fileUnreadable: 'The file could not be read.', bugSubject: v => `Bug in Kamera ${v}`,
     yourRequests: 'Your requests', team: 'Genshin Tracker', you: 'You', reply: 'Reply', sendReply: 'Send reply', writeUs: 'Write to us',
   },
 };
@@ -58,17 +58,40 @@ export default function Help({ idea = false, locale = 'fr', kamera }) {
   const [tickets, setTickets] = useState(null), [signedIn, setSignedIn] = useState(false), [busy, setBusy] = useState(false), [notice, setNotice] = useState(null);
   const load = () => api('/api/support', {}, t.error).then(r => { setTickets(r.tickets); setSignedIn(true); }).catch(() => setSignedIn(false));
   useEffect(() => { load(); }, []);
+  // Large ZIP: same upload in pieces as Kamera. Clicking Send again with the same file resumes it.
+  const pending = useRef(null);
+  async function upload(file) {
+    const key = [file.name, file.size, file.lastModified].join();
+    if (pending.current?.key !== key) pending.current = { key, id: crypto.randomUUID().replaceAll('-', '') };
+    const { id } = pending.current, path = '/api/captures/' + id;
+    let state = await api('/api/captures', { method: 'POST', body: JSON.stringify({ id, size: file.size, kamera }) }, t.error);
+    const { chunk } = state;
+    for (let failures = 0; !state.done;) {
+      setNotice({ text: t.uploading(Math.floor(100 * state.received / file.size)) });
+      try { state = await api(`${path}?offset=${state.received}`, { method: 'POST', body: file.slice(state.received, state.received + chunk) }, t.error); failures = 0; }
+      catch (error) {
+        if (error.status < 500 && error.status !== 429) throw error;
+        if (++failures > 5) throw new Error(t.uploadCut);
+        await new Promise(done => setTimeout(done, 2000 * failures));
+      }
+    }
+    return id;
+  }
   async function contact(f) {
     const { file, ...fields } = Object.fromEntries(f);
     if (idea) fields.subject = t.ideaPrefix + fields.subject;
     if (!file?.size) return fields;
-    if (file.size > 10 * 1024 * 1024) throw new Error(t.fileTooBig);
+    if (file.size > 5 * 1024 ** 3) throw new Error(t.fileTooBig);
+    if (file.size > 10 * 1024 * 1024) {
+      if (!signedIn) throw new Error(t.fileNeedsAccount);
+      return { ...fields, capture: await upload(file) };
+    }
     return { ...fields, file: await base64(file, t.fileUnreadable) };
   }
   async function send(event, path, payload) {
     event.preventDefault(); const form = event.currentTarget; setBusy(true); setNotice(null);
     try {
-      const result = await api(path, { method: 'POST', body: JSON.stringify(await payload(new FormData(form))) }, t.error); form.reset();
+      const result = await api(path, { method: 'POST', body: JSON.stringify(await payload(new FormData(form))) }, t.error); form.reset(); pending.current = null;
       if (result.tickets) setTickets(result.tickets); else await load();
       setNotice({ text: result.email ? t.sentTo(result.email) : t.sent });
     } catch (error) { setNotice({ text: error.message, error: true }); } finally { setBusy(false); }

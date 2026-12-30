@@ -248,15 +248,15 @@ export function createApi({dbPath=resolve('data/tracker.sqlite'),publicUrl='',do
         if(mailer&&!receipt.duplicate)try{const due=store.scanHelpDue(device.user_id,receipt.scanId);if(due)sendMail(due.email,mails.scanHelp(due.name,due.errors,due.resolution,(publicOrigin??'https://genshin-tracker.com')+'/sync'));}catch(error){console.error('[scan-help]',error.message);}
         return json(200,receipt);
       }
-      // Diagnostic captures sent by Kamera with the player's consent: POST opens or resumes, POST /:id?offset= adds a piece, DELETE withdraws.
+      // Diagnostic captures sent by Kamera with the player's consent, or a large ZIP joined to the help form (signed-in browser, open to unpaid accounts too): POST opens or resumes, POST /:id?offset= adds a piece, DELETE withdraws.
       if(path==='/api/captures'||path.startsWith('/api/captures/')) {
         const authorization=request.headers.get('authorization')??'',device=store.device(authorization.startsWith('Bearer ')?authorization.slice(7):null);
-        if(!device)throw new Problem('Appareil non associé ou accès révoqué.',401);
-        ctx.userId=device.user_id;const id=path.split('/')[3];
-        if(method==='DELETE'&&id)return json(200,{ok:captures.remove(id,device.user_id)});
+        if(!device&&(!user||requestOrigin!==origin))throw new Problem('Appareil non associé ou accès révoqué.',401);
+        const owner=device?.user_id??user.id;ctx.userId=owner;const id=path.split('/')[3];
+        if(method==='DELETE'&&id)return json(200,{ok:captures.remove(id,owner)});
         if(method==='POST'){
-          await paid(device.user_id);
-          return json(200,id?await captures.append(device.user_id,id,Number(new URL(request.url).searchParams.get('offset')),request.body):await captures.start(device.user_id,await body()));
+          if(device)await paid(owner);
+          return json(200,id?await captures.append(owner,id,Number(new URL(request.url).searchParams.get('offset')),request.body):await captures.start(owner,await body()));
         }
       }
       if(method==='POST' && path==='/api/import'){const u=requireUser();await paid(u.id);const input=await body();input.scanId??=secret();input.capturedAt??=new Date().toISOString();return json(200,store.sync(u.id,'Import manuel',input,undefined,input.replaceInventory===true));}
@@ -283,8 +283,10 @@ export function createApi({dbPath=resolve('data/tracker.sqlite'),publicUrl='',do
         const input=await body();limit('support:'+(user?.id??who),user?5:30);
         if(input.website)return json(200,{ok:true}); // honeypot field, invisible to people
         if(input.file!==undefined)limit('support-file:'+who,5);
+        if(input.capture!==undefined)captures.ready(String(input.capture),requireUser().id);
         const ticket=store.openTicket({file:input.file,userId:user?.id??null,name:user?.name??input.name,email:(user&&store.profile(user.id).email)||input.email,subject:input.subject,body:input.body});
-        await sendMail(supportEmail,mails.ticket(ticket,input.body.trim()+(input.file?'\n\nUn fichier ZIP est joint : à télécharger depuis le panel.':''),origin+'/admin?ticket='+ticket.id));
+        if(input.capture!==undefined)captures.attach(input.capture,ticket.id);
+        await sendMail(supportEmail,mails.ticket(ticket,input.body.trim()+(input.file||input.capture?'\n\nUn fichier ZIP est joint : à télécharger depuis le panel.':''),origin+'/admin?ticket='+ticket.id));
         return json(200,{ok:true,email:ticket.email});
       }
       if(method==='POST' && /^\/api\/support\/[^/]+$/.test(path)) {
