@@ -2,6 +2,15 @@
 
 Format libre, du plus récent au plus ancien. Le détail des versions antérieures est dans [docs/HISTORIQUE.md](docs/HISTORIQUE.md).
 
+## Kamera 1.0.2 · site 1.0.2 (30/12/2026)
+
+### Kamera et site
+- Genshin 7.3 : Anastasya et Danica, 3 armes (Aube d'argent, Torrents de printemps, Croc-de-lion flamboyant), 2 sets d'artéfacts (Séjour empyréen, Avènement historique) et 6 matériaux, avec leurs noms français et anglais.
+
+### Site
+- Coûts, donjons et illustrations de ces nouveautés ; nouveau donjon « Brèche de l'hiver » dans le plan de farm.
+- Bannière en cours (7.3, phase 1) dans la prévision de vœux.
+
 ## Kamera 1.0.1 · site 1.0.1 (28/12/2026)
 
 ### Kamera
