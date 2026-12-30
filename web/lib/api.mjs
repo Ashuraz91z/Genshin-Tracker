@@ -445,12 +445,23 @@ export function createApi({dbPath=resolve('data/tracker.sqlite'),publicUrl='',do
     }catch(error){console.error('[nudge]',error.message);}
     return sent;
   }
-  return {handle,store,sendRenewalReminders,sendInactiveNudges,keepSocialsAlive:()=>socials.instagram.keepAlive(),close:()=>store.close()};
+  // One-off: a copy of the last scan-help mail to our own mailbox, to look at it for real. To remove once sent.
+  async function sendScanHelpCopy() {
+    if(!mailer)return 0;
+    const row=store.db.prepare("SELECT body FROM mails WHERE body LIKE '%Votre dernier scan Kamera%' AND status='sent' ORDER BY at DESC LIMIT 1").get();
+    const name=row?.body.match(/^Bonjour (.+),/)?.[1],errors=row?.body.match(/erreurs de lecture \((\d+)\)/)?.[1];
+    if(!name||!errors){console.error('[scan-help] copie : e-mail d’origine introuvable');return 0;}
+    if(!store.db.prepare("INSERT OR IGNORE INTO meta(key,value) VALUES('scan_help_copy',?)").run(new Date().toISOString()).changes)return 0; // once, even with two processes
+    await sendMail('contact@genshin-tracker.com',mails.scanHelp(name,Number(errors),undefined,'https://genshin-tracker.com/sync'));
+    return 1;
+  }
+  return {handle,store,sendScanHelpCopy,sendRenewalReminders,sendInactiveNudges,keepSocialsAlive:()=>socials.instagram.keepAlive(),close:()=>store.close()};
 }
 const key=Symbol.for('genshin.api');
 export function getApi() {
   if(!globalThis[key]){
     globalThis[key]=createApi({dbPath:prepareDatabase(),publicUrl:process.env.PUBLIC_URL??'',download:process.env.DOWNLOAD_PATH??undefined});
+    globalThis[key].sendScanHelpCopy().catch(error=>console.error('[scan-help]',error.message));
     // ponytail: in-process timer, fine for one server; move to a cron if the site ever runs on several.
     const run=()=>{try{globalThis[key].store.purge();}catch(error){console.error('[purge]',error.message);}globalThis[key].sendRenewalReminders().catch(error=>console.error('[renewal]',error.message));globalThis[key].sendInactiveNudges().catch(error=>console.error('[nudge]',error.message));globalThis[key].keepSocialsAlive().catch(error=>console.error('[instagram] refresh',error.message));};
     setTimeout(run,60e3).unref();setInterval(run,6*36e5).unref();
