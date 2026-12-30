@@ -37,6 +37,12 @@ Au démarrage, Kamera consulte les releases publiques du dépôt GitHub (une sim
 
 Par défaut, Kamera ne garde pas les captures de chaque objet : seules celles des pièces invalides sont conservées. L'option « Garder les captures » (Options) les enregistre toutes, ce qui peut dépasser 500 Mo pour un scan complet ; seule la dernière archive est gardée.
 
+## Envoyer un scan de diagnostic au support
+
+Si un scan rencontre beaucoup d'erreurs et que le PC est relié à un compte, Kamera propose d'en refaire un et de l'envoyer. Rien ne part sans votre accord. L'envoi contient les images lues pendant ce scan (personnages, armes, artéfacts, matériaux) et les journaux, 5 Go au maximum ; l'écran du profil n'en fait pas partie, mais votre pseudo, votre UID ou vos moras peuvent apparaître sur certaines images. Il faut autant de place libre sur le disque que la taille de l'envoi.
+
+L'envoi continue en arrière-plan et reprend au prochain démarrage si vous fermez Kamera. Cliquez sur **Envoi au support** en haut de la fenêtre pour l'annuler : ce qui a déjà été envoyé est supprimé. Sur le site, les captures sont effacées après 30 jours.
+
 ## Relier le PC au carnet
 
 Créez un compte sur [Genshin Tracker](https://genshin-tracker.com). Dans l’onglet **Connexion** du scanner, renseignez l’adresse du site, votre pseudo et votre mot de passe **du tracker**. Utilisez un mot de passe différent de celui de HoYoverse.

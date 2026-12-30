@@ -32,6 +32,7 @@ namespace InventoryKamera
         }
         internal static string SiteUrl => Load()?.Url ?? "https://genshin-tracker.com";
         internal static string AccountName => Load()?.Username;
+        internal static string AccountId => Load()?.AccountId;
         private static string ValidateUrl(string input)
         {
             if (!Uri.TryCreate(input?.Trim(), UriKind.Absolute, out var uri) ||
@@ -118,6 +119,21 @@ namespace InventoryKamera
             catch (JsonReaderException) { throw new InvalidDataException("Le site ne renvoie pas une réponse JSON valide (HTTP " + (int)response.StatusCode + "). Vérifiez son adresse et son déploiement."); }
             if (!response.IsSuccessStatusCode) throw new UploadFailure((int)response.StatusCode,"HTTP " + (int)response.StatusCode + " : " + ((string)result["error"] ?? "Requête refusée."));
             return result;
+        }
+        // Diagnostic captures (see CaptureUpload): a string body is JSON, a byte[] body is a piece of the file.
+        internal static async Task<JObject> SendCaptures(string method, string path, object body, CancellationToken token)
+        {
+            var config = Load();
+            if (config == null) throw new UploadFailure(401, "Reconnectez-vous pour reprendre l’envoi.");
+            using (var client = Client(config.Url))
+            using (var request = new HttpRequestMessage(new HttpMethod(method), path))
+            {
+                client.Timeout = TimeSpan.FromMinutes(10); // one 8 MB piece on a slow line
+                request.Headers.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", Token(config));
+                if (body is string json) request.Content = new StringContent(json, Encoding.UTF8, "application/json");
+                else if (body is byte[] piece) { request.Content = new ByteArrayContent(piece); request.Content.Headers.ContentType = new System.Net.Http.Headers.MediaTypeHeaderValue("application/octet-stream"); }
+                using (var response = await client.SendAsync(request, token)) return await ReadResponse(response);
+            }
         }
         private static bool IsCurrent(Connection config)
         {

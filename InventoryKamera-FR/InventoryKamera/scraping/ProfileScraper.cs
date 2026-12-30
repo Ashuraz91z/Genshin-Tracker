@@ -121,7 +121,7 @@ namespace InventoryKamera
         private static Bitmap Prepare(Rectangle region)
         {
             var bitmap = Navigation.CaptureRegion(region);
-            if (Properties.Settings.Default.LogScreenshots) try { bitmap.Save($"./logging/profile_{region.X}_{region.Y}.png"); } catch (Exception) { }
+            if (CaptureUpload.KeepCaptures) try { bitmap.Save($"./logging/profile_{region.X}_{region.Y}.png"); } catch (Exception) { }
             UserInterface.SetNavigation_Image(bitmap);
             BlankColours(bitmap);
             GenshinProcesor.SetGamma(0.2, 0.2, 0.2, ref bitmap);

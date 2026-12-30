@@ -124,7 +124,7 @@ namespace InventoryKamera
                 switch ((string)message["cmd"])
                 {
                     case "ready":
-                        if (!updateChecked) { updateChecked = true; System.Threading.Tasks.Task.Run(async () => { Updater.Clean(); update = await Diagnostics.CheckForUpdate(); }); }
+                        if (!updateChecked) { updateChecked = true; System.Threading.Tasks.Task.Run(async () => { Updater.Clean(); update = await Diagnostics.CheckForUpdate(); }); System.Threading.Tasks.Task.Run(() => CaptureUpload.SendPending()); }
                         lastWebState = null; webLogLength.Clear(); webImages.Clear(); PushWebState();
                         if (webTimer == null)
                         {
@@ -137,6 +137,7 @@ namespace InventoryKamera
                     case "set": SetFromWeb(id, message["value"]); break;
                     case "key": KeyFromWeb(id, (int?)message["vk"] ?? 0); break;
                     case "onboardingDone": OnboardingDone = true; break;
+                    case "newsSeen": SeenVersion = Diagnostics.CurrentVersion; break;
                 }
             }
             catch (Exception error)
@@ -156,6 +157,13 @@ namespace InventoryKamera
             switch (id)
             {
                 case "scan": Press(StartScan_Button); break;
+                case "diagnosticScan":
+                    if (running || CaptureUpload.State == "preparing" || CaptureUpload.State == "sending" || ClientSync.AccountId == null) break;
+                    CaptureUpload.Diagnostic = true; CaptureUpload.State = "";
+                    Press(StartScan_Button);
+                    if (!running) CaptureUpload.Diagnostic = false; // the scan did not start
+                    break;
+                case "cancelCapture": CaptureUpload.Cancel(); break;
                 case "browseOutput": Press(FileSelectButton); break;
                 case "exportOptimizer": Press(ManualExportButton); break;
                 case "changeAccount": Press(changeAccountButton); break;
@@ -271,6 +279,23 @@ namespace InventoryKamera
             }
         }
 
+        // Nouveautés : affichées une fois après chaque mise à jour.
+        private static readonly string SeenVersionFile = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "GenshinTracker", "KameraFR", "seen-version.txt");
+        private static string seenVersion;
+        private static string SeenVersion
+        {
+            get
+            {
+                if (seenVersion == null) { try { seenVersion = File.Exists(SeenVersionFile) ? File.ReadAllText(SeenVersionFile).Trim() : ""; } catch (Exception error) when (error is IOException || error is UnauthorizedAccessException) { seenVersion = ""; } }
+                return seenVersion;
+            }
+            set
+            {
+                seenVersion = value;
+                try { Directory.CreateDirectory(Path.GetDirectoryName(SeenVersionFile)); File.WriteAllText(SeenVersionFile, value); } catch (IOException) { } catch (UnauthorizedAccessException) { }
+            }
+        }
+
         private void KeyFromWeb(string id, int key)
         {
             var box = id == "inventory" ? inventoryToolStripTextBox : id == "character" ? characterToolStripTextBox : id == "slot1" ? slot1StripTextBox : null;
@@ -324,7 +349,9 @@ namespace InventoryKamera
                 ["updating"] = updating,
                 ["scanErrors"] = ScanReport.ErrorCount, ["resolution"] = ScanReport.Resolution,
                 ["onboarded"] = OnboardingDone,
-                ["update"] = update == null ? JValue.CreateNull() : (JToken)new JObject { ["version"] = update.Version, ["url"] = update.Url },
+                ["update"] = update == null ? JValue.CreateNull() : (JToken)new JObject { ["version"] = update.Version, ["url"] = update.Url, ["notes"] = update.Notes },
+                ["latest"] = Diagnostics.LatestVersion, ["news"] = SeenVersion != Diagnostics.CurrentVersion,
+                ["capture"] = new JObject { ["state"] = CaptureUpload.State, ["detail"] = CaptureUpload.Detail, ["percent"] = CaptureUpload.Percent },
                 ["profile"] = ProfileState(),
                 ["status"] = Tone(ProgramStatus_Label, Color.Empty),
                 ["syncProgress"] = Tone(syncProgressLabel, Muted),

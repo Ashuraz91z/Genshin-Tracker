@@ -111,7 +111,7 @@ namespace InventoryKamera
 								UserInterface.AddError($"Failed to parse quantity for {material.name}");
 								SaveInventoryBitmap(quantity, $"{material.name}_Quantity.png");
 							}
-							if (Properties.Settings.Default.LogScreenshots || material.count == 0)
+							if (CaptureUpload.KeepCaptures || material.count == 0)
                             {
 								SaveInventoryBitmap(quantity, $"{material.name}_Quantity.png");
                             }
@@ -200,7 +200,7 @@ namespace InventoryKamera
 							UserInterface.AddError($"Failed to parse quantity for {material.name}");
 							SaveInventoryBitmap(quantity, $"{material.name}_Quantity.png");
 						}
-						else if (Properties.Settings.Default.LogScreenshots)
+						else if (CaptureUpload.KeepCaptures)
 						{
 							SaveInventoryBitmap(quantity, $"{material.name}_Quantity.png");
 						}
@@ -242,7 +242,7 @@ namespace InventoryKamera
 				{
 					UserInterface.ResetCharacterDisplay();
 					UserInterface.SetMora(screenshot, count);
-                    if (Properties.Settings.Default.LogScreenshots) 
+                    if (CaptureUpload.KeepCaptures) 
 						SaveInventoryBitmap(screenshot, "mora.png");
 				}
 				else

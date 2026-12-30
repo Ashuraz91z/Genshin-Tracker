@@ -40,6 +40,12 @@ export default function Admin() {
     try{await api('/api/admin/errors',{method:'POST',body:JSON.stringify({sig:g.sig,fixed})});await load();say(fixed?'Marquée comme corrigée. Si elle revient, elle sera signalée.':'Erreur rouverte.');}
     catch(e){say(e.message,true);}finally{setBusy(false);}
   }
+  async function dropCaptures(c) {
+    if(!confirm(`Supprimer définitivement les captures de « ${c.user??'compte supprimé'} » ?`))return;
+    setBusy(true);
+    try{await api('/api/admin/captures/'+c.id,{method:'DELETE'});await load();say('Captures supprimées.');}
+    catch(e){say(e.message,true);}finally{setBusy(false);}
+  }
   const toggleInternal=()=>{const next=!internalOn;try{if(next)localStorage.setItem('gt_internal','1');else localStorage.removeItem('gt_internal');}catch{}setInternalOn(next);say(next?'Ce navigateur n’est plus compté.':'Ce navigateur est de nouveau compté.');};
   const open=next=>{setTab(next);history.replaceState(null,'',location.pathname+'#'+next);};
   async function act(user,action,extra={}) {
@@ -135,6 +141,12 @@ export default function Admin() {
       const found=data.scans.filter(s=>match(s.user)),rows=found.filter(s=>scanLevel==='all'||s.level===scanLevel);
       return <section className={styles.stack}><div className={styles.toolbar}>{search}
         <div className={styles.segmented} role="radiogroup" aria-label="Résultat du scan">{['all','bad','info','ok'].map(k=><button key={k} role="radio" aria-checked={scanLevel===k} onClick={()=>setScanLevel(k)}>{k==='all'?'Tous':scanLabel[k]} ({k==='all'?found.length:found.filter(s=>s.level===k).length})</button>)}</div></div>
+      {data.captures.length>0&&<section className={styles.card}><h2>Captures envoyées par les joueurs</h2><p className={styles.muted}>Images du jeu envoyées avec l’accord du joueur après un scan difficile. Téléchargez-les : elles sont effacées du site {data.captureDays} jours après l’envoi.</p>
+        <div className={styles.tableWrap}><table className={`${styles.table} ${styles.cards}`}><thead><tr><th>Compte</th><th>Envoi</th><th>Taille</th><th>Scan</th><th>Actions</th></tr></thead><tbody>
+          {data.captures.filter(c=>match(c.user)).map(c=><tr key={c.id}><td data-label="Compte">{c.user??'compte supprimé'}</td><td data-label="Envoi"><div>{ago(c.created)}<small>{when(c.created)}</small></div></td>
+            <td data-label="Taille"><div>{c.size>=1e9?(c.size/1e9).toFixed(1).replace('.',',')+' Go':Math.max(1,Math.round(c.size/1e6))+' Mo'}{!c.completed&&<small>Envoi en cours</small>}</div></td>
+            <td data-label="Scan"><div>{c.errors!=null&&<div>{c.errors} erreur(s)</div>}<small>{[c.kamera&&'Kamera '+c.kamera,c.resolution,c.language].filter(Boolean).join(' · ')}</small></div></td>
+            <td data-label="Actions"><div>{c.completed&&<a className="text-button" href={'/api/admin/captures/'+c.id} download>Télécharger</a>} <button className="text-button" disabled={busy} onClick={()=>dropCaptures(c)}>Supprimer</button></div></td></tr>)}</tbody></table></div></section>}
       <section className={styles.card}><h2>Scans des joueurs</h2><p className={styles.muted}>Les 300 derniers relevés reçus. Échec : le scan a planté ou une catégorie demandée est revenue vide. À vérifier : reçu, mais avec des erreurs de lecture ou un arrêt en cours de route. Un scan qui n’a jamais atteint le site n’apparaît pas ici ; un envoi refusé est dans Problèmes.</p>
         {rows.length?<div className={styles.tableWrap}><table className={`${styles.table} ${styles.cards}`}><thead><tr><th>Résultat</th><th>Reçu</th><th>Compte</th><th>Contenu lu</th><th>Problèmes</th></tr></thead><tbody>
           {rows.map((s,i)=><tr key={i}><td data-label="Résultat"><span className={`${styles.badge} ${styles[s.level]}`}>{scanLabel[s.level]}</span></td><td data-label="Reçu"><div>{ago(s.received)}<small>{when(s.received)}</small></div></td>

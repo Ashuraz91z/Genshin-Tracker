@@ -262,7 +262,7 @@ export function openStore(path) {
     deleteUser(userId) {
       db.exec('BEGIN IMMEDIATE');
       try {
-        for(const table of ['sessions','pairs','devices','accounts','scans','customizations','tokens','events','mails','admin_keys','uid_claims','uid_conflicts'])db.prepare(`DELETE FROM ${table} WHERE user_id=?`).run(userId);
+        for(const table of ['sessions','pairs','devices','accounts','scans','customizations','tokens','events','mails','admin_keys','uid_claims','uid_conflicts',...(db.prepare("SELECT 1 FROM sqlite_master WHERE name='captures'").get()?['captures']:[])])db.prepare(`DELETE FROM ${table} WHERE user_id=?`).run(userId);
         db.prepare('UPDATE tickets SET user_id=NULL WHERE user_id=?').run(userId);db.prepare('DELETE FROM users WHERE id=?').run(userId);db.exec('COMMIT');
       } catch(error){db.exec('ROLLBACK');throw error;}
     },

@@ -6,6 +6,7 @@ import { prepareDatabase } from './storage.mjs';
 import { need } from './scan.mjs';
 import { createMailer, mails } from './mail.mjs';
 import { openStore, Problem, secret } from '../store.mjs';
+import { createCaptures, captureDays } from './captures.mjs';
 import { plans } from './plans.mjs';
 import { suspect } from '../components/activity.mjs';
 import { createYoutube } from './youtube.mjs';
@@ -29,11 +30,11 @@ export function packageName(head) {
   const name=head.length>=30&&head.readUInt32LE(0)===0x04034b50?head.toString('utf8',30,30+head.readUInt16LE(26)):'';
   return (name.match(/^(GenshinTracker-KameraFR-\d+\.\d+\.\d+)\//)?.[1]??'GenshinTracker-KameraFR')+'.zip';
 }
-export function createApi({dbPath=resolve('data/tracker.sqlite'),publicUrl='',download=resolve('../dist/GenshinTracker-KameraFR-1.0.3.zip'),publicDirectory=resolve('public'),stripe=stripeClient(process.env.STRIPE_SECRET_KEY),mailer=createMailer(),publishableKey=process.env.STRIPE_PUBLISHABLE_KEY??'',adminEmails=process.env.ADMIN_EMAILS??'',internalEmails=process.env.INTERNAL_EMAILS??'',marketingEmails=process.env.MARKETING_EMAILS??'',google={},meta={},twitter={},supportEmail=process.env.SUPPORT_EMAIL??'contact@genshin-tracker.com'}={}) {
+export function createApi({dbPath=resolve('data/tracker.sqlite'),publicUrl='',download=resolve('../dist/GenshinTracker-KameraFR-1.0.4.zip'),publicDirectory=resolve('public'),stripe=stripeClient(process.env.STRIPE_SECRET_KEY),mailer=createMailer(),publishableKey=process.env.STRIPE_PUBLISHABLE_KEY??'',adminEmails=process.env.ADMIN_EMAILS??'',internalEmails=process.env.INTERNAL_EMAILS??'',marketingEmails=process.env.MARKETING_EMAILS??'',google={},meta={},twitter={},supportEmail=process.env.SUPPORT_EMAIL??'contact@genshin-tracker.com'}={}) {
   const publicOrigin=publicUrl?new URL(publicUrl).origin:null;
   if(publicOrigin && !publicOrigin.startsWith('https://') && !/^http:\/\/(localhost|127\.0\.0\.1|\[::1\])(?::\d+)?$/.test(publicOrigin))throw new Error('PUBLIC_URL doit utiliser HTTPS hors localhost.');
   mkdirSync(dirname(dbPath),{recursive:true,mode:0o700});
-  const store=openStore(dbPath),rates=new Map(),secure=publicOrigin?.startsWith('https:');
+  const store=openStore(dbPath),captures=createCaptures({db:store.db,folder:join(dirname(dbPath),'captures')}),rates=new Map(),secure=publicOrigin?.startsWith('https:');
   // Connected social accounts shown on /market (read-only stats), keyed by the name used in their routes.
   const socials={youtube:createYoutube({store,...google}),instagram:createInstagram({store,...meta}),x:createX({store,...twitter}),search:createSearchConsole({store,...(publicOrigin&&{host:new URL(publicOrigin).hostname}),...google})};
   const socialSetup={youtube:'GOOGLE_CLIENT_ID et GOOGLE_CLIENT_SECRET',instagram:'INSTAGRAM_APP_ID et INSTAGRAM_APP_SECRET',x:'X_CLIENT_ID et X_CLIENT_SECRET',search:'GOOGLE_CLIENT_ID et GOOGLE_CLIENT_SECRET'};
@@ -82,7 +83,7 @@ export function createApi({dbPath=resolve('data/tracker.sqlite'),publicUrl='',do
       const origin=publicOrigin??`http://${host}`,requestOrigin=request.headers.get('origin');
       if(method==='POST'||method==='DELETE') {
         if(requestOrigin && requestOrigin!==origin)throw new Problem('Origine de requête refusée.',403);
-        if(!['/api/device/pair','/api/device/login','/api/sync','/api/mcp'].includes(path) && requestOrigin!==origin)throw new Problem('Origine de requête requise.',403);
+        if(!['/api/device/pair','/api/device/login','/api/sync','/api/mcp'].includes(path) && !path.startsWith('/api/captures') && requestOrigin!==origin)throw new Problem('Origine de requête requise.',403);
       }
       const session=(request.headers.get('cookie')??'').split(';').map(x=>x.trim()).find(x=>x.startsWith('gt_session='))?.slice(11);
       const user=store.user(session);ctx.userId=user?.id;
@@ -155,7 +156,7 @@ export function createApi({dbPath=resolve('data/tracker.sqlite'),publicUrl='',do
             if(!/No such subscription/i.test(error.message))throw new Problem('Votre abonnement n’a pas pu être résilié, le compte n’a pas été supprimé. Réessayez plus tard ou écrivez à '+supportEmail+'.',502);
           }
         }
-        store.deleteUser(u.id);
+        store.deleteUser(u.id);captures.purge();
         return json(200,{ok:true},{'Set-Cookie':cookie('',true)});
       }
       if(method==='POST' && path==='/api/account/password') {
@@ -246,6 +247,17 @@ export function createApi({dbPath=resolve('data/tracker.sqlite'),publicUrl='',do
         // Not awaited: the scanner must not wait for the mail server. Nothing is claimed when no mail can leave.
         if(mailer&&!receipt.duplicate)try{const due=store.scanHelpDue(device.user_id,receipt.scanId);if(due)sendMail(due.email,mails.scanHelp(due.name,due.errors,due.resolution,(publicOrigin??'https://genshin-tracker.com')+'/sync'));}catch(error){console.error('[scan-help]',error.message);}
         return json(200,receipt);
+      }
+      // Diagnostic captures sent by Kamera with the player's consent: POST opens or resumes, POST /:id?offset= adds a piece, DELETE withdraws.
+      if(path==='/api/captures'||path.startsWith('/api/captures/')) {
+        const authorization=request.headers.get('authorization')??'',device=store.device(authorization.startsWith('Bearer ')?authorization.slice(7):null);
+        if(!device)throw new Problem('Appareil non associé ou accès révoqué.',401);
+        ctx.userId=device.user_id;const id=path.split('/')[3];
+        if(method==='DELETE'&&id)return json(200,{ok:captures.remove(id,device.user_id)});
+        if(method==='POST'){
+          await paid(device.user_id);
+          return json(200,id?await captures.append(device.user_id,id,Number(new URL(request.url).searchParams.get('offset')),request.body):await captures.start(device.user_id,await body()));
+        }
       }
       if(method==='POST' && path==='/api/import'){const u=requireUser();await paid(u.id);const input=await body();input.scanId??=secret();input.capturedAt??=new Date().toISOString();return json(200,store.sync(u.id,'Import manuel',input,undefined,input.replaceInventory===true));}
       if(method==='POST'&&path==='/api/manual-artifacts'){const u=requireUser();await paid(u.id);const input=await body(),catalogue=JSON.parse(await readFile(join(publicDirectory,'assets/catalogue.json'),'utf8'));return json(200,store.saveArtifact(u,input,catalogue));}
@@ -364,7 +376,7 @@ export function createApi({dbPath=resolve('data/tracker.sqlite'),publicUrl='',do
             for(const row of store.db.prepare(`SELECT id,stripe_subscription FROM users WHERE sub_status IN ('past_due','unpaid','incomplete')`).all())if(!seen.has(row.id))await refreshBilling(row.id,row.stripe_subscription);
           }catch(error){stripeError=error.message;}
           const asked=Number(new URL(request.url).searchParams.get('days')),days=[7,30,90].includes(asked)?asked:30;
-          return json(200,{...store.adminOverview(internal),stats:store.adminStats(internal,days),search:await socials.search.stats(),keys:store.adminKeys(),origin,stripe:!!stripe,stripeError,mail:!!mailer});
+          return json(200,{...store.adminOverview(internal),captures:captures.list(),captureDays,stats:store.adminStats(internal,days),search:await socials.search.stats(),keys:store.adminKeys(),origin,stripe:!!stripe,stripeError,mail:!!mailer});
         }
         const [,,,kind,id]=path.split('/'),target=decodeURIComponent(id??'');
         // Audit trail of every admin write (kept past the 90-day event purge).
@@ -376,6 +388,16 @@ export function createApi({dbPath=resolve('data/tracker.sqlite'),publicUrl='',do
           if(input.body!==undefined){store.reply(target,'admin',input.body,'answered');audit('ticket:reply',target);await sendMail(ticket.email,mails.reply(ticket.name,ticket.subject,String(input.body).trim(),origin+'/aide'));}
           if(input.status!==undefined){store.setTicketStatus(target,input.status);audit('ticket:'+input.status,target);}
           return json(200,store.ticket(target));
+        }
+        if(kind==='captures'&&id) {
+          if(method==='DELETE'){if(!captures.remove(target))throw new Problem('Captures introuvables.',404);audit('captures:delete',target);return json(200,{ok:true});}
+          const found=captures.find(target);if(method!=='GET'||!found)throw new Problem('Captures introuvables.',404);
+          // Range: a browser can resume a 5 GB download that was cut.
+          const range=(request.headers.get('range')??'').match(/^bytes=(\d+)-(\d*)$/),start=range?Number(range[1]):0,end=range?.[2]?Math.min(Number(range[2]),found.size-1):found.size-1;
+          if(start>end)return new Response(null,{status:416,headers:{...securityHeaders,'Content-Range':'bytes */'+found.size}});
+          if(!start)audit('captures:download',target);
+          return new Response(Readable.toWeb(createReadStream(/* turbopackIgnore: true */ found.path,{start,end})),{status:range?206:200,headers:{...securityHeaders,'Content-Type':'application/zip','Content-Length':String(end-start+1),'Accept-Ranges':'bytes',
+            ...(range&&{'Content-Range':`bytes ${start}-${end}/${found.size}`}),'Content-Disposition':`attachment; filename="captures-${(found.user??'compte').replace(/[^A-Za-z0-9_-]/g,'_')}-${new Date(found.created).toISOString().slice(0,10)}.zip"`,'Cache-Control':'no-store'}});
         }
         // The key is shown once; only its hash is stored.
         if(kind==='keys'&&!id&&method==='POST'){const input=await body(),key=store.addAdminKey(u.id,input.name);audit('key:create',input.name.trim());return json(200,{key});}
@@ -390,7 +412,7 @@ export function createApi({dbPath=resolve('data/tracker.sqlite'),publicUrl='',do
           const input=await body(),row=store.billing(target);if(!row)throw new Problem('Compte introuvable.',404);
           if(target===u.id&&['disable','delete'].includes(input.action))throw new Problem('Impossible sur votre propre compte.',409);
           const actions={extend:()=>store.extendTrial(target,input.months),disable:()=>store.setDisabled(target,true),enable:()=>store.setDisabled(target,false),logout:()=>store.closeSessions(target),
-            verify:()=>store.verifyEmail(target),delete:()=>store.deleteUser(target),billing:async()=>{if(!stripe)throw new Problem('Stripe non configuré.',404);await refreshBilling(target,row.stripe_subscription);}};
+            verify:()=>store.verifyEmail(target),delete:()=>{store.deleteUser(target);captures.purge();},billing:async()=>{if(!stripe)throw new Problem('Stripe non configuré.',404);await refreshBilling(target,row.stripe_subscription);}};
           need(Object.hasOwn(actions,input.action),'Action inconnue.');
           const who=store.profile(target).email??target;await actions[input.action]();
           audit('user:'+input.action,input.action==='extend'?`${who} +${input.months} mois`:who);
@@ -418,7 +440,8 @@ export function createApi({dbPath=resolve('data/tracker.sqlite'),publicUrl='',do
   async function handle(request) {
     const ctx={},response=await route(request,ctx),{pathname}=new URL(request.url);
     // Admin reads are not logged when they succeed, but every refused attempt on them is.
-    if(pathname!=='/api/events'&&response.status!==405&&(!pathname.startsWith('/api/admin')||response.status>=400)&&(request.method!=='GET'||response.status>=400))
+    // One line per capture upload, not one per 8 MB piece.
+    if(pathname!=='/api/events'&&!(pathname.startsWith('/api/captures/')&&response.status===200)&&response.status!==405&&(!pathname.startsWith('/api/admin')||response.status>=400)&&(request.method!=='GET'||response.status>=400))
       try{const name=request.method+' '+pathname.replace(/\/[A-Za-z0-9_-]{20,}/g,'/:id'),detail=ctx.attempt!=null&&response.status>=400?`Pseudo « ${ctx.attempt} » : ${ctx.error}`:ctx.error??ctx.note;
         store.record(ctx.userId,'api',name,response.status,detail,ctx.visitor,suspect({kind:'api',name,status:response.status,detail})?clientIp(request):null);}catch(error){console.error('[events]',error.message);}
     return response;
@@ -445,14 +468,14 @@ export function createApi({dbPath=resolve('data/tracker.sqlite'),publicUrl='',do
     }catch(error){console.error('[nudge]',error.message);}
     return sent;
   }
-  return {handle,store,sendRenewalReminders,sendInactiveNudges,keepSocialsAlive:()=>socials.instagram.keepAlive(),close:()=>store.close()};
+  return {handle,store,captures,sendRenewalReminders,sendInactiveNudges,keepSocialsAlive:()=>socials.instagram.keepAlive(),close:()=>store.close()};
 }
 const key=Symbol.for('genshin.api');
 export function getApi() {
   if(!globalThis[key]){
     globalThis[key]=createApi({dbPath:prepareDatabase(),publicUrl:process.env.PUBLIC_URL??'',download:process.env.DOWNLOAD_PATH??undefined});
     // ponytail: in-process timer, fine for one server; move to a cron if the site ever runs on several.
-    const run=()=>{try{globalThis[key].store.purge();}catch(error){console.error('[purge]',error.message);}globalThis[key].sendRenewalReminders().catch(error=>console.error('[renewal]',error.message));globalThis[key].sendInactiveNudges().catch(error=>console.error('[nudge]',error.message));globalThis[key].keepSocialsAlive().catch(error=>console.error('[instagram] refresh',error.message));};
+    const run=()=>{try{globalThis[key].store.purge();globalThis[key].captures.purge();}catch(error){console.error('[purge]',error.message);}globalThis[key].sendRenewalReminders().catch(error=>console.error('[renewal]',error.message));globalThis[key].sendInactiveNudges().catch(error=>console.error('[nudge]',error.message));globalThis[key].keepSocialsAlive().catch(error=>console.error('[instagram] refresh',error.message));};
     setTimeout(run,60e3).unref();setInterval(run,6*36e5).unref();
   }
   return globalThis[key];

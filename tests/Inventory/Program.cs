@@ -121,3 +121,40 @@ try
 }
 finally{if(System.IO.Directory.Exists(updateRoot))System.IO.Directory.Delete(updateRoot,true);}
 Console.WriteLine("Update: wrong SHA-256 refused, failed copy restored, program files replaced, user files kept.");
+
+var captureRoot=System.IO.Path.Combine(System.IO.Path.GetTempPath(),"kamera-captures-"+Guid.NewGuid());
+try
+{
+    string C(params string[] parts)=>System.IO.Path.Combine(captureRoot,System.IO.Path.Combine(parts));
+    void Capture(string path,int size,DateTime at){System.IO.Directory.CreateDirectory(System.IO.Path.GetDirectoryName(path));var data=new byte[size];new Random(size).NextBytes(data);System.IO.File.WriteAllBytes(path,data);System.IO.File.SetLastWriteTime(path,at);}
+    var began=DateTime.Now.AddMinutes(-5);
+    Capture(C("logging","weapons","weapon1","card.png"),3000,DateTime.Now);Capture(C("logging","ocr-errors","weapon-1","card.png"),2000,DateTime.Now);
+    Capture(C("logging","ocr-errors","weapon-9","card.png"),2000,began.AddDays(-1));Capture(C("logging","profile_1_2.png"),2000,DateTime.Now);
+    var texts=new System.Collections.Generic.Dictionary<string,string>{["infos.txt"]="Kamera"};
+    long free=long.MaxValue;
+    if(CaptureUpload.Pack(C("logging"),C("all.zip"),began,texts,CaptureLimit(100),free)!=2)throw new Exception("The diagnostic must hold this scan's captures only, without the profile.");
+    using(var archive=System.IO.Compression.ZipFile.OpenRead(C("all.zip")))
+        if(archive.GetEntry("infos.txt")==null||archive.GetEntry("weapons/weapon1/card.png")?.Length!=3000||archive.Entries.Count!=3)throw new Exception("Unexpected diagnostic content.");
+    if(CaptureUpload.Pack(C("logging"),C("cut.zip"),began,texts,1024*1024+3000,free)!=1)throw new Exception("The size limit was ignored.");
+    using(var archive=System.IO.Compression.ZipFile.OpenRead(C("cut.zip")))if(archive.GetEntry("ocr-errors/weapon-1/card.png")==null)throw new Exception("Failed pieces must come first.");
+    try{CaptureUpload.Pack(C("logging"),C("full.zip"),began,texts,CaptureLimit(100),10);throw new Exception("A full disk was ignored.");}catch(System.IO.IOException){}
+
+    var sent=new System.IO.MemoryStream();bool cut=true;var original=System.IO.File.ReadAllBytes(C("all.zip"));int percent=0;
+    Task<Newtonsoft.Json.Linq.JObject> Site(string method,string path,object body,System.Threading.CancellationToken token)
+    {
+        if(body is byte[] piece)
+        {
+            if(!path.EndsWith("offset="+sent.Length))throw new Exception("A piece was sent at the wrong place.");
+            if(sent.Length>0&&cut){cut=false;throw new System.IO.IOException("network");}
+            sent.Write(piece,0,piece.Length);
+        }
+        return Task.FromResult(new Newtonsoft.Json.Linq.JObject{["received"]=sent.Length,["chunk"]=1000,["done"]=sent.Length==original.Length});
+    }
+    var note=new Newtonsoft.Json.Linq.JObject{["id"]="x",["size"]=original.Length};
+    try{await CaptureUpload.Send(C("all.zip"),note,Site,p=>percent=p,default);throw new Exception("The cut was not reported.");}catch(System.IO.IOException){}
+    await CaptureUpload.Send(C("all.zip"),note,Site,p=>percent=p,default);
+    if(percent!=100||!System.Linq.Enumerable.SequenceEqual(sent.ToArray(),original))throw new Exception("A resumed upload does not match the file.");
+}
+finally{if(System.IO.Directory.Exists(captureRoot))System.IO.Directory.Delete(captureRoot,true);}
+static long CaptureLimit(int megabytes)=>megabytes*1024L*1024;
+Console.WriteLine("Diagnostic captures: this scan only, profile left out, failed pieces first, limit and free space respected, cut upload resumed intact.");

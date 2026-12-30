@@ -308,7 +308,7 @@ namespace InventoryKamera
 
 							string weaponPath = $"./logging/weapons/weapon{weapon.Id}/";
 
-							if (Properties.Settings.Default.LogScreenshots) Directory.CreateDirectory(weaponPath);
+							if (CaptureUpload.KeepCaptures) Directory.CreateDirectory(weaponPath);
 
 							if (weapon.IsValid())
 							{
@@ -336,7 +336,7 @@ namespace InventoryKamera
 								}
 							}
 
-                            if (!weapon.IsValid() || Properties.Settings.Default.LogScreenshots)
+                            if (!weapon.IsValid() || CaptureUpload.KeepCaptures)
                             {
                                 Directory.CreateDirectory(weaponPath + "name");
                                 imageCollection.Bitmaps[0].Save(weaponPath + "name/name.png");
@@ -372,7 +372,7 @@ namespace InventoryKamera
 
 							string artifactPath = $"./logging/artifacts/artifact{artifact.Id}/";
 
-                            if (Properties.Settings.Default.LogScreenshots) Directory.CreateDirectory(artifactPath);
+                            if (CaptureUpload.KeepCaptures) Directory.CreateDirectory(artifactPath);
 
 							if (artifact.IsValid())
 							{
@@ -402,7 +402,7 @@ namespace InventoryKamera
 								}
 							}
 
-                            if (!artifact.IsValid() || Properties.Settings.Default.LogScreenshots)
+                            if (!artifact.IsValid() || CaptureUpload.KeepCaptures)
                             {
                                 Directory.CreateDirectory(artifactPath + "name");
                                 imageCollection.Bitmaps[0].Save(artifactPath + "name/name.png");

@@ -214,6 +214,7 @@ namespace InventoryKamera
         {
             if (connectionBusy) { UserInterface.SetProgramStatus("Attendez la fin de la connexion au compte avant de lancer le scan."); return; }
             if (running) { UserInterface.SetProgramStatus("Un scan est encore en cours ; Entrée permet de l’arrêter."); return; }
+            if (CaptureUpload.State == "preparing") { UserInterface.SetProgramStatus("Attendez la fin de la préparation de l’envoi au support avant de relancer un scan."); return; }
             if (!PrepareExportDirectory()) return;
             GC.Collect();
 
@@ -255,6 +256,7 @@ namespace InventoryKamera
 
                 scannerThread = new Thread(() =>
                 {
+                    var scanStarted = DateTime.Now;
                     ScanReport.Reset();
                     data = new InventoryKamera();
                     try
@@ -322,6 +324,16 @@ namespace InventoryKamera
                     finally
                     {
                         scanCollecting=false;
+                        if (CaptureUpload.Diagnostic)
+                        {
+                            CaptureUpload.Diagnostic = false;
+                            if (ScanReport.Status == "interrupted") CaptureUpload.State = "cancelled"; // stopped by the player: nothing is sent
+                            else
+                            {
+                                CaptureUpload.State = "preparing"; // before running=false: the interface then shows the thanks, not the offer
+                                BeginInvoke((MethodInvoker)delegate { string journal = ErrorLog_TextBox.Text; System.Threading.Tasks.Task.Run(() => CaptureUpload.PrepareAndSend(scanStarted, journal)); });
+                            }
+                        }
                         running = false;
                         ResetUI();
                         BeginInvoke((MethodInvoker)delegate

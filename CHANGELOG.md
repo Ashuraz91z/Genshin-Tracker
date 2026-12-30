@@ -7,6 +7,16 @@ Format libre, du plus récent au plus ancien. Le détail des versions antérieur
 - Admin : nouvelle rubrique « E-mails » avec chaque message envoyé par le site (destinataire, texte, envoyé ou en échec), gardé 90 jours. Les liens de confirmation et de mot de passe y sont masqués. Page Confidentialité mise à jour.
 - E-mails du site aux couleurs actuelles (fond clair, carte blanche, étoile, bouton indigo). E-mail d'aide après un scan en erreur : chiffres en grand, cinq étapes numérotées, réponses dirigées vers contact@genshin-tracker.com.
 
+## Kamera 1.0.4 · site 1.0.4 (30/12/2026)
+
+### Kamera
+- Après un scan avec beaucoup d'erreurs, le joueur peut accepter d'en refaire un et de l'envoyer au support : toutes les images lues et les journaux, 5 Go au maximum, sans l'écran du profil. L'envoi se fait en arrière-plan, peut être annulé et reprend là où il s'était arrêté.
+- Fenêtre « Nouveautés », affichée une fois après chaque mise à jour et depuis le numéro de version en bas du menu. Elle indique aussi si une version plus récente existe et ce qu'elle apporte.
+
+### Site
+- Admin, rubrique « Scans » : liste des captures envoyées, à télécharger ou à supprimer. Elles sont effacées après 30 jours ; 25 Go au maximum au total et trois envois par joueur et par semaine.
+- Page de confidentialité : scan de diagnostic (contenu, usage, durée).
+
 ## Kamera 1.0.3 · site 1.0.3 (30/12/2026)
 
 ### Kamera

@@ -415,7 +415,7 @@ namespace InventoryKamera
 				var pause = constellation == 0 ? 700 : 550;
 				Navigation.SystemWait(pause);
 
-				if (Properties.Settings.Default.LogScreenshots)
+				if (CaptureUpload.KeepCaptures)
 				{
 					var screenshot = Navigation.CaptureWindow();
 					Directory.CreateDirectory($"./logging/characters/{character.NameGOOD}");

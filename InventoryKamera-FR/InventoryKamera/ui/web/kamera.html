@@ -380,6 +380,10 @@ details.adv{margin-top:14px}details.adv summary{cursor:pointer;color:var(--dim);
 .toast .errs li::before{content:"• ";color:var(--gold)}
 .toast .tr{display:flex;gap:8px;justify-content:flex-end;margin-top:12px}
 .help{width:min(680px,calc(100vw - 32px));max-height:calc(100vh - 32px);overflow:auto;padding:22px 24px;border-radius:22px;color:inherit;background:#101a2c;border:0;box-shadow:0 0 0 1px rgba(255,155,155,.6),0 24px 60px -20px rgba(0,0,0,.8)}
+.help .ask{margin-top:14px;padding:14px 16px;border-radius:15px;background:rgba(231,191,124,.08);border:1px solid rgba(231,191,124,.4)}.help .ask p{margin:4px 0 12px}
+.help h3{margin:16px 0 6px;font:600 15px var(--display)}.help ul{margin:0;padding-left:18px;color:var(--muted);font-size:13px;line-height:1.6}
+#news{box-shadow:0 0 0 1px rgba(126,215,189,.45),0 24px 60px -20px rgba(0,0,0,.8)}
+button.ver{background:none;border:0;padding:4px 0;color:inherit;cursor:pointer;text-align:left;text-decoration:underline;text-underline-offset:3px;text-decoration-color:rgba(255,255,255,.25)}button.ver:hover{color:var(--gold)}
 .help::backdrop{background:rgba(3,7,16,.7)}
 /* Points à vérifier, pas déjà validés : case vide, « ! » sur ce qui cloche. */
 .help .tick svg{display:none}.help .chk:not(.warn) .tick{background:none;border-color:rgba(255,255,255,.3)}.help .chk.warn .tick::after{content:"!";font-weight:700}
@@ -446,7 +450,7 @@ details.adv{margin-top:14px}details.adv summary{cursor:pointer;color:var(--dim);
       <button class="nav-help" id="guideBtn"><svg class="i"><use href="#i-help"/></svg>Guide de démarrage</button>
       <div class="seg mini" id="uiLanguage" role="group" aria-label="Langue de l’interface"><span class="thumb"></span><button data-v="fr">FR</button><button data-v="en">EN</button></div>
       <div>Scanner Windows de Genshin Tracker</div>
-      <div class="ver" id="version">v—</div>
+      <button class="ver" id="version" type="button">v—</button>
     </div>
   </aside>
 
@@ -457,6 +461,7 @@ details.adv{margin-top:14px}details.adv summary{cursor:pointer;color:var(--dim);
         <p id="subtitle">Relève votre inventaire depuis le jeu, puis l’envoie à votre carnet.</p>
       </div>
       <div class="spacer"></div>
+      <button class="pill glass" id="capturePill" hidden><svg class="i"><use href="#i-upload"/></svg><span></span></button>
       <button class="pill glass" id="updatePill" data-click="openUpdate" hidden><svg class="i"><use href="#i-upload"/></svg><span></span></button>
       <button class="pill glass" id="tourBtn"><svg class="i"><use href="#i-help"/></svg><span>Visite guidée</span></button>
       <span class="pill glass" id="runPill"><span class="dot" id="runDot"></span><span id="runText">Système prêt</span></span>
@@ -682,6 +687,7 @@ details.adv{margin-top:14px}details.adv summary{cursor:pointer;color:var(--dim);
 
 <div class="toast glass" id="toast" role="status" hidden></div>
 <dialog class="help glass" id="scanHelp" aria-labelledby="scanHelpTitle"></dialog>
+<dialog class="help glass" id="news" aria-labelledby="newsTitle"></dialog>
 <div class="tour" id="tour" hidden><div class="spot" id="tourSpot"></div><div class="tip glass" id="tourTip"><div class="eyebrow" id="tourK"></div><h3 id="tourT"></h3><p id="tourP"></p><div class="row"><button class="btn ghost" id="tourEnd"></button><span class="row"><button class="btn" id="tourPrev"></button><button class="btn primary" id="tourNext"></button></span></div></div></div>
 <script>
 (function(){
@@ -819,7 +825,7 @@ function render(s){
   S=Object.assign(S,s);s=S;
   document.body.classList.toggle("running",!!s.running);
   if(!!s.running!==wasRunning)onRunChange(!!s.running);
-  setText($("#version"),s.version?"v"+s.version:"");
+  setText($("#version"),s.version?"v"+s.version+(s.update?" · "+s.update.version+L(" disponible"," available"):s.latest?L(" · à jour"," · up to date"):""):"");
   const st=s.status||{};
   $("#runDot").className="dot"+(s.running?" gold":"");setText($("#runText"),t(s.running?"Scan en cours":"Système prêt"));
   $("#statusDot").className="dot"+(s.running?" gold":st.ok===false?" red":"");setText($("#statusText"),t(st.text||"Prêt"));
@@ -850,7 +856,9 @@ function render(s){
   setText($("#history"),t(a.history||""));
   renderProfile(s);obSync();
   const up=$("#updatePill");up.hidden=!s.update;if(s.update)setText(up.querySelector("span"),(s.updating?L("Installation ","Installing "):L("Mise à jour ","Update "))+s.update.version);
-  if(s.update&&!s.updating&&!updateOffered&&s.onboarded!==false&&!s.running&&$("#toast").hidden&&!$("#scanHelp").open){updateOffered=true;
+  renderCapture(s.capture||{});
+  if(s.news){if(s.onboarded===false)seenNews();else if(!s.running&&!$("#scanHelp").open&&!newsShown){seenNews();showNews();}}
+  if(s.update&&!s.updating&&!updateOffered&&s.onboarded!==false&&!s.running&&$("#toast").hidden&&!$("#scanHelp").open&&!$("#news").open){updateOffered=true;
     showToast("ok",L("Kamera "+s.update.version+" est disponible","Kamera "+s.update.version+" is available"),L("Un clic suffit : Kamera se met à jour puis se rouvre. Vos réglages et vos exports sont conservés.","One click: Kamera updates, then reopens. Your settings and exports are kept."),[],[L("Mettre à jour","Update now"),()=>send({cmd:"click",id:"openUpdate"})]);}
   if(s.onboarded===false&&!obShown){obShown=true;obOpen(0);}
 }
@@ -923,7 +931,9 @@ function showScanHelp(n,sum){const d=$("#scanHelp"),r=S.resolution,game=(S.setti
     chk(2,L("Genshin en ","Genshin in ")+game,L("C’est la langue choisie dans Kamera : les deux doivent être identiques.","This is the language set in Kamera: both must match."))+
     chk(3,L("Genshin au premier plan","Genshin in front"),L("Aucune fenêtre par-dessus. Ne touchez ni la souris ni le clavier pendant le scan.","No window over it. Don’t touch the mouse or keyboard during the scan."))+
     chk(4,L("Vitesse « Lent » si ça continue","“Slow” speed if it keeps failing"),L("Dans les options de Kamera.","In Kamera’s settings."))+
-    '<div class="tr"><button class="btn" id="helpBug">'+L("Signaler un bug","Report a bug")+'</button><button class="btn" id="helpLog">'+L("Voir le journal","Open log")+'</button><button class="btn" id="helpOptions">'+L("Ouvrir Options","Open Settings")+'</button><button class="btn primary" id="helpOk">'+L("Compris","Got it")+'</button></div>';
+    (canSend()?'<div class="ask"><b>'+L("Aidez-nous à corriger ces erreurs","Help us fix these errors")+'</b><p>'+L("Vérifiez les réglages ci-dessus, puis refaites un dernier scan. Kamera gardera toutes les images lues (personnages, armes, artéfacts, matériaux) et les journaux, puis les enverra à notre support. Elles servent à corriger les erreurs et à entraîner la lecture. L’écran de votre profil n’est pas envoyé, mais votre pseudo, votre UID ou vos moras peuvent apparaître sur certaines images. L’envoi peut atteindre 5 Go : il continue en arrière-plan et vous pouvez l’annuler.","Check the settings above, then run one last scan. Kamera will keep every image it reads (characters, weapons, artifacts, materials) and the logs, then send them to our support team. They are used to fix errors and train the reading. Your profile screen is not sent, but your nickname, UID or Mora may appear in some images. The upload can reach 5 GB: it runs in the background and you can cancel it.")+'</p><button class="btn primary" id="helpSend">'+L("Accepter, refaire un scan et l’envoyer","Agree, scan again and send")+'</button></div>':"")+
+    '<div class="tr"><button class="btn" id="helpBug">'+L("Signaler un bug","Report a bug")+'</button><button class="btn" id="helpLog">'+L("Voir le journal","Open log")+'</button><button class="btn" id="helpOptions">'+L("Ouvrir Options","Open Settings")+'</button><button class="btn'+(canSend()?"":" primary")+'" id="helpOk">'+L("Compris","Got it")+'</button></div>';
+  if($("#helpSend"))$("#helpSend").onclick=()=>{d.close();send({cmd:"click",id:"diagnosticScan"});};
   $("#helpOk").onclick=()=>d.close();$("#helpLog").onclick=()=>{d.close();go("journal");};$("#helpOptions").onclick=()=>{d.close();go("options");};$("#helpBug").onclick=()=>{d.close();send({cmd:"click",id:"reportBug"});};
   if(!d.open)d.showModal();$("#helpOk").focus();}
 function scanProblems(text){const out=[];const seen=new Set();const add=x=>{if(!seen.has(x)){seen.add(x);out.push(x);}};
@@ -937,7 +947,7 @@ function showToast(kind,title,sub,items,action){const t=$("#toast");
   t.className="toast glass "+kind;t.hidden=false;
   t.innerHTML='<div class="th"><span class="ti"><svg class="i"><use href="#'+(kind==="ok"?"i-check":"i-info")+'"/></svg></span><div><b>'+esc(title)+'</b><small>'+esc(sub)+'</small></div></div>'+
     (items.length?'<ul class="errs">'+items.slice(0,40).map(x=>'<li>'+esc(x)+'</li>').join("")+(items.length>40?'<li>… +'+(items.length-40)+'</li>':"")+'</ul>':"")+
-    '<div class="tr">'+(items.length?'<button class="btn" id="toastBug">'+L("Signaler un bug","Report a bug")+'</button><button class="btn" id="toastLog">'+L("Voir le journal","Open log")+'</button>':"")+'<button class="btn'+(action?"":" primary")+'" id="toastOk">'+(action?L("Plus tard","Later"):L("Compris","Got it"))+'</button>'+(action?'<button class="btn primary" id="toastAction">'+esc(action[0])+'</button>':"")+'</div>';
+    '<div class="tr">'+(items.length?'<button class="btn" id="toastBug">'+L("Signaler un bug","Report a bug")+'</button><button class="btn" id="toastLog">'+L("Voir le journal","Open log")+'</button>':"")+'<button class="btn'+(action?"":" primary")+'" id="toastOk">'+(action?action[2]||L("Plus tard","Later"):L("Compris","Got it"))+'</button>'+(action?'<button class="btn primary" id="toastAction">'+esc(action[0])+'</button>':"")+'</div>';
   if(action)$("#toastAction").onclick=()=>{t.hidden=true;action[1]();};
   $("#toastOk").onclick=()=>{t.hidden=true;};const lg=$("#toastLog");if(lg)lg.onclick=()=>{t.hidden=true;go("journal");};const bg=$("#toastBug");if(bg)bg.onclick=()=>{send({cmd:"click",id:"reportBug"});};}
 function onRunChange(running){
@@ -946,6 +956,7 @@ function onRunChange(running){
     const c=S.counts||{},stt=((S.status||{}).text||""),items=scanProblems($("#log-error").textContent.slice(errStart));
     const sum=[c.characters+" "+L("personnages","characters"),c.weapons+" "+L("armes","weapons"),c.artifacts+" "+L("artéfacts","artifacts")].join(" · ");
     const stopped=/^Arr[êe]t|stopped/i.test(stt),errors=S.scanErrors||0;
+    if((S.capture||{}).state==="preparing"||(S.capture||{}).state==="sending"){showToast("ok",L("Merci, votre scan part au support","Thank you, your scan is on its way"),L("Vous pouvez continuer à utiliser Kamera. Si vous le fermez, l’envoi reprendra au prochain démarrage. ","You can keep using Kamera. If you close it, the upload resumes next time. ")+sum,[]);return;}
     if(manyErrors(errors,c,S.settings||{},stopped)){showScanHelp(errors,sum);return;}
     if(stopped)showToast("warn",L("Scan arrêté","Scan stopped"),L("Export partiel conservé. ","Partial export kept. ")+sum,items);
     else if(/^[ÉE]chec|failed/i.test(stt))showToast("bad",L("Le scan a échoué","The scan failed"),L("Export partiel conservé. ","Partial export kept. ")+sum,items);
@@ -953,6 +964,35 @@ function onRunChange(running){
     else showToast("ok",L("Scan terminé","Scan finished"),sum+" · "+L("aucune erreur","no errors"),[]);
   },700);}
   wasRunning=running;}
+// ---------- Captures envoyées au support ----------
+let captureState="";
+const canSend=()=>!!(S.account||{}).name&&!(S.account||{}).rejected&&["","cancelled","failed"].includes((S.capture||{}).state||"");
+function renderCapture(c){const p=$("#capturePill"),busy=["preparing","sending","waiting"].includes(c.state);p.hidden=!busy;
+  if(busy)setText(p.querySelector("span"),c.state==="preparing"?L("Préparation de l’envoi…","Preparing upload…"):c.state==="waiting"?L("Envoi en pause","Upload paused"):L("Envoi au support ","Sending to support ")+(c.percent||0)+" %");
+  if(c.state===captureState)return;captureState=c.state||"";
+  if(c.state==="done")showToast("ok",L("Merci ! Votre scan est arrivé","Thank you! Your scan has arrived"),L("Il va nous aider à améliorer la lecture de Kamera.","It will help us improve how Kamera reads."),[]);
+  else if(c.state==="failed")showToast("bad",L("Envoi au support impossible","Could not send to support"),c.detail||"",[]);
+  else if(c.state==="cancelled")showToast("warn",L("Envoi annulé","Upload cancelled"),L("Vous pourrez recommencer quand vous voudrez.","You can try again whenever you like."),[]);}
+$("#capturePill").onclick=()=>{const c=S.capture||{};
+  if(c.state==="sending")showToast("ok",L("Envoi au support en cours","Sending to support"),L("Annuler supprime aussi ce qui a déjà été envoyé.","Cancelling also deletes what was already sent."),[],[L("Annuler l’envoi","Cancel upload"),()=>send({cmd:"click",id:"cancelCapture"}),L("Continuer l’envoi","Keep sending")]);
+  else showToast("ok",$("#capturePill").innerText.trim(),c.detail||L("L’envoi démarre dès que les images sont prêtes.","The upload starts as soon as the images are ready."),[]);};
+
+// ---------- Version et nouveautés ----------
+const NEWS=[
+  ["1.0.4",["Après un scan difficile, vous pouvez en refaire un et l’envoyer au support, avec votre accord, pour nous aider à corriger la lecture.","Fenêtre des nouveautés, et version disponible affichée en bas du menu."],
+    ["After a difficult scan, you can run another one and send it to support, if you agree, to help us fix the reading.","What’s new window, and available version shown at the bottom of the menu."]],
+  ["1.0.3",["Mise à jour de Kamera en un clic.","Rappel des réglages à vérifier après un scan avec beaucoup d’erreurs."],["One-click Kamera updates.","Reminder of the settings to check after a scan with many errors."]],
+  ["1.0.2",["Genshin 7.3 : ajout d’Anastasya et de Danica, de 3 armes, de 2 sets d’artéfacts et de 6 matériaux."],["Genshin 7.3: Anastasya and Danica, 3 weapons, 2 artifact sets and 6 materials added."]]];
+let newsShown=false;
+function seenNews(){newsShown=true;S.news=false;send({cmd:"newsSeen"});}
+function showNews(){const d=$("#news"),u=S.update,list=a=>'<ul>'+a.map(x=>'<li>'+esc(x)+'</li>').join("")+'</ul>';
+  const notes=u&&u.notes?u.notes.replace(/[*`]/g,"").split(/\r?\n/).map(x=>x.replace(/^\s*[-#]+\s*/,"").trim()).filter(Boolean).slice(0,14):[];
+  d.innerHTML='<h2 id="newsTitle">'+L("Nouveautés de Kamera","What’s new in Kamera")+'</h2><p>'+L("Votre version : ","Your version: ")+esc(S.version)+' · '+(u?L("version "+esc(u.version)+" disponible","version "+esc(u.version)+" available"):S.latest?L("vous avez la dernière version.","you have the latest version."):L("dernière version inconnue (GitHub n’a pas répondu).","latest version unknown (GitHub did not answer)."))+'</p>'+
+    (u?'<div class="ask"><b>'+L("Version ","Version ")+esc(u.version)+'</b>'+list(notes)+'<div class="tr"><button class="btn primary" id="newsUpdate">'+L("Mettre à jour","Update now")+'</button></div></div>':"")+
+    NEWS.map(([v,fr,en])=>'<h3>'+v+'</h3>'+list(LANG==="en"?en:fr)).join("")+'<div class="tr"><button class="btn'+(u?"":" primary")+'" id="newsOk">'+L("Fermer","Close")+'</button></div>';
+  if(u)$("#newsUpdate").onclick=()=>{d.close();send({cmd:"click",id:"openUpdate"});};
+  $("#newsOk").onclick=()=>d.close();if(!d.open)d.showModal();$("#newsOk").focus();}
+$("#version").onclick=showNews;
 function scene(){const tiles=Array.from({length:18},(_,k)=>'<span class="t'+(k%5===2?' p':'')+'"></span>').join("");
   return '<div class="scene" aria-hidden="true"><div class="sc-top"><i></i>GENSHIN IMPACT · '+L("ARTÉFACTS","ARTIFACTS")+'</div><div class="sc-body"><div class="sc-grid">'+tiles+'<span class="sc-sel"></span><svg class="sc-cur" viewBox="0 0 24 24" fill="currentColor"><path d="M4 2l16 9-7 2 4 8-3 1-4-8-6 5z"/></svg></div>'+
   '<div class="sc-panel"><b>'+L("Chant d’écho","Echo of the deep")+'</b><div class="ln"><span>PV</span><span>4 780</span></div><div class="ln"><span>Rech.</span><span>14,9 %</span></div><div class="ln"><span>ATQ</span><span>5,8 %</span></div><div class="ln"><span>CRIT</span><span>3,5 %</span></div><div class="ln"><span>DGT CRIT</span><span>26,4 %</span></div><div class="sc-bar"><i></i></div></div></div>'+
