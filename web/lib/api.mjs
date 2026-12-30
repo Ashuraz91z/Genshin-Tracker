@@ -8,7 +8,7 @@ import { createMailer, mails } from './mail.mjs';
 import { openStore, Problem, secret } from '../store.mjs';
 import { createCaptures, captureDays } from './captures.mjs';
 import { plans } from './plans.mjs';
-import { suspect } from '../components/activity.mjs';
+import { periods, suspect } from '../components/activity.mjs';
 import { createYoutube } from './youtube.mjs';
 import { createInstagram } from './instagram.mjs';
 import { createX } from './x.mjs';
@@ -387,7 +387,7 @@ export function createApi({dbPath=resolve('data/tracker.sqlite'),publicUrl='',do
             for(const status of bad)for(const s of (await stripe('GET','subscriptions',{status,limit:100})).data){const id=s.metadata?.user_id;if(id&&store.billing(id)){store.setBilling(id,subscriptionState(s));seen.add(id);}}
             for(const row of store.db.prepare(`SELECT id,stripe_subscription FROM users WHERE sub_status IN ('past_due','unpaid','incomplete')`).all())if(!seen.has(row.id))await refreshBilling(row.id,row.stripe_subscription);
           }catch(error){stripeError=error.message;}
-          const asked=Number(new URL(request.url).searchParams.get('days')),days=[7,30,90].includes(asked)?asked:30;
+          const asked=Number(new URL(request.url).searchParams.get('days')),days=periods.includes(asked)?asked:30;
           return json(200,{...store.adminOverview(internal),captures:captures.list(),captureDays,stats:store.adminStats(internal,days),search:await socials.search.stats(),keys:store.adminKeys(),origin,stripe:!!stripe,stripeError,mail:!!mailer});
         }
         const [,,,kind,id]=path.split('/'),target=decodeURIComponent(id??'');

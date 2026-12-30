@@ -70,6 +70,10 @@ test('audience: sources, landing pages, speed and sign-up origin; robots and int
   assert.deepEqual(stats.landings.map(p=>p.name),['/farm'],'no query string kept');
   assert.deepEqual(stats.vitals.map(v=>[v.page,v.device,v.name,v.value,v.rating]),[['*','mobile','LCP',1800,'bon'],['/farm','*','LCP',1800,'bon']]);
   assert.equal(stats.funnel[0].value,1,'the admin is not counted');assert.equal(stats.signups.now,1);
+  for(const [days,ago] of [[1,1.5],[90,100]]){
+    api.store.db.prepare("UPDATE users SET created=? WHERE name='Joueuse'").run(new Date(Date.now()-ago*864e5).toISOString());
+    const period=(await call('/api/admin?days='+days,{cookie})).body.stats;assert.equal(period.days,days);assert.deepEqual(period.signups,{now:0,before:1});
+  }
   api.store.db.prepare("UPDATE users SET sub_status='active',sub_plan='year',sub_until=? WHERE name='Joueuse'").run(Date.now()+864e5);
   assert.equal(api.store.adminStats(new Set(['boss@example.com']),30).revenue.monthly,1.25);
   api.store.purge(Date.now()+91*864e5);assert.equal(api.store.db.prepare('SELECT COUNT(*) n FROM visits').get().n,0,'kept 90 days');

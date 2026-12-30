@@ -1,9 +1,9 @@
 // Read-only MCP server (JSON-RPC over HTTP, stateless) so an AI assistant can read the admin figures.
 // It has no tool that writes: granting access, suspending or deleting stay in the panel, behind the two-factor code.
-import { access, groupErrors, suspect } from '../components/activity.mjs';
+import { access, groupErrors, periods, suspect } from '../components/activity.mjs';
 
 const versions=['2025-11-25','2025-06-18','2025-03-26'];
-const jours={type:'integer',enum:[7,30,90],default:30,description:'Période en jours'};
+const jours={type:'integer',enum:periods,default:30,description:'Période en jours'};
 const limite={type:'integer',minimum:1,maximum:200,default:50};
 const tool=(name,description,properties={})=>({name,description,inputSchema:{type:'object',properties,additionalProperties:false},annotations:{readOnlyHint:true,destructiveHint:false,openWorldHint:false}});
 export const tools=[

@@ -15,6 +15,8 @@ const cell=v=>{let s=String(v??'');if(/^[=+\-@\t\r]/.test(s))s="'"+s;return '"'+
 export const toCsv=rows=>'﻿'+rows.map(r=>r.map(cell).join(';')).join('\r\n');
 // What an account can do right now: [label, tone]. Shared by the panel and the MCP.
 export const failingPayment=['past_due','unpaid','incomplete'];
+// Periods offered by the admin panel, in days; its API and the MCP accept the same ones.
+export const periods=[1,2,7,30,90];
 export function access(u,now=Date.now()) {
   if(u.disabled)return ['Suspendu','bad'];
   if(failingPayment.includes(u.sub_status))return ['Paiement en échec','bad'];

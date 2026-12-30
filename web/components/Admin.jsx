@@ -6,7 +6,7 @@ import { api, TwoFactor } from './staff';
 import { suspect, toCsv } from './activity.mjs';
 import Icon from './Icon';
 
-import { access, failingPayment as bad, groupErrors } from './activity.mjs';
+import { access, failingPayment as bad, groupErrors, periods } from './activity.mjs';
 import { AiKeys, Overview, Seo } from './AdminStats';
 
 const day=864e5;
@@ -82,7 +82,7 @@ export default function Admin() {
   const users=data.users.filter(u=>match(u.name,u.email)&&(filter==='all'||(filter==='problems'?u.problems>0||bad.includes(u.sub_status):filter==='unverified'?u.email&&!u.email_verified:filter==='scan'?['bad','info'].includes(view.lastScan[u.id]?.level):filter==='inactive'?!u.scans&&!u.imports&&!u.devices:access(u)[1]===filter)))
     .sort({new:(a,b)=>b.created.localeCompare(a.created),seen:(a,b)=>(b.last_seen??0)-(a.last_seen??0),problems:(a,b)=>b.problems-a.problems,scans:(a,b)=>b.scans+b.imports-a.scans-a.imports}[sort]);
   const openErrors=view.groups.filter(g=>g.state!=='fixed').length,pickDays=value=>{setDays(value);load(value);};
-  const period=<div className={styles.segmented} role="radiogroup" aria-label="Période">{[7,30,90].map(n=><button key={n} role="radio" aria-checked={days===n} onClick={()=>pickDays(n)}>{n} jours</button>)}</div>;
+  const period=<div className={styles.segmented} role="radiogroup" aria-label="Période">{periods.map(n=><button key={n} role="radio" aria-checked={days===n} onClick={()=>pickDays(n)}>{n} jour{n>1&&'s'}</button>)}</div>;
   const search=<input type="search" className={styles.search} value={query} onChange={e=>setQuery(e.target.value)} placeholder="Filtrer par pseudo ou e-mail…" aria-label="Filtrer par pseudo ou e-mail"/>;
   const Status=({u})=>{const [label,tone]=access(u);return <><span className={`${styles.badge} ${styles[tone]}`}>{label}</span>{!u.scans&&!u.imports&&!u.devices&&<span className={`${styles.badge} ${styles.muted}`} title={u.nudged_at?'Relancé par e-mail le '+new Date(u.nudged_at).toLocaleDateString('fr-FR'):'Aucun PC relié, ni scan ni import'}>{u.nudged_at?'Inactif · relancé':'Inactif'}</span>}{u.shared_uid&&<span className={`${styles.badge} ${styles.bad}`} title={'UID déjà relié à un autre compte : '+u.shared_uid}>UID partagé</span>}</>;};
 

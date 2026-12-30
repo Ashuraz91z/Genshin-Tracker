@@ -27,8 +27,6 @@ export function adminStats(db,{internal=[],days=30,now=Date.now()}={}) {
   const notIn=column=>internal.length?` AND (${column} IS NULL OR ${column} NOT IN (${marks}))`:'';
   const visitors=(a,b)=>db.prepare(`SELECT COUNT(DISTINCT visitor) n FROM events WHERE at>? AND at<=? AND kind IN ('page','click') AND visitor IS NOT NULL${notIn('user_id')}`).get(a,b,...internal).n;
   const signups=(a,b)=>db.prepare(`SELECT COUNT(*) n FROM users WHERE created>? AND created<=?${notIn('id')}`).get(iso(a),iso(b),...internal).n;
-  // Events are kept 90 days: no earlier period to compare a 90-day window with.
-  const previous=fn=>days*2<=90?fn(before,from):null;
   const cohort=db.prepare(`SELECT id,email_verified verified,sub_status status,sub_until until,created,COALESCE(source,'Inconnue') source,
     EXISTS(SELECT 1 FROM scans s WHERE s.user_id=u.id) loaded,(SELECT MAX(at) FROM events e WHERE e.user_id=u.id) seen FROM users u WHERE created>?${notIn('id')}`).all(iso(from),...internal);
   const paying=u=>['active','trialing','past_due'].includes(u.status)&&u.until>now;
@@ -45,8 +43,9 @@ export function adminStats(db,{internal=[],days=30,now=Date.now()}={}) {
   const samples=new Map();
   for(const v of db.prepare('SELECT page,name,value,device FROM vitals WHERE at>?').all(from))for(const key of [`*|${v.device}|${v.name}`,`${v.page}|*|${v.name}`]){if(!samples.has(key))samples.set(key,[]);samples.get(key).push(v.value);}
   const vitals=[...samples].map(([key,values])=>{const [page,device,name]=key.split('|'),n=values.length,value=p75(values);return {page,device,name,value:Math.round(value*1000)/1000,rating:rate(name,value),n};});
+  // Events are kept 90 days: no earlier visitors to compare a 90-day window with. Accounts are kept, so sign-ups always compare.
   return {days,
-    visitors:{now:visitors(from,now),before:previous(visitors)},signups:{now:signups(from,now),before:previous(signups)},
+    visitors:{now:visitors(from,now),before:days*2<=90?visitors(before,from):null},signups:{now:signups(from,now),before:signups(before,from)},
     funnel:[['Comptes créés',cohort.length],['E-mail confirmé',count(u=>u.verified)],['Inventaire importé',count(u=>u.loaded)],['Connectés un autre jour',count(u=>u.seen>Date.parse(u.created)+day)],['Abonnés',count(paying)]].map(([label,value])=>({label,value})),
     revenue:{month,year,monthly:Math.round((month*price('month')+year*price('year')/12)*100)/100,
       leaving:db.prepare(`SELECT COUNT(*) n FROM users WHERE sub_status='active' AND sub_cancel=1 AND sub_until>?${notIn('id')}`).get(now,...internal).n,

@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import styles from './support.module.css';
 import { api } from './staff';
+import { access } from './activity.mjs';
 
 const nf=new Intl.NumberFormat('fr-FR',{maximumFractionDigits:1}),euro=new Intl.NumberFormat('fr-FR',{style:'currency',currency:'EUR'}),pct=(a,b)=>b?Math.round(a/b*100)+' %':'—';
 const dayLabel=value=>new Date(value+'T12:00:00Z').toLocaleDateString('fr-FR',{day:'numeric',month:'short'});
@@ -32,14 +33,18 @@ const Kpi=({label,value,hint,tone})=><div className={styles.kpi} data-tone={tone
 const sourceRows=stats=>stats.sources.map(s=>({label:s.name,value:s.visits,hint:s.channel+(s.signups?` · ${s.signups} inscription(s)`:'')}));
 
 export function Overview({data,view,openErrors,period,open,tabTone}) {
-  const {stats}=data,{revenue,funnel}=stats;
+  const {stats}=data,{revenue,funnel}=stats,lasting=`sur ${stats.days} jour${stats.days>1?'s':''}`;
+  const accounts=data.users.filter(u=>!u.internal),trials=accounts.filter(u=>access(u)[1]==='info').length;
   const todo=[[view.failing.length,'paiement(s) en échec à relancer','payments'],[view.openTickets,'demande(s) de support sans réponse','support'],[openErrors,'erreur(s) ouvertes à corriger','problems'],[view.scanAlerts,'scan(s) en échec ou à vérifier sur 7 jours','scans'],[revenue.trialsEnding,'essai(s) qui se terminent dans les 3 jours','users']].filter(([n])=>n>0);
-  return <section className={styles.stack}><div className={styles.toolbar}>{period}</div>
-    <div className={styles.kpis}><Kpi tone="blue" label="Visiteurs" value={nf.format(stats.visitors.now)} hint={trend(stats.visitors)}/><Kpi tone="violet" label="Inscriptions" value={nf.format(stats.signups.now)} hint={trend(stats.signups)}/>
-      <Kpi tone="green" label="Abonnés payants" value={revenue.month+revenue.year} hint={`${revenue.month} mensuel(s), ${revenue.year} annuel(s)${revenue.leaving?`, dont ${revenue.leaving} qui part(ent)`:''}`}/><Kpi tone="amber" label="Revenu par mois" value={euro.format(revenue.monthly)} hint="estimé, avant frais et promotions"/></div>
+  return <section className={styles.stack}>
+    <div className={styles.kpis}><Kpi tone="violet" label="Utilisateurs inscrits" value={nf.format(accounts.length)} hint={`depuis le début, ${accounts.filter(u=>u.email_verified).length} e-mail(s) confirmé(s)`}/>
+      <Kpi tone="green" label="Abonnés payants" value={revenue.month+revenue.year} hint={`${revenue.month} mensuel(s), ${revenue.year} annuel(s)${revenue.leaving?`, dont ${revenue.leaving} qui part(ent)`:''}`}/><Kpi tone="amber" label="Revenu par mois" value={euro.format(revenue.monthly)} hint="estimé, avant frais et promotions"/>
+      <Kpi tone="teal" label="Essais en cours" value={trials} hint={`${revenue.trialsEnding} se termine(nt) dans les 3 jours`}/></div>
+    <div className={styles.threadHead}><h2>Évolution</h2>{period}</div>
+    <div className={styles.kpis}><Kpi tone="blue" label={`Visiteurs ${lasting}`} value={nf.format(stats.visitors.now)} hint={trend(stats.visitors)}/><Kpi tone="violet" label={`Inscriptions ${lasting}`} value={nf.format(stats.signups.now)} hint={trend(stats.signups)}/></div>
     <div className={styles.grid2}><section className={styles.card} data-tone="red"><h2>À traiter</h2>{todo.length?<ul className={styles.todo}>{todo.map(([n,label,target])=><li key={label} data-tone={tabTone[target]}><button onClick={()=>open(target)}><strong>{n}</strong><span>{label}</span></button></li>)}</ul>:<p className={styles.empty}>Rien en attente.</p>}</section>
-      <section className={styles.card} data-tone="violet"><h2>Parcours des nouveaux comptes</h2><Bars rows={funnel.map((f,i)=>({...f,hint:i?pct(f.value,funnel[0].value)+' des inscrits':`sur ${stats.days} jours`}))}/></section></div>
-    <div className={styles.grid2}><DayChart title="Visiteurs par jour" rows={stats.daily} field="visitors" tone="blue"/><DayChart title="Inscriptions par jour" rows={stats.daily} field="signups" tone="violet"/></div>
+      <section className={styles.card} data-tone="violet"><h2>Parcours des nouveaux comptes</h2><Bars rows={funnel.map((f,i)=>({...f,hint:i?pct(f.value,funnel[0].value)+' des inscrits':lasting}))}/></section></div>
+    {stats.days>2&&<div className={styles.grid2}><DayChart title="Visiteurs par jour" rows={stats.daily} field="visitors" tone="blue"/><DayChart title="Inscriptions par jour" rows={stats.daily} field="signups" tone="violet"/></div>}
     <div className={styles.grid2}><section className={styles.card} data-tone="teal"><h2>D’où ils viennent</h2><Bars rows={sourceRows(stats).slice(0,6)} empty="La mesure des sources vient de commencer."/></section>
       <section className={styles.card} data-tone="red"><h2>Dernières erreurs</h2>{view.groups.length?<ul className={styles.list}>{view.groups.slice(0,5).map(g=><li key={g.sig}><strong>{g.name}</strong>{g.status&&<code>{g.status}</code>}<span>{g.detail}</span><small>{g.count}× · {g.users.size} compte(s)</small></li>)}</ul>:<p className={styles.empty}>Rien à signaler.</p>}</section></div>
     <p className={styles.muted}>Un visiteur qui revient un autre jour est recompté : son identifiant change chaque jour. Vos comptes internes sont exclus.</p>
