@@ -24,7 +24,7 @@ export function layout({title,badge,stats=[],intro,steps=[],cta,link,note}) {
 ${badge?`<span style="display:inline-block;margin:0 0 14px;padding:5px 12px;border-radius:999px;background:#fbeaee;color:#ab304c;font-size:12px;font-weight:600">${esc(badge)}</span>`:''}
 <h1 style="margin:0 0 18px;font-size:26px;line-height:1.25;letter-spacing:-.6px;font-weight:700">${esc(title)}</h1>
 ${intro.map(t=>`<p style="margin:0 0 14px;font-size:15px;line-height:1.6;color:#46546e">${t}</p>`).join('')}
-${stats.length?`<table ${table} width="100%" style="margin:8px 0 22px;background:#f4f6fd;border-radius:16px"><tr>${stats.map(([value,label])=>`<td align="center" width="${Math.floor(100/stats.length)}%" style="padding:18px 10px"><div style="font-size:34px;line-height:1.1;font-weight:700;color:#5765c9">${esc(value)}</div><div style="padding-top:4px;font-size:13px;color:#586780">${esc(label)}</div></td>`).join('')}</tr></table>`:''}
+${stats.length?`<table ${table} width="100%" style="margin:8px 0 22px;background:#f4f6fd;border-radius:16px"><tr>${stats.map(([value,label])=>`<td align="center" width="${Math.floor(100/stats.length)}%" style="padding:18px 10px"><div style="font-size:${stats.length>1?24:34}px;line-height:1.1;font-weight:700;color:#5765c9">${esc(value)}</div><div style="padding-top:4px;font-size:13px;color:#586780">${esc(label)}</div></td>`).join('')}</tr></table>`:''}
 ${steps.length?`<h2 style="margin:0 0 6px;font-size:17px;line-height:1.4">À vérifier avant de relancer</h2><table ${table} width="100%">${steps.map(([head,detail],i)=>`<tr><td width="34" valign="top" style="padding:12px 0"><div style="width:34px;height:34px;border-radius:11px;background:#e9ebfa;color:#5765c9;font-size:15px;line-height:34px;font-weight:700;text-align:center">${i+1}</div></td><td style="padding:12px 0 12px 14px;font-size:14px;line-height:1.5;color:#586780"><strong style="color:#202c48;font-size:15px">${esc(head)}</strong><br>${esc(detail)}</td></tr>`).join('')}</table>`:''}
 <table ${table} style="margin:22px 0 24px"><tr><td style="border-radius:14px;background:#5765c9"><a href="${esc(link)}" style="display:inline-block;padding:15px 28px;color:#ffffff;font-size:15px;font-weight:600;text-decoration:none;border-radius:14px">${esc(cta)}</a></td></tr></table>
 <p style="margin:0 0 14px;font-size:13px;line-height:1.6;color:#586780">${note}</p>
@@ -55,6 +55,23 @@ export const mails={
     html:layout({title:`Renouvellement de votre abonnement le ${date}`,link,cta:'Gérer mon abonnement',
       intro:[`Bonjour ${esc(name)},`,`Votre abonnement annuel Genshin Tracker sera <strong>renouvelé automatiquement le ${esc(date)}</strong>, pour un an, au prix de <strong>${esc(price)}</strong>.`,`<strong>Vous pouvez refuser ce renouvellement</strong> : résiliez avant le ${esc(date)} depuis vos paramètres. Vous garderez l’accès jusqu’à cette date et rien ne sera prélevé.`],
       note:'Sans action de votre part, l’abonnement sera reconduit pour un an et vous resterez libre de le résilier à tout moment.'})}),
+  // plan: an entry of plans.mjs. first: date of the first charge when the free trial is still running, null when already charged.
+  subscribed:(name,plan,first,link)=>{
+    const yearly=plan.id==='year',formula=yearly?'annuelle':'mensuelle';
+    const when=first?`Rien n’est prélevé aujourd’hui : votre essai gratuit continue. Le premier paiement aura lieu le ${first}.`:'Votre abonnement est actif dès maintenant.';
+    const note=`Abonnement renouvelé automatiquement chaque ${yearly?'année':'mois'}, résiliable à tout moment depuis vos paramètres. ${first?`Si vous résiliez avant le ${first}, vous ne payez rien. `:''}Prix hors code promotionnel, TVA non applicable. Une question ? Écrivez à contact@genshin-tracker.com.`;
+    return {subject:'Merci ! Votre abonnement Genshin Tracker est confirmé',replyTo:'contact@genshin-tracker.com',
+      text:`Bonjour ${name},\n\nMerci de soutenir Genshin Tracker ! Votre formule ${formula} est bien enregistrée : ${plan.price} ${plan.period}.\n\n${when}\n\nGérer mon abonnement : ${link}\n\n${note}${sign}`,
+      html:layout({title:'Merci, votre abonnement est confirmé !',link,cta:'Gérer mon abonnement',stats:[[plan.price,plan.period],...(first?[[first.replace(/ \d{4}$/,''),'premier paiement']]:[])],
+        intro:[`Bonjour ${esc(name)},`,`Merci de soutenir Genshin Tracker ! Votre <strong>formule ${formula}</strong> est bien enregistrée.`,esc(when)],note:esc(note)})};
+  },
+  newSubscriber:(name,plan,first,link)=>{
+    const state=first?`Premier paiement prévu le ${first}, à la fin de l’essai gratuit.`:'Abonnement actif dès maintenant.';
+    return {subject:`Nouvel abonné : ${name} (${plan.name.toLowerCase()})`,
+      text:`${name} vient de choisir la formule ${plan.id==='year'?'annuelle':'mensuelle'} : ${plan.price} ${plan.period}.\n\n${state}\n\nVoir dans le panel : ${link}`,
+      html:layout({title:'Nouvel abonné !',link,cta:'Ouvrir le panel',stats:[[plan.price,plan.period],...(first?[[first.replace(/ \d{4}$/,''),'premier paiement']]:[])],
+        intro:[`<strong>${esc(name)}</strong> vient de choisir la formule ${plan.id==='year'?'annuelle':'mensuelle'}.`,esc(state)],note:'Prix affiché hors code promotionnel et avant les frais Stripe.'})};
+  },
   nudge:(name,link)=>({subject:'Il vous reste une étape pour suivre votre compte',
     text:`Bonjour ${name},\n\nVotre compte Genshin Tracker est prêt, mais il est encore vide : il ne connaît pas encore vos personnages.\n\nLe guide « Bien démarrer » vous accompagne pas à pas : relier votre PC, lancer un premier scan, et vos personnages, armes et artefacts apparaissent tout seuls.\n${link}\n\nUne question ou un blocage ? Répondez depuis la page Aide et contact, on vous aide.\n\nC’est le seul rappel que nous vous enverrons.${sign}`,
     html:layout({title:'Il vous reste une étape',link,cta:'Ouvrir le guide « Bien démarrer »',

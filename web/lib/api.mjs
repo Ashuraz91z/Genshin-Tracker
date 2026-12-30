@@ -59,8 +59,17 @@ export function createApi({dbPath=resolve('data/tracker.sqlite'),publicUrl='',do
   async function sendMail(to,mail) {
     // The panel's copy must never prevent or fail a mail.
     const keep=(status,error)=>{try{store.recordMail(to,mail,status,error);}catch(e){console.error('[mail] copie',e.message);}};
-    if(!mailer){keep('off');console.info('[mail] SMTP non configuré, message non envoyé :',mail.subject);return;}
-    try{const info=await mailer({to,...mail});console.info('[mail] accepté par le SMTP :',mail.subject,'→ @'+String(to).split('@').pop(),info?.response??'',info?.rejected?.length?'refusé : '+info.rejected.length:'');keep('sent');}catch(error){console.error('[mail]',error.message);keep('failed',error.message);}
+    if(!mailer){keep('off');console.info('[mail] SMTP non configuré, message non envoyé :',mail.subject);return false;}
+    try{const info=await mailer({to,...mail});console.info('[mail] accepté par le SMTP :',mail.subject,'→ @'+String(to).split('@').pop(),info?.response??'',info?.rejected?.length?'refusé : '+info.rejected.length:'');keep('sent');return true;}catch(error){console.error('[mail]',error.message);keep('failed',error.message);return false;}
+  }
+  // Thanks the new subscriber, then tells the operator. A mail that could not leave is retried by the timer.
+  async function greetSubscriber(userId) {
+    const row=mailer&&store.claimSubscriber(userId);if(!row)return false;
+    const plan=plans.find(p=>p.id===row.sub_plan),site=publicOrigin??'https://genshin-tracker.com';
+    const first=row.sub_status==='trialing'?new Date(row.sub_until).toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric',timeZone:'Europe/Paris'}):null;
+    if(row.email&&!await sendMail(row.email,mails.subscribed(row.name,plan,first,site+'/parametres#abonnement'))){store.releaseSubscriber(userId);return false;}
+    await sendMail(supportEmail,mails.newSubscriber(row.name,plan,first,site+'/admin'));
+    return true;
   }
   const sendVerification=(user,email,origin,welcome)=>sendMail(email,mails.verify(user.name,origin+'/api/email/verify?token='+store.issueToken(user.id,'verify',2*864e5),welcome));
   const paid=async userId=>{const plan=await billing(userId);if(!plan.active)throw new Problem(store.sharedUid(userId)?'Ce compte Genshin est déjà relié à un autre compte Genshin Tracker : votre essai gratuit a été arrêté. Choisissez une formule pour continuer.':'Votre essai gratuit est terminé. Choisissez une formule pour continuer.',402);
@@ -207,7 +216,7 @@ export function createApi({dbPath=resolve('data/tracker.sqlite'),publicUrl='',do
           need(typeof input.session==='string'&&/^cs_[A-Za-z0-9_]{1,200}$/.test(input.session),'Session de paiement invalide.');
           const session=await stripe('GET','checkout/sessions/'+input.session);
           if(session.client_reference_id!==u.id)throw new Problem('Session de paiement introuvable.',404);
-          if(session.subscription)await refreshBilling(u.id,session.subscription);
+          if(session.subscription){await refreshBilling(u.id,session.subscription);greetSubscriber(u.id).catch(error=>console.error('[subscriber]',error.message));}
           return json(200,{billing:await billing(u.id)});
         }
         if(path==='/api/billing/cancel') {
@@ -472,6 +481,13 @@ export function createApi({dbPath=resolve('data/tracker.sqlite'),publicUrl='',do
     }catch(error){console.error('[renewal]',error.message);}
     return sent;
   }
+  // Catches subscribers the return from checkout missed (SMTP down, or subscribed before this mail existed).
+  async function sendSubscriberMails(now=Date.now()) {
+    if(!stripe||!mailer)return 0;
+    let sent=0;
+    for(const row of store.subscribersDue(now))try{await refreshBilling(row.id,row.stripe_subscription);if(await greetSubscriber(row.id))sent++;}catch(error){console.error('[subscriber]',error.message);}
+    return sent;
+  }
   // One nudge to sign-ups who never scanned; internal accounts are skipped.
   async function sendInactiveNudges(now=Date.now()) {
     if(!mailer)return 0; // never mark as nudged a mail that cannot leave
@@ -482,14 +498,14 @@ export function createApi({dbPath=resolve('data/tracker.sqlite'),publicUrl='',do
     }catch(error){console.error('[nudge]',error.message);}
     return sent;
   }
-  return {handle,store,captures,sendRenewalReminders,sendInactiveNudges,keepSocialsAlive:()=>socials.instagram.keepAlive(),close:()=>store.close()};
+  return {handle,store,captures,sendRenewalReminders,sendSubscriberMails,sendInactiveNudges,keepSocialsAlive:()=>socials.instagram.keepAlive(),close:()=>store.close()};
 }
 const key=Symbol.for('genshin.api');
 export function getApi() {
   if(!globalThis[key]){
     globalThis[key]=createApi({dbPath:prepareDatabase(),publicUrl:process.env.PUBLIC_URL??'',download:process.env.DOWNLOAD_PATH??undefined});
     // ponytail: in-process timer, fine for one server; move to a cron if the site ever runs on several.
-    const run=()=>{try{globalThis[key].store.purge();globalThis[key].captures.purge();}catch(error){console.error('[purge]',error.message);}globalThis[key].sendRenewalReminders().catch(error=>console.error('[renewal]',error.message));globalThis[key].sendInactiveNudges().catch(error=>console.error('[nudge]',error.message));globalThis[key].keepSocialsAlive().catch(error=>console.error('[instagram] refresh',error.message));};
+    const run=()=>{try{globalThis[key].store.purge();globalThis[key].captures.purge();}catch(error){console.error('[purge]',error.message);}globalThis[key].sendRenewalReminders().catch(error=>console.error('[renewal]',error.message));globalThis[key].sendSubscriberMails().catch(error=>console.error('[subscriber]',error.message));globalThis[key].sendInactiveNudges().catch(error=>console.error('[nudge]',error.message));globalThis[key].keepSocialsAlive().catch(error=>console.error('[instagram] refresh',error.message));};
     setTimeout(run,60e3).unref();setInterval(run,6*36e5).unref();
   }
   return globalThis[key];

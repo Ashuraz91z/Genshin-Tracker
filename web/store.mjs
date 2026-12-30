@@ -39,7 +39,7 @@ export function openStore(path) {
     CREATE TABLE IF NOT EXISTS meta(key TEXT PRIMARY KEY,value TEXT);`);
   // Pseudonymous visitor id (salted daily hash of IP + browser), added after the first release of events.
   for(const column of ['visitor TEXT','ip TEXT'])try{db.exec('ALTER TABLE events ADD COLUMN '+column);}catch(error){if(!/duplicate column/.test(error.message))throw error;}
-  for(const column of ['terms_at TEXT','terms_version TEXT','email TEXT','email_verified INTEGER DEFAULT 0','newsletter INTEGER DEFAULT 0','newsletter_at TEXT','trial_ends TEXT','stripe_customer TEXT','stripe_subscription TEXT','sub_status TEXT','sub_plan TEXT','sub_until INTEGER','sub_checked INTEGER','sub_cancel INTEGER DEFAULT 0','sub_reminded INTEGER','disabled INTEGER DEFAULT 0','totp_secret TEXT','totp_pending TEXT','totp_step INTEGER DEFAULT 0','ref TEXT','nudged_at TEXT','source TEXT','scan_help_at TEXT'])
+  for(const column of ['terms_at TEXT','terms_version TEXT','email TEXT','email_verified INTEGER DEFAULT 0','newsletter INTEGER DEFAULT 0','newsletter_at TEXT','trial_ends TEXT','stripe_customer TEXT','stripe_subscription TEXT','sub_status TEXT','sub_plan TEXT','sub_until INTEGER','sub_checked INTEGER','sub_cancel INTEGER DEFAULT 0','sub_reminded INTEGER','disabled INTEGER DEFAULT 0','totp_secret TEXT','totp_pending TEXT','totp_step INTEGER DEFAULT 0','ref TEXT','nudged_at TEXT','source TEXT','scan_help_at TEXT','sub_mailed TEXT'])
     try{db.exec('ALTER TABLE users ADD COLUMN '+column);}catch(error){if(!/duplicate column/.test(error.message))throw error;}
   // Audience: one row per arrival on the site and per speed measure, never linked to an account (purged with the events).
   db.exec(`CREATE TABLE IF NOT EXISTS visits(at INTEGER,visitor TEXT,source TEXT,page TEXT,device TEXT,lang TEXT);CREATE INDEX IF NOT EXISTS visits_at ON visits(at);
@@ -197,6 +197,11 @@ export function openStore(path) {
     // Confirmed e-mail, 3–30 days old, never scanned nor paired a PC, not yet nudged: gets one service mail (no series without newsletter consent).
     inactiveDue(now=Date.now()) { return db.prepare(`SELECT id,name,email FROM users u WHERE email IS NOT NULL AND email_verified=1 AND COALESCE(disabled,0)=0 AND nudged_at IS NULL AND created BETWEEN ? AND ?
       AND NOT EXISTS(SELECT 1 FROM scans s WHERE s.user_id=u.id) AND NOT EXISTS(SELECT 1 FROM devices d WHERE d.user_id=u.id)`).all(new Date(now-30*864e5).toISOString(),new Date(now-3*864e5).toISOString()); },
+    // Running subscriptions whose confirmation is not sent yet (sub_mailed holds the last confirmed subscription).
+    subscribersDue(now=Date.now()) { return db.prepare(`SELECT id,stripe_subscription FROM users WHERE stripe_subscription IS NOT NULL AND sub_status IN ('active','trialing') AND COALESCE(sub_cancel,0)=0 AND sub_until>? AND sub_mailed IS NOT stripe_subscription`).all(now); },
+    // Claimed before sending, so the return from checkout and the timer never both write; null when there is nothing to send.
+    claimSubscriber(userId,now=Date.now()) { return db.prepare(`UPDATE users SET sub_mailed=stripe_subscription WHERE id=? AND stripe_subscription IS NOT NULL AND sub_status IN ('active','trialing') AND COALESCE(sub_cancel,0)=0 AND sub_until>? AND sub_mailed IS NOT stripe_subscription RETURNING name,email,sub_status,sub_plan,sub_until`).get(userId,now)??null; },
+    releaseSubscriber(userId) { db.prepare('UPDATE users SET sub_mailed=NULL WHERE id=?').run(userId); },
     nudged(userId) { db.prepare('UPDATE users SET nudged_at=? WHERE id=?').run(new Date().toISOString(),userId); },
     // Address to write to after a scan full of errors: confirmed e-mail, at most one such mail every 30 days (claimed here, so two scans in a row send one).
     scanHelpDue(userId,scanId,now=Date.now()) {
