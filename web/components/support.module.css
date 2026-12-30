@@ -34,7 +34,7 @@ button.badge{cursor:pointer;min-height:28px}
 .gate{max-width:520px;margin:15vh auto;display:grid;gap:12px;justify-items:start}
 .segmented button:focus-visible,.kpi:focus-visible,.ticketList button:focus-visible,.menu summary:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .count{background:var(--red);color:var(--bg);border-radius:999px;font-size:11px;padding:0 7px;min-width:20px;text-align:center}
-.stack{display:grid;gap:18px}
+.stack{display:grid;grid-template-columns:minmax(0,1fr);gap:18px}
 .card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:20px 22px;min-width:0;box-shadow:var(--shadow,none)}
 .card h2{font-size:17px;margin:0 0 10px}
 .card h3{font-size:15px;margin:24px 0 6px}
@@ -88,7 +88,7 @@ button.badge{cursor:pointer;min-height:28px}
 .segmented button{min-height:40px;padding:0 16px;background:none;border:0;color:var(--muted);font-weight:600;cursor:pointer}
 .segmented button[aria-checked=true]{background:var(--gold);color:var(--bg)}
 .meter{display:inline-block;width:120px;height:8px;border-radius:4px;background:var(--input,#0d1727);margin-right:10px;vertical-align:middle;overflow:hidden}
-.meter span{display:block;height:100%;background:var(--gold)}
+.meter span{display:block;height:100%;background:var(--tone,var(--gold))}
 .supportLayout{display:grid;grid-template-columns:320px minmax(0,1fr);gap:18px;align-items:start}
 .ticketList{list-style:none;margin:0;padding:0;display:grid;gap:6px;max-height:70vh;overflow-y:auto}
 .ticketList button{width:100%;display:grid;gap:2px;text-align:left;background:none;border:1px solid transparent;border-radius:10px;padding:10px 12px;color:var(--text);font:inherit;cursor:pointer}
@@ -111,12 +111,12 @@ button.badge{cursor:pointer;min-height:28px}
 .bars li>span:first-child{overflow-wrap:anywhere}.bars small{color:var(--muted);font-size:12px}
 .bars strong{font-variant-numeric:tabular-nums}
 .track{grid-column:1/-1;height:8px;border-radius:0 4px 4px 0;background:var(--input,#0d1727);overflow:hidden}
-.track span{display:block;height:100%;background:var(--mint);border-radius:0 4px 4px 0}
+.track span{display:block;height:100%;background:var(--tone,var(--mint));border-radius:0 4px 4px 0}
 .plotHead{display:flex;justify-content:space-between;gap:4px 16px;flex-wrap:wrap;align-items:baseline}
 .plotHead output{font-size:13px;font-variant-numeric:tabular-nums}
 .plot{display:flex;align-items:flex-end;gap:2px;height:120px;border-bottom:1px solid var(--line,#435169);touch-action:pan-y}
 .plot>div{flex:1;height:100%;display:flex;align-items:flex-end;justify-content:center}
-.plot span{width:100%;max-width:24px;background:var(--mint);border-radius:4px 4px 0 0}
+.plot span{width:100%;max-width:24px;background:var(--tone,var(--mint));border-radius:4px 4px 0 0}
 .plot .on{background:var(--input,#0d1727)}
 .axis{display:flex;justify-content:space-between;color:var(--muted);font-size:12px;margin-top:4px}
 .disclosure summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:var(--muted);font-size:13px}
@@ -128,3 +128,21 @@ button.badge{cursor:pointer;min-height:28px}
 @media(max-width:1000px){.grid2{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:700px){.adminSide .navButton{font-size:11px;justify-content:center}.cards{min-width:0}.cards thead{display:none}.cards tr{display:grid;gap:8px;padding:14px 0;border-bottom:1px solid var(--line,#29364b)}.cards td{padding:0;border:0}.cards td[data-label]{display:grid;grid-template-columns:110px minmax(0,1fr);gap:8px}.cards td[data-label]::before{content:attr(data-label);color:var(--muted);font-size:12px}.cards td[data-label]>*{grid-column:2;justify-self:start}
 .navButton{position:relative}.navButton .count{position:absolute;top:4px;right:8px;margin:0}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.segmented{overflow-x:auto;max-width:100%}.segmented button{white-space:nowrap;padding:0 12px;min-height:44px}.card{padding:16px}}
+/* Admin colours: one tone per section (menu, title, charts), light and dark. */
+.tones [data-tone=blue]{--tone:light-dark(#2563c9,#8ab4ff)}
+.tones [data-tone=teal]{--tone:light-dark(#0b7480,#6fd3dd)}
+.tones [data-tone=violet]{--tone:light-dark(#7446c7,#c3a6ff)}
+.tones [data-tone=green]{--tone:light-dark(#1a7551,#7fdcae)}
+.tones [data-tone=amber]{--tone:light-dark(#955806,#f3c272)}
+.tones [data-tone=red]{--tone:light-dark(#b8304c,#ff9fae)}
+.tones [data-tone=pink]{--tone:light-dark(#ab3079,#ff9fd0)}
+.tones .navButton :global(.icon){color:var(--tone)}
+.tones .navButton:global(.active){background:color-mix(in srgb,var(--tone) 16%,transparent);color:var(--tone)}
+.tones .card h2{display:flex;align-items:center;gap:10px}
+.tones .card h2::before{content:'';flex:none;width:4px;height:1em;border-radius:2px;background:var(--tone)}
+.tones .kpi{background:color-mix(in srgb,var(--tone) 13%,var(--surface));border-color:color-mix(in srgb,var(--tone) 34%,transparent)}
+.tones .kpi strong,.tones .todo strong{color:var(--tone)}
+.tones .segmented button[aria-checked=true]{background:var(--tone)}
+.tones .ok.badge,.tones .info.badge,.tones .bad.badge,.tones .open.badge,.tones .answered.badge{background:color-mix(in srgb,currentColor 13%,transparent)}
+.tones .info.badge,.tones .open.badge{color:light-dark(#955806,#f3c272)}
+.tones .badge[data-tone]{color:var(--tone);border-color:currentColor;background:color-mix(in srgb,var(--tone) 13%,transparent)}

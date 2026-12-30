@@ -14,11 +14,11 @@ function trend({now,before}) {
 }
 
 // One measure per chart; pointer, touch or arrow keys pick a day, and the table repeats every value.
-function DayChart({title,rows,field}) {
+function DayChart({title,rows,field,tone}) {
   const [picked,setPicked]=useState(null),max=Math.max(1,...rows.map(r=>r[field])),row=rows[picked],total=rows.reduce((n,r)=>n+r[field],0);
   const pick=e=>{const box=e.currentTarget.getBoundingClientRect();setPicked(Math.max(0,Math.min(rows.length-1,Math.floor((e.clientX-box.left)/box.width*rows.length))));};
   const move=e=>{const step={ArrowLeft:-1,ArrowRight:1}[e.key];if(!step)return;e.preventDefault();setPicked(i=>Math.max(0,Math.min(rows.length-1,(i??rows.length-1)+step)));};
-  return <section className={styles.card}><div className={styles.plotHead}><h2>{title}</h2><output>{row?<><strong>{nf.format(row[field])}</strong> · {dayLabel(row.day)}</>:<span className={styles.muted}>Maximum : {max===1&&!total?0:nf.format(max)}</span>}</output></div>
+  return <section className={styles.card} data-tone={tone}><div className={styles.plotHead}><h2>{title}</h2><output>{row?<><strong>{nf.format(row[field])}</strong> · {dayLabel(row.day)}</>:<span className={styles.muted}>Maximum : {max===1&&!total?0:nf.format(max)}</span>}</output></div>
     <div className={styles.plot} role="group" tabIndex={0} aria-label={`${title}, ${rows.length} jours. Flèches gauche et droite pour lire chaque jour.`} onPointerMove={pick} onPointerDown={pick} onPointerLeave={()=>setPicked(null)} onBlur={()=>setPicked(null)} onKeyDown={move}>
       {rows.map((r,i)=><div key={r.day} className={i===picked?styles.on:undefined}><span style={{height:r[field]/max*100+'%'}}/></div>)}</div>
     <div className={styles.axis}><span>{dayLabel(rows[0].day)}</span><span>{dayLabel(rows.at(-1).day)}</span></div>
@@ -28,20 +28,20 @@ function Bars({rows,empty='Pas encore de données.'}) {
   const max=Math.max(1,...rows.map(r=>r.value));
   return rows.length?<ul className={styles.bars}>{rows.map(r=><li key={r.label}><span>{r.label} {r.hint&&<small>{r.hint}</small>}</span><strong>{nf.format(r.value)}</strong><span className={styles.track} aria-hidden="true"><span style={{width:r.value/max*100+'%'}}/></span></li>)}</ul>:<p className={styles.empty}>{empty}</p>;
 }
-const Kpi=({label,value,hint})=><div className={styles.kpi}><span>{label}</span><strong>{value}</strong><small>{hint}</small></div>;
+const Kpi=({label,value,hint,tone})=><div className={styles.kpi} data-tone={tone}><span>{label}</span><strong>{value}</strong><small>{hint}</small></div>;
 const sourceRows=stats=>stats.sources.map(s=>({label:s.name,value:s.visits,hint:s.channel+(s.signups?` · ${s.signups} inscription(s)`:'')}));
 
-export function Overview({data,view,openErrors,period,open}) {
+export function Overview({data,view,openErrors,period,open,tabTone}) {
   const {stats}=data,{revenue,funnel}=stats;
-  const todo=[[view.failing.length,'paiement(s) en échec à relancer','payments'],[view.openTickets,'demande(s) de support sans réponse','support'],[openErrors,'erreur(s) ouvertes à corriger','problems'],[data.scans.length,'scan(s) ou import(s) à vérifier','problems'],[revenue.trialsEnding,'essai(s) qui se terminent dans les 3 jours','users']].filter(([n])=>n>0);
+  const todo=[[view.failing.length,'paiement(s) en échec à relancer','payments'],[view.openTickets,'demande(s) de support sans réponse','support'],[openErrors,'erreur(s) ouvertes à corriger','problems'],[view.scanAlerts,'scan(s) en échec ou à vérifier sur 7 jours','scans'],[revenue.trialsEnding,'essai(s) qui se terminent dans les 3 jours','users']].filter(([n])=>n>0);
   return <section className={styles.stack}><div className={styles.toolbar}>{period}</div>
-    <div className={styles.kpis}><Kpi label="Visiteurs" value={nf.format(stats.visitors.now)} hint={trend(stats.visitors)}/><Kpi label="Inscriptions" value={nf.format(stats.signups.now)} hint={trend(stats.signups)}/>
-      <Kpi label="Abonnés payants" value={revenue.month+revenue.year} hint={`${revenue.month} mensuel(s), ${revenue.year} annuel(s)${revenue.leaving?`, dont ${revenue.leaving} qui part(ent)`:''}`}/><Kpi label="Revenu par mois" value={euro.format(revenue.monthly)} hint="estimé, avant frais et promotions"/></div>
-    <div className={styles.grid2}><section className={styles.card}><h2>À traiter</h2>{todo.length?<ul className={styles.todo}>{todo.map(([n,label,target])=><li key={label}><button onClick={()=>open(target)}><strong>{n}</strong><span>{label}</span></button></li>)}</ul>:<p className={styles.empty}>Rien en attente.</p>}</section>
-      <section className={styles.card}><h2>Parcours des nouveaux comptes</h2><Bars rows={funnel.map((f,i)=>({...f,hint:i?pct(f.value,funnel[0].value)+' des inscrits':`sur ${stats.days} jours`}))}/></section></div>
-    <div className={styles.grid2}><DayChart title="Visiteurs par jour" rows={stats.daily} field="visitors"/><DayChart title="Inscriptions par jour" rows={stats.daily} field="signups"/></div>
-    <div className={styles.grid2}><section className={styles.card}><h2>D’où ils viennent</h2><Bars rows={sourceRows(stats).slice(0,6)} empty="La mesure des sources vient de commencer."/></section>
-      <section className={styles.card}><h2>Dernières erreurs</h2>{view.groups.length?<ul className={styles.list}>{view.groups.slice(0,5).map(g=><li key={g.sig}><strong>{g.name}</strong>{g.status&&<code>{g.status}</code>}<span>{g.detail}</span><small>{g.count}× · {g.users.size} compte(s)</small></li>)}</ul>:<p className={styles.empty}>Rien à signaler.</p>}</section></div>
+    <div className={styles.kpis}><Kpi tone="blue" label="Visiteurs" value={nf.format(stats.visitors.now)} hint={trend(stats.visitors)}/><Kpi tone="violet" label="Inscriptions" value={nf.format(stats.signups.now)} hint={trend(stats.signups)}/>
+      <Kpi tone="green" label="Abonnés payants" value={revenue.month+revenue.year} hint={`${revenue.month} mensuel(s), ${revenue.year} annuel(s)${revenue.leaving?`, dont ${revenue.leaving} qui part(ent)`:''}`}/><Kpi tone="amber" label="Revenu par mois" value={euro.format(revenue.monthly)} hint="estimé, avant frais et promotions"/></div>
+    <div className={styles.grid2}><section className={styles.card} data-tone="red"><h2>À traiter</h2>{todo.length?<ul className={styles.todo}>{todo.map(([n,label,target])=><li key={label} data-tone={tabTone[target]}><button onClick={()=>open(target)}><strong>{n}</strong><span>{label}</span></button></li>)}</ul>:<p className={styles.empty}>Rien en attente.</p>}</section>
+      <section className={styles.card} data-tone="violet"><h2>Parcours des nouveaux comptes</h2><Bars rows={funnel.map((f,i)=>({...f,hint:i?pct(f.value,funnel[0].value)+' des inscrits':`sur ${stats.days} jours`}))}/></section></div>
+    <div className={styles.grid2}><DayChart title="Visiteurs par jour" rows={stats.daily} field="visitors" tone="blue"/><DayChart title="Inscriptions par jour" rows={stats.daily} field="signups" tone="violet"/></div>
+    <div className={styles.grid2}><section className={styles.card} data-tone="teal"><h2>D’où ils viennent</h2><Bars rows={sourceRows(stats).slice(0,6)} empty="La mesure des sources vient de commencer."/></section>
+      <section className={styles.card} data-tone="red"><h2>Dernières erreurs</h2>{view.groups.length?<ul className={styles.list}>{view.groups.slice(0,5).map(g=><li key={g.sig}><strong>{g.name}</strong>{g.status&&<code>{g.status}</code>}<span>{g.detail}</span><small>{g.count}× · {g.users.size} compte(s)</small></li>)}</ul>:<p className={styles.empty}>Rien à signaler.</p>}</section></div>
     <p className={styles.muted}>Un visiteur qui revient un autre jour est recompté : son identifiant change chaque jour. Vos comptes internes sont exclus.</p>
   </section>;
 }
@@ -57,8 +57,8 @@ export function Seo({data,period,busy,onDisconnect}) {
   return <section className={styles.stack}><div className={styles.toolbar}>{period}</div>
     <Google search={search} busy={busy} onDisconnect={onDisconnect}/>
     <p className={styles.muted}>{stats.since?`Sources, pages d’arrivée et vitesse sont mesurées depuis le ${shortDate(stats.since)}, sans cookie.`:'Sources, pages d’arrivée et vitesse : aucune mesure reçue pour l’instant.'}</p>
-    <div className={styles.grid2}><section className={styles.card}><h2>Sources</h2><Bars rows={sourceRows(stats)}/></section><section className={styles.card}><h2>Pages d’arrivée</h2><Bars rows={stats.landings.map(p=>({label:p.name,value:p.visits}))}/></section></div>
-    <div className={styles.grid2}><section className={styles.card}><h2>Canaux</h2><Bars rows={channels}/></section><section className={styles.card}><h2>Appareils et langues</h2><Bars rows={[...stats.devices.map(d=>({label:d.name==='mobile'?'Mobile':'Ordinateur',value:d.visits})),...stats.languages.map(l=>({label:l.name==='en'?'Pages en anglais':'Pages en français',value:l.visits}))]}/></section></div>
+    <div className={styles.grid2}><section className={styles.card}><h2>Sources</h2><Bars rows={sourceRows(stats)}/></section><section className={styles.card} data-tone="blue"><h2>Pages d’arrivée</h2><Bars rows={stats.landings.map(p=>({label:p.name,value:p.visits}))}/></section></div>
+    <div className={styles.grid2}><section className={styles.card} data-tone="violet"><h2>Canaux</h2><Bars rows={channels}/></section><section className={styles.card} data-tone="amber"><h2>Appareils et langues</h2><Bars rows={[...stats.devices.map(d=>({label:d.name==='mobile'?'Mobile':'Ordinateur',value:d.visits})),...stats.languages.map(l=>({label:l.name==='en'?'Pages en anglais':'Pages en français',value:l.visits}))]}/></section></div>
     <section className={styles.card}><h2>Vitesse réelle des pages</h2><p className={styles.muted}>Mesurée chez les visiteurs : 75 % des visites font au moins aussi bien. Ce sont les seuils que Google utilise.</p>
       {stats.vitals.length?<div className={styles.tableWrap}><table className={styles.table}><thead><tr><th>Où</th>{names.map(n=><th key={n}>{vitalNames[n]} ({n})</th>)}</tr></thead><tbody>
         {['mobile','ordinateur'].map(d=><tr key={d}><td><strong>{d==='mobile'?'Tout le site, mobile':'Tout le site, ordinateur'}</strong></td>{names.map(n=><td key={n}><Rating v={find('*',d,n)}/></td>)}</tr>)}
@@ -73,7 +73,7 @@ function Google({search:g,busy,onDisconnect}) {
     {rows.map(r=><tr key={r.name}><td>{r.name.replace(/^https?:\/\/[^/]+/,'')||'/'}</td><td className={styles.num}>{nf.format(r.clicks)}</td><td className={styles.num}>{nf.format(r.impressions)}</td><td className={styles.num}>{nf.format(r.ctr*100)} %</td><td className={styles.num}>{nf.format(r.position)}{r.before!=null&&<small>avant : {nf.format(r.before)}</small>}</td></tr>)}</tbody></table></div>;
   return <section className={styles.card}><div className={styles.threadHead}><h2>Recherches Google (28 jours)</h2><button className="text-button" disabled={busy} onClick={onDisconnect}>Déconnecter</button></div>
     {g.error&&<p className={styles.error} role="alert">Google : {g.error}</p>}
-    {t&&<><div className={styles.kpis}><Kpi label="Clics" value={nf.format(t.clicks)} hint={trend({now:t.clicks,before:g.before.clicks})}/><Kpi label="Affichages" value={nf.format(t.impressions)} hint={trend({now:t.impressions,before:g.before.impressions})}/><Kpi label="Taux de clic" value={nf.format(t.ctr*100)+' %'} hint={`avant : ${nf.format(g.before.ctr*100)} %`}/><Kpi label="Position moyenne" value={t.position?nf.format(t.position):'—'} hint={g.before.position?`avant : ${nf.format(g.before.position)}`:'pas de comparaison'}/></div>
+    {t&&<><div className={styles.kpis}><Kpi tone="blue" label="Clics" value={nf.format(t.clicks)} hint={trend({now:t.clicks,before:g.before.clicks})}/><Kpi tone="violet" label="Affichages" value={nf.format(t.impressions)} hint={trend({now:t.impressions,before:g.before.impressions})}/><Kpi tone="green" label="Taux de clic" value={nf.format(t.ctr*100)+' %'} hint={`avant : ${nf.format(g.before.ctr*100)} %`}/><Kpi tone="amber" label="Position moyenne" value={t.position?nf.format(t.position):'—'} hint={g.before.position?`avant : ${nf.format(g.before.position)}`:'pas de comparaison'}/></div>
       {near.length>0&&<><h3>À portée de la première place</h3><p className={styles.muted}>Requêtes déjà affichées entre la 4e et la 20e place : améliorer ces pages rapporte le plus vite.</p>{table(near,'Requête')}</>}
       <details className={styles.disclosure}><summary>Toutes les requêtes ({g.queries.length})</summary>{table(g.queries,'Requête')}</details><details className={styles.disclosure}><summary>Pages vues dans Google ({g.pages.length})</summary>{table(g.pages,'Page')}</details></>}
   </section>;

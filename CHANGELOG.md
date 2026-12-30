@@ -2,6 +2,11 @@
 
 Format libre, du plus récent au plus ancien. Le détail des versions antérieures est dans [docs/HISTORIQUE.md](docs/HISTORIQUE.md).
 
+## Site (30/12/2026)
+
+- Admin : nouvelle rubrique « Scans » avec le résultat de chaque relevé (réussi, à vérifier, échec), les erreurs regroupées et la dernière étape avant un arrêt ; le résultat du dernier scan est affiché sur chaque compte.
+- Admin : une couleur par rubrique (menu, titres, chiffres, graphiques, étiquettes), en clair et en sombre.
+
 ## Kamera 1.0.2 · site 1.0.2 (30/12/2026)
 
 ### Kamera et site

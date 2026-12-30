@@ -9,7 +9,7 @@ function validEmail(email) {
   need(typeof email==='string' && email.trim().length<=254 && /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.trim()),'Adresse e-mail invalide.');
   return email.trim().toLowerCase();
 }
-import { Problem, need, validateScan } from './lib/scan.mjs';
+import { Problem, need, reviewScan, validateScan } from './lib/scan.mjs';
 import { billingView } from './lib/billing.mjs';
 import { adminStats } from './lib/stats.mjs';
 import { emptyCustomization, projectInventory, validateArtifactEdit, validatePrefs, validateTeam } from './lib/customization.mjs';
@@ -272,13 +272,9 @@ export function openStore(path) {
         AND NOT (kind='error' AND name='Script error.') AND COALESCE(detail,'') NOT LIKE 'Confirmez votre adresse e-mail%'${outside} ORDER BY at DESC LIMIT 200`).all(since,...internal)
         .map(e=>({...e,user:names[e.user_id]??null}));
       const scans=db.prepare('SELECT user_id,scan_id,received,device,report,counts,applied FROM scans ORDER BY received DESC LIMIT 300').all().map(s=>{
-        const report=JSON.parse(s.report),applied=JSON.parse(s.applied),issues=[];
-        if(report.errors?.length)issues.push(report.errors.length+' erreur(s) de lecture');
-        if(report.rejectedArtifacts)issues.push(report.rejectedArtifacts+' artéfact(s) rejeté(s)');
-        if(report.partialCharacters?.length)issues.push(report.partialCharacters.length+' personnage(s) incomplet(s)');
-        for(const [category,value] of Object.entries(applied))if(['empty_scan','older_scan','preserved_previous'].includes(value))issues.push(category+' : '+value);
-        return {user:names[s.user_id]??null,user_id:s.user_id,received:s.received,device:s.device,status:report.status,counts:JSON.parse(s.counts),issues,sample:(report.errors??[]).slice(0,3)};
-      }).filter(s=>s.issues.length).slice(0,100);
+        const counts=JSON.parse(s.counts),report=JSON.parse(s.report);
+        return {user:names[s.user_id]??null,user_id:s.user_id,received:s.received,device:s.device,counts,expected:report.expectedFromScreen??{},...reviewScan(report,counts,JSON.parse(s.applied))};
+      });
       const usage=db.prepare(`SELECT kind,name,COUNT(*) count,COUNT(DISTINCT user_id) users,COUNT(DISTINCT visitor) visitors,MAX(at) last FROM events WHERE at>? AND kind IN ('click','page','api') AND COALESCE(status,200)<400${outside} GROUP BY kind,name ORDER BY count DESC LIMIT 150`).all(since,...internal);
       const fixes=Object.fromEntries(db.prepare('SELECT sig,fixed_at FROM fixes').all().map(f=>[f.sig,f.fixed_at]));
       const tickets=db.prepare('SELECT t.*,(SELECT COUNT(*) FROM ticket_messages m WHERE m.ticket_id=t.id) messages FROM tickets t ORDER BY (status=\'open\') DESC,updated DESC LIMIT 200').all();

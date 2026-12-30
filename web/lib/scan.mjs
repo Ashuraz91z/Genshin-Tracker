@@ -68,3 +68,29 @@ export function validateScan(body,{recoverArtifacts=false}={}) {
       partialCharacters:Array.isArray(raw.partialCharacters)?raw.partialCharacters.slice(0,300).map(c=>({key:String(c?.key??'Inconnu').slice(0,100),level:integer(c?.level,1,100)?c.level:null})):[],completenessVerified:false}};
 }
 
+// What the admin sees of a received scan. bad: failed, or a requested category came back empty · info: received with something to check · ok: nothing to report.
+const categoryNames={characters:'personnages',weapons:'armes',artifacts:'artéfacts',materials:'matériaux'};
+export function reviewScan(report,counts,applied) {
+  const issues=[],errors=report.errors??[],selected=report.selected??{},stopped=report.status==='interrupted';
+  // Manual imports carry no selection: every category they contain was wanted.
+  const wanted=category=>!Object.values(selected).some(Boolean)||selected[category]||(category==='materials'&&selected.developmentItems);
+  const empty=Object.keys(counts).filter(category=>wanted(category)&&!counts[category]);
+  if(report.status==='failed')issues.push('scan arrêté par une erreur');
+  if(stopped)issues.push('scan arrêté avant la fin');
+  if(empty.length)issues.push('rien de lu : '+empty.map(c=>categoryNames[c]??c).join(', '));
+  if(errors.length)issues.push(Math.max(report.errorCount??0,errors.length)+' erreur(s) de lecture');
+  if(report.rejectedArtifacts)issues.push(report.rejectedArtifacts+' artéfact(s) rejeté(s)');
+  if(report.partialCharacters?.length)issues.push(report.partialCharacters.length+' personnage(s) incomplet(s)');
+  for(const [category,value] of Object.entries(applied))if(value==='older_scan')issues.push((categoryNames[category]??category)+' : relevé plus ancien que le précédent, ignoré');
+  // Same message on several pieces → one line. Kamera announces each bad piece twice; the "Unable to validate" line says nothing more.
+  const groups=new Map();
+  for(const error of errors){
+    const [first,...rest]=String(error).split('\n').map(line=>line.trim()).filter(Boolean);
+    if(!first||first.startsWith('Unable to validate information'))continue;
+    const text=[first,...rest.filter(line=>/^In[av]+lid /.test(line))].join(' · ').replace(/#\s?\d+/g,'#…').slice(0,240);
+    groups.set(text,(groups.get(text)??0)+1);
+  }
+  return {level:report.status==='failed'||(empty.length&&!stopped)?'bad':issues.length?'info':'ok',issues,
+    errors:[...groups].sort((a,b)=>b[1]-a[1]).slice(0,8).map(([text,count])=>({text,count})),
+    lastStep:stopped||report.status==='failed'?report.events?.at(-1)?.message?.slice(0,240)??null:null};
+}

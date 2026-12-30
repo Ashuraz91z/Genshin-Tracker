@@ -52,7 +52,7 @@ export function createMcp({overview,stats,search}) {
     async problemes({limite}) {
       const o=overview();
       return {erreurs:groupErrors(o.errors,o.fixes).slice(0,limite).map(g=>({type:g.kind,ou:g.name,statut_http:g.status,detail:g.detail,fois:g.count,comptes:[...g.users],premiere:iso(g.first),derniere:iso(g.last),etat:g.state})),
-        scans:o.scans.slice(0,limite).map(s=>({recu:s.received,compte:s.user,source:s.device==='Import manuel'?s.device:'Kamera',contenu:s.counts,problemes:s.issues}))};
+        scans:o.scans.filter(s=>s.level!=='ok').slice(0,limite).map(s=>({recu:s.received,compte:s.user,source:s.device==='Import manuel'?s.device:'Kamera',contenu:s.counts,resultat:s.level==='bad'?'échec':'à vérifier',problemes:s.issues}))};
     },
     async activite({compte,type,limite}) {
       const rows=overview().activity.map(e=>({...e,why:suspect(e)})).filter(e=>(compte===undefined||e.user===compte)&&(type==='tous'||(type==='suspect'?e.why:e.kind===type)));
