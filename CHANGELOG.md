@@ -5,6 +5,7 @@ Format libre, du plus récent au plus ancien. Le détail des versions antérieur
 ## Site (30/12/2026, e-mails)
 
 - Admin : nouvelle rubrique « E-mails » avec chaque message envoyé par le site (destinataire, texte, envoyé ou en échec), gardé 90 jours. Les liens de confirmation et de mot de passe y sont masqués. Page Confidentialité mise à jour.
+- E-mails du site aux couleurs actuelles (fond clair, carte blanche, étoile, bouton indigo). E-mail d'aide après un scan en erreur : chiffres en grand, cinq étapes numérotées, réponses dirigées vers contact@genshin-tracker.com.
 
 ## Kamera 1.0.3 · site 1.0.3 (30/12/2026)
 

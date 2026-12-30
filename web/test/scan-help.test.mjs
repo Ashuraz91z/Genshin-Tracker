@@ -18,7 +18,7 @@ test('a scan full of errors sends one help mail a month, to confirmed addresses 
   const sword={key:'DullBlade',level:1,ascension:0,refinement:1,location:'',lock:false},a=player('Alpha',true);
   await sync(a,['one error'],[sword]);assert.equal(sent.length,0,'a small problem is not worth a mail');
   await sync(a,Array(50).fill('Invalid refinement level'));
-  assert.equal(sent.length,1);assert.equal(sent[0].to,'alpha@example.com');assert.match(sent[0].text,/HDR/);assert.match(sent[0].text,/1280 × 720/);assert.match(sent[0].text,/\(50\)/);
+  assert.equal(sent.length,1);assert.equal(sent[0].to,'alpha@example.com');assert.match(sent[0].text,/HDR/);assert.equal(sent[0].replyTo,'contact@genshin-tracker.com');assert.match(sent[0].text,/1280 × 720/);assert.match(sent[0].text,/\(50\)/);
   await sync(a,Array(50).fill('Invalid refinement level'));assert.equal(sent.length,1,'not twice in a month');
   assert.ok(api.store.scanHelpDue(a.id,'scan-number-00000003',Date.now()+31*864e5));
   const b=player('Beta',false);

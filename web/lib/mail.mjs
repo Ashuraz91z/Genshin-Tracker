@@ -11,20 +11,26 @@ const sign='\n\n— Genshin Tracker\nhttps://genshin-tracker.com';
 const esc=v=>String(v).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
 // Table layout + inline styles: the only thing every mail client renders the same way.
 const font='font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Helvetica,Arial,sans-serif';
-export function layout({title,intro,cta,link,note}) {
+// Same look as the site's light theme. `stats` ([value,label]) and `steps` ([title,detail]) are plain text, escaped here; intro and note are HTML.
+export function layout({title,badge,stats=[],intro,steps=[],cta,link,note}) {
+  const table='role="presentation" cellpadding="0" cellspacing="0"';
   return `<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><title>${esc(title)}</title></head>
 <body style="margin:0;padding:0;background:#edf1fa;${font}">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#edf1fa;padding:32px 16px"><tr><td align="center">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background:#ffffff;border-radius:16px;overflow:hidden;box-shadow:0 4px 24px #0b112014">
-<tr><td style="background:#0b1120;padding:22px 32px;color:#e7bf7c;font-size:15px;font-weight:700;letter-spacing:.14em">GENSHIN <span style="color:#a6b3c6;font-weight:600">TRACKER</span></td></tr>
-<tr><td style="padding:32px 32px 8px;color:#0b1120">
-<h1 style="margin:0 0 16px;font-size:22px;line-height:1.3">${esc(title)}</h1>
-${intro.map(t=>`<p style="margin:0 0 14px;font-size:15px;line-height:1.6;color:#3a4a63">${t}</p>`).join('')}
-<table role="presentation" cellpadding="0" cellspacing="0" style="margin:24px 0"><tr><td style="border-radius:10px;background:#0b1120"><a href="${esc(link)}" style="display:inline-block;padding:14px 26px;color:#ffffff;font-size:15px;font-weight:600;text-decoration:none;border-radius:10px">${esc(cta)}</a></td></tr></table>
+<table ${table} width="100%" style="background:#edf1fa;background-image:linear-gradient(180deg,#dcdff6 0,#edf1fa 320px)"><tr><td align="center" style="padding:32px 12px">
+<table ${table} width="100%" style="max-width:560px">
+<tr><td style="padding:0 8px 20px"><table ${table}><tr><td width="44"><img src="https://genshin-tracker.com/assets/mark.png" width="44" height="44" alt="" style="display:block;border:0"></td>
+<td style="padding-left:12px;color:#202c48;font-size:17px;font-weight:700;letter-spacing:.08em;line-height:1.2">GENSHIN<br><span style="color:#5765c9;font-size:10px;font-weight:600;letter-spacing:.42em">TRACKER</span></td></tr></table></td></tr>
+<tr><td style="background:#ffffff;border:1px solid #dfe5f1;border-radius:24px;padding:32px 28px 12px;color:#202c48">
+${badge?`<span style="display:inline-block;margin:0 0 14px;padding:5px 12px;border-radius:999px;background:#fbeaee;color:#ab304c;font-size:12px;font-weight:600">${esc(badge)}</span>`:''}
+<h1 style="margin:0 0 18px;font-size:26px;line-height:1.25;letter-spacing:-.6px;font-weight:700">${esc(title)}</h1>
+${intro.map(t=>`<p style="margin:0 0 14px;font-size:15px;line-height:1.6;color:#46546e">${t}</p>`).join('')}
+${stats.length?`<table ${table} width="100%" style="margin:8px 0 22px;background:#f4f6fd;border-radius:16px"><tr>${stats.map(([value,label])=>`<td align="center" width="${Math.floor(100/stats.length)}%" style="padding:18px 10px"><div style="font-size:34px;line-height:1.1;font-weight:700;color:#5765c9">${esc(value)}</div><div style="padding-top:4px;font-size:13px;color:#586780">${esc(label)}</div></td>`).join('')}</tr></table>`:''}
+${steps.length?`<h2 style="margin:0 0 6px;font-size:17px;line-height:1.4">À vérifier avant de relancer</h2><table ${table} width="100%">${steps.map(([head,detail],i)=>`<tr><td width="34" valign="top" style="padding:12px 0"><div style="width:34px;height:34px;border-radius:11px;background:#e9ebfa;color:#5765c9;font-size:15px;line-height:34px;font-weight:700;text-align:center">${i+1}</div></td><td style="padding:12px 0 12px 14px;font-size:14px;line-height:1.5;color:#586780"><strong style="color:#202c48;font-size:15px">${esc(head)}</strong><br>${esc(detail)}</td></tr>`).join('')}</table>`:''}
+<table ${table} style="margin:22px 0 24px"><tr><td style="border-radius:14px;background:#5765c9"><a href="${esc(link)}" style="display:inline-block;padding:15px 28px;color:#ffffff;font-size:15px;font-weight:600;text-decoration:none;border-radius:14px">${esc(cta)}</a></td></tr></table>
 <p style="margin:0 0 14px;font-size:13px;line-height:1.6;color:#586780">${note}</p>
-<p style="margin:0 0 24px;font-size:12px;line-height:1.5;color:#586780;word-break:break-all">Le bouton ne fonctionne pas ? Copiez ce lien dans votre navigateur :<br><a href="${esc(link)}" style="color:#5765c9">${esc(link)}</a></p>
+<p style="margin:0 0 20px;font-size:12px;line-height:1.5;color:#586780;word-break:break-all">Le bouton ne fonctionne pas ? Copiez ce lien dans votre navigateur :<br><a href="${esc(link)}" style="color:#5765c9">${esc(link)}</a></p>
 </td></tr>
-<tr><td style="padding:18px 32px;border-top:1px solid #e3e8f2;font-size:12px;color:#8895b5">Genshin Tracker · <a href="https://genshin-tracker.com" style="color:#8895b5">genshin-tracker.com</a> · Non affilié à HoYoverse</td></tr>
+<tr><td align="center" style="padding:20px 8px 0;font-size:12px;line-height:1.6;color:#586780"><a href="https://genshin-tracker.com" style="color:#586780">genshin-tracker.com</a> · Non affilié à HoYoverse</td></tr>
 </table></td></tr></table></body></html>`;
 }
 export const mails={
@@ -54,13 +60,14 @@ export const mails={
     html:layout({title:'Il vous reste une étape',link,cta:'Ouvrir le guide « Bien démarrer »',
       intro:[`Bonjour ${esc(name)},`,'Votre compte Genshin Tracker est prêt, mais il est encore vide : il ne connaît pas encore vos personnages.','Le guide <strong>« Bien démarrer »</strong> vous accompagne pas à pas : relier votre PC, lancer un premier scan, et vos personnages, armes et artefacts apparaissent tout seuls.'],
       note:'Une question ou un blocage ? Écrivez-nous depuis la page Aide et contact. C’est le seul rappel que nous vous enverrons.'})}),
-  scanHelp:(name,errors,resolution,link)=>{
-    const steps=[`Genshin en 1920 × 1080, format 16:9${resolution&&resolution!=='1920x1080'?` (votre dernier scan : ${resolution.replace('x',' × ')})`:''}`,'HDR de Windows et filtres d’écran désactivés','la même langue dans Genshin et dans les options de Kamera (français ou anglais)','Genshin au premier plan, sans fenêtre par-dessus, sans toucher la souris ni le clavier pendant le scan','si ça bloque encore : la vitesse « Lent » dans les options de Kamera'];
-    const intro=`Votre dernier scan Kamera a rencontré beaucoup d’erreurs de lecture (${errors}). Une partie de votre inventaire peut manquer sur votre carnet.`,fix='Le plus souvent, cela vient des réglages du jeu. Vérifiez ces points, puis relancez un scan :';
+  // intro and stats can be replaced when the figures of the last scan do not tell the whole story.
+  scanHelp:(name,errors,resolution,link,{intro=`Votre dernier scan Kamera a rencontré beaucoup d’erreurs de lecture (${errors}). Une partie de votre inventaire peut manquer sur votre carnet.`,stats=[[errors,'erreurs de lecture au dernier scan']]}={})=>{
+    const steps=[['Genshin en 1920 × 1080','Format 16:9.'+(resolution&&resolution!=='1920x1080'?` Votre dernier scan : ${resolution.replace('x',' × ')}.`:'')],['HDR désactivé','Coupez le HDR de Windows et les filtres d’écran.'],['La même langue des deux côtés','Français ou anglais, dans Genshin et dans les options de Kamera.'],['Genshin au premier plan','Aucune fenêtre par-dessus, et ne touchez ni la souris ni le clavier pendant le scan.'],['Ça bloque encore ?','Choisissez la vitesse « Lent » dans les options de Kamera.']];
+    const fix='Le plus souvent, cela vient des réglages du jeu. Vérifiez ces points, puis relancez un scan';
     const note='Toujours des erreurs ? Dans Kamera, utilisez « Signaler un bug », ou écrivez-nous depuis la page Aide et contact. Nous n’envoyons pas ce message plus d’une fois par mois.';
-    return {subject:'Votre scan Genshin a eu beaucoup d’erreurs de lecture',
-      text:`Bonjour ${name},\n\n${intro}\n\n${fix}\n${steps.map(s=>'- '+s).join('\n')}\n\nLe détail de vos scans : ${link}\n\n${note}${sign}`,
-      html:layout({title:'Votre scan a eu beaucoup d’erreurs',link,cta:'Voir le détail du scan',intro:[`Bonjour ${esc(name)},`,esc(intro),esc(fix),...steps.map(s=>'✓ '+esc(s[0].toUpperCase()+s.slice(1)))],note})};
+    return {subject:'Votre scan Genshin a eu beaucoup d’erreurs de lecture',replyTo:'contact@genshin-tracker.com',
+      text:`Bonjour ${name},\n\n${intro}\n\n${fix} :\n${steps.map(([head,detail])=>`- ${head} : ${detail}`).join('\n')}\n\nLe détail de vos scans : ${link}\n\n${note}${sign}`,
+      html:layout({badge:'Scan à vérifier',title:'Votre scan a eu beaucoup d’erreurs',stats,steps,link,cta:'Voir le détail du scan',intro:[`Bonjour ${esc(name)},`,esc(intro),esc(fix)+'.'],note})};
   },
   reply:(name,subject,body,link)=>({subject:'Re : '+subject,text:`Bonjour ${name},\n\nVoici la réponse à votre demande « ${subject} » :\n\n${body}\n\nPour répondre, ouvrez la page Aide et contact en étant connecté : ${link}\nSans compte, écrivez à contact@genshin-tracker.com.${sign}`})
 };
