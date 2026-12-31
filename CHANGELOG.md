@@ -2,6 +2,10 @@
 
 Format libre, du plus récent au plus ancien. Le détail des versions antérieures est dans [docs/HISTORIQUE.md](docs/HISTORIQUE.md).
 
+## Kamera 1.0.7 · site 1.0.7 (31/12/2026)
+
+- Kamera : nouvelle page « Tutos vidéo » dans le menu, avec deux vidéos YouTube (utiliser Kamera, envoyer un bon rapport de bug), ouvertes dans le navigateur.
+
 ## Kamera 1.0.6 · site 1.0.6 (30/12/2026)
 
 - Kamera : le rapport de « Signaler un bug » contient aussi les photos encore présentes dans le dossier `logging` (dernier scan et lectures ratées), sans l'écran du profil, 5 Go au maximum. Avant, il ne contenait que les journaux. La fenêtre reste utilisable pendant la préparation.

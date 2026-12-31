@@ -183,6 +183,7 @@ body.running .vf .scan{opacity:1;animation:scanline 2.2s linear infinite}
 .term:empty::before{content:attr(data-empty);color:var(--dim)}
 .term.tall{height:calc(100vh - 330px);min-height:260px;white-space:pre}
 
+a.btn{color:inherit;text-decoration:none}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;height:42px;padding:0 18px;border-radius:13px;font-weight:600;font-size:13.5px;
   background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);box-shadow:inset 0 1px 0 rgba(255,255,255,.1);transition:all .2s var(--ease)}
 .btn:hover:not(:disabled){background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.22);transform:translateY(-1px)}
@@ -444,6 +445,7 @@ button.ver{background:none;border:0;padding:4px 0;color:inherit;cursor:pointer;t
       <button data-page="connexion"><svg class="i"><use href="#i-link"/></svg>Connexion</button>
       <button data-page="compte"><svg class="i"><use href="#i-user"/></svg>Mon compte</button>
       <button data-page="journal"><svg class="i"><use href="#i-log"/></svg>Journal<span class="count" id="logCount"></span></button>
+      <button data-page="guide"><svg class="i"><use href="#i-play"/></svg>Tutos vidéo</button>
     </nav>
     <div class="side-foot">
       <button class="nav-help quiet" data-click="reportBug"><svg class="i"><use href="#i-info"/></svg>Signaler un bug</button>
@@ -557,6 +559,22 @@ button.ver{background:none;border:0;padding:4px 0;color:inherit;cursor:pointer;t
             <div class="row"><button class="btn" data-click="reportBug"><svg class="i"><use href="#i-info"/></svg>Signaler un bug</button><button class="btn" data-click="copyLog"><svg class="i"><use href="#i-copy"/></svg>Copier</button><button class="btn" data-click="openLogs"><svg class="i"><use href="#i-folder"/></svg>Ouvrir les logs</button></div>
           </div>
           <div class="term tall" id="log-error" data-empty="Le journal est vide."></div>
+        </div>
+      </section>
+
+      <!-- ============ TUTOS VIDÉO ============ -->
+      <section class="page" id="page-guide">
+        <div class="grid2" style="grid-template-columns:1fr 1fr">
+          <div class="card glass">
+            <div class="eyebrow">Premier scan</div><h2>Utiliser Kamera</h2>
+            <p class="help">Scanner tout votre compte Genshin, étape par étape.</p>
+            <div class="row" style="margin-top:16px"><a class="btn primary" href="https://youtu.be/vw5h-ACJj8s" target="_blank" rel="noopener"><svg class="i"><use href="#i-play"/></svg>Regarder sur YouTube</a></div>
+          </div>
+          <div class="card glass">
+            <div class="eyebrow">En cas de problème</div><h2>Envoyer un bon rapport de bug</h2>
+            <p class="help">Kamera se trompe ou s’arrête ? Voici comment nous envoyer un rapport utile.</p>
+            <div class="row" style="margin-top:16px"><a class="btn" href="https://youtu.be/C-nVFi8LKV0" target="_blank" rel="noopener"><svg class="i"><use href="#i-play"/></svg>Regarder sur YouTube</a></div>
+          </div>
         </div>
       </section>
 
@@ -725,7 +743,10 @@ const EN={"FR · TRACKER":"FR · TRACKER","Scan":"Scan","Journal":"Log","Options
 "Processus du jeu":"Game process","Référentiel français":"French reference data","04 · Exports":"04 · Exports","Fichiers GOOD":"GOOD files","Chaque scan produit un fichier GOOD et son rapport de lecture.":"Each scan produces a GOOD file and its read report.",
 "Dossier des exports":"Export folder","Parcourir":"Browse","Ouvrir les exports":"Open exports","Exporter vers Optimizer":"Export to Optimizer",
 "Le jeu doit rester en français (ou dans la langue choisie), en 16:9 ou 16:10, HDR désactivé.":"The game must stay in French (or the chosen language), in 16:9 or 16:10, with HDR off.",
-"Guide de démarrage":"Getting started","Compte":"Account","Moras":"Mora","Primogemmes":"Primogems","Pierres de la destinée":"Acquaint Fate","Pierres de la fatalité":"Intertwined Fate","Astéries libres":"Masterless Starglitter","Astrions libres":"Masterless Stardust",
+"Guide de démarrage":"Getting started","Tutos vidéo":"Video guides","Les vidéos s’ouvrent dans votre navigateur.":"Videos open in your browser (in French).","Regarder sur YouTube":"Watch on YouTube",
+"Premier scan":"First scan","Utiliser Kamera":"Using Kamera","Scanner tout votre compte Genshin, étape par étape.":"Scan your whole Genshin account, step by step.",
+"En cas de problème":"If something goes wrong","Envoyer un bon rapport de bug":"Send a good bug report","Kamera se trompe ou s’arrête ? Voici comment nous envoyer un rapport utile.":"Kamera misreads or stops? Here is how to send us a useful report.",
+"Compte":"Account","Moras":"Mora","Primogemmes":"Primogems","Pierres de la destinée":"Acquaint Fate","Pierres de la fatalité":"Intertwined Fate","Astéries libres":"Masterless Starglitter","Astrions libres":"Masterless Stardust",
 "Se déconnecter":"Sign out","Signaler un bug":"Report a bug","Visite guidée":"Guided tour","Serveur personnalisé (avancé)":"Custom server (advanced)","Synchronisation":"Sync","Du jeu à votre carnet":"From the game to your tracker","Connectez-vous une seule fois. Le PC reste relié à votre compte.":"Sign in once. This PC stays linked to your account.",
 "Aucun compte relié":"No account linked","Connectez-vous une seule fois ci-dessous.":"Sign in once below.","Connexion mémorisée sur ce PC.":"Sign-in remembered on this PC.","Accès refusé : ":"Access denied: ",
 "Les exports sont conservés. Reconnectez-vous avant de réessayer l’envoi.":"Exports are kept. Sign in again before retrying the upload.",
@@ -780,7 +801,8 @@ function setLang(l){LANG=l==="en"?"en":"fr";document.documentElement.lang=LANG;
   setSeg($("#uiLanguage"),LANG);const p=$(".nav button.on");if(p)go(p.dataset.page);if(S.settings)render({});if(!$("#ob").hidden)obRender();}
 
 const PAGES = {scan:["Scan","Relève votre inventaire depuis le jeu, puis l’envoie à votre carnet."],journal:["Journal","Tout ce que fait le scanner, ligne par ligne."],
-  options:["Options","Réglages du scan, du jeu et des exports."],connexion:["Connexion","Reliez ce PC à votre compte Genshin Tracker."],compte:["Mon compte","Ce que le site a déjà reçu."]};
+  options:["Options","Réglages du scan, du jeu et des exports."],connexion:["Connexion","Reliez ce PC à votre compte Genshin Tracker."],compte:["Mon compte","Ce que le site a déjà reçu."],
+  guide:["Tutos vidéo","Les vidéos s’ouvrent dans votre navigateur."]};
 function go(p){$$(".nav button").forEach(b=>b.classList.toggle("on",b.dataset.page===p));$$(".page").forEach(s=>s.classList.toggle("on",s.id==="page-"+p));
   $("#tourBtn").hidden=!(p==="scan"||p==="options");$("#title").textContent=t(PAGES[p][0]);$("#subtitle").textContent=t(PAGES[p][1]);$(".view").scrollTop=0;
   if(S.settings){setSeg($("#delay"),S.settings.delay);setSeg($("#language"),S.settings.language);}}
@@ -979,6 +1001,7 @@ $("#capturePill").onclick=()=>{const c=S.capture||{};
 
 // ---------- Version et nouveautés ----------
 const NEWS=[
+  ["1.0.7",["Nouvelle page « Tutos vidéo » dans le menu : utiliser Kamera, et envoyer un bon rapport de bug."],["New “Video guides” page in the menu: using Kamera, and sending a good bug report (videos in French)."]],
   ["1.0.6",["« Signaler un bug » ajoute maintenant au rapport les photos du dernier scan."],["“Report a bug” now adds the pictures of the last scan to the report."]],
   ["1.0.5",["« Signaler un bug » ouvre maintenant un formulaire sur le site : plus besoin de compte GitHub."],["“Report a bug” now opens a form on the site: no GitHub account needed."]],
   ["1.0.4",["Après un scan difficile, vous pouvez en refaire un et l’envoyer au support, avec votre accord, pour nous aider à corriger la lecture.","Fenêtre des nouveautés, et version disponible affichée en bas du menu.","Correction : les textes d’explication ne débordent plus dans de grands cadres."],
