@@ -8,7 +8,7 @@ Format libre, du plus récent au plus ancien. Le détail des versions antérieur
 - Page Équipes : l'éditeur passe en haut de la page. On compose l'équipe en choisissant les portraits (recherche par nom ou élément), le nom est facultatif, et les réglages de simulation sont repliés.
 - Plan de farm : on peut cibler une équipe, comme un personnage. Le plan montre alors tout ce qui est utile à ses membres. Le bouton « Farmer pour cette équipe » de la page Équipes y mène.
 
-## Kamera 1.0.9 · site 1.0.9 (à publier)
+## Kamera 1.0.9 · site 1.0.9 (01/01/2027)
 
 - Kamera : le rang de raffinement 1 des armes est lu à l'intérieur du badge, en chiffres seulement. Chez certains joueurs, toutes les armes de rang 1 étaient exclues.
 - Kamera : un Manekin ou une Manekina au nom proche de celui du Voyageur (« Lumineh » et « Lumine ») n'est plus pris pour lui, ce qui arrêtait la lecture des personnages sans erreur.
