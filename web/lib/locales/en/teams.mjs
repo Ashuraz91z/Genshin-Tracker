@@ -6,6 +6,7 @@ export default {
   'Créer une équipe': 'Create a team', 'Modifier « {name} »': 'Edit “{name}”', '{n}/4 personnages': '{n}/4 characters', 'Place libre': 'Empty slot', 'Retirer {name}': 'Remove {name}', 'Vos personnages': 'Your characters',
   'Choisissez de 1 à 4 personnages ci-dessous.': 'Choose 1 to 4 characters below.', 'Votre équipe est complète. Retirez un membre pour en changer.': 'Your team is full. Remove a member to make a change.',
   'Nom ou élément, ex. Furina, Pyro': 'Name or element, e.g. Furina, Pyro', 'Nom de l’équipe (facultatif)': 'Team name (optional)', 'Équipe enregistrée ✓': 'Team saved ✓',
+  'Farmer pour cette équipe': 'Farm for this team',
   'Voir l’équipement des personnages': 'View character equipment', 'Réglages de simulation (facultatif)': 'Simulation settings (optional)',
   'Composition': 'Lineup', 'Enregistrement…': 'Saving…', 'Enregistrer l’équipe': 'Save team', 'Nom de l’équipe': 'Team name',
   'Personnage {n}': 'Character {n}', 'Choisir un personnage': 'Choose a character', 'Niv. {level}': 'Lv. {level}', 'Voir / compléter ↗': 'View / complete ↗',

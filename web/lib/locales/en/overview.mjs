@@ -76,6 +76,8 @@ export default {
   "VOTRE PRIORITÉ DU JOUR": "YOUR PRIORITY TODAY",
   "Quoi farmer {when}": "What to farm {when}",
   "Personnage ciblé": "Target character",
+  "Équipe ciblée": "Target team", "Créer une équipe pour la cibler": "Create a team to target it",
+  "Tout ce qui est utile à {names}, jusqu’au niveau 90 et aptitudes 10.": "Everything useful for {names}, up to level 90 and talents 10.",
   "Tous mes personnages": "All my characters",
   "Pour {name} jusqu’au niveau 90 et aptitudes 10 : {mats}, {mora} moras nécessaires, {owned} possédées{short}.": "For {name} up to level 90 and talents 10: {mats}, {mora} Mora needed, {owned} owned{short}.",
   "{n} matériau(x) manquant(s)": "{n} missing material(s)",
