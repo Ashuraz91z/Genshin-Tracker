@@ -66,7 +66,7 @@ body.running .orb.b{opacity:.8;animation-duration:12s}
 .nav .count{margin-left:auto;font:600 11px var(--mono);color:var(--dim)}
 .side-foot{margin-top:auto;padding:14px 10px 0;border-top:1px solid rgba(255,255,255,.06);font-size:12px;color:var(--dim)}
 .seg.mini{margin-bottom:12px}.seg.mini button{height:28px;font-size:12px;letter-spacing:1px}
-.nav-help{display:flex;align-items:center;gap:10px;width:100%;height:38px;padding:0 10px;margin-bottom:12px;border-radius:12px;color:var(--gold);font-size:13px;font-weight:500;background:rgba(231,191,124,.07);border:1px solid rgba(231,191,124,.2);transition:background .2s}
+.nav-help{text-decoration:none;display:flex;align-items:center;gap:10px;width:100%;height:38px;padding:0 10px;margin-bottom:12px;border-radius:12px;color:var(--gold);font-size:13px;font-weight:500;background:rgba(231,191,124,.07);border:1px solid rgba(231,191,124,.2);transition:background .2s}
 .nav-help.quiet{color:var(--muted);background:none;border-color:rgba(255,255,255,.1)}
 .nav-help:hover{background:rgba(231,191,124,.14)}
 .side-foot .ver{font-family:var(--mono);color:var(--muted)}
@@ -409,6 +409,7 @@ button.ver{background:none;border:0;padding:4px 0;color:inherit;cursor:pointer;t
   <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></symbol>
   <symbol id="i-user" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></symbol>
   <symbol id="i-play" viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20z"/><path d="M10 8l6 4-6 4V8z"/></symbol>
+  <symbol id="i-chat" viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-8 8H4l2-3.5A8 8 0 1 1 21 12z"/><path d="M9.5 12h.01M13 12h.01M16.5 12h.01"/></symbol>
   <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></symbol>
   <symbol id="i-sword" viewBox="0 0 24 24"><path d="M14.5 17.5L3 6V3h3l11.5 11.5"/><path d="M13 19l6-6M16 16l4 4M19 21l2-2"/></symbol>
   <symbol id="i-flower" viewBox="0 0 24 24"><path d="M12 7.5a4.5 4.5 0 1 1 4.5 4.5M12 7.5A4.5 4.5 0 1 0 7.5 12M12 7.5V9m-4.5 3a4.5 4.5 0 1 0 4.5 4.5M7.5 12H9m7.5 0a4.5 4.5 0 1 1-4.5 4.5m4.5-4.5H15m-3 4.5V15"/><circle cx="12" cy="12" r="3"/></symbol>
@@ -449,6 +450,7 @@ button.ver{background:none;border:0;padding:4px 0;color:inherit;cursor:pointer;t
     </nav>
     <div class="side-foot">
       <button class="nav-help quiet" data-click="reportBug"><svg class="i"><use href="#i-info"/></svg>Signaler un bug</button>
+      <a class="nav-help quiet" href="https://discord.gg/2U3tMjPQHg" target="_blank" rel="noopener"><svg class="i"><use href="#i-chat"/></svg>Discord</a>
       <button class="nav-help" id="guideBtn"><svg class="i"><use href="#i-help"/></svg>Guide de démarrage</button>
       <div class="seg mini" id="uiLanguage" role="group" aria-label="Langue de l’interface"><span class="thumb"></span><button data-v="fr">FR</button><button data-v="en">EN</button></div>
       <div>Scanner Windows de Genshin Tracker</div>
@@ -1002,7 +1004,7 @@ $("#capturePill").onclick=()=>{const c=S.capture||{};
 
 // ---------- Version et nouveautés ----------
 const NEWS=[
-  ["1.0.9",["Les armes de rang de raffinement 1 ne sont plus exclues par erreur.","Un Manekin ou une Manekina au nom proche de celui du Voyageur n'arrête plus la lecture des personnages.","Le réglage « Nom de Manekin ou Manekina » accepte les deux noms, séparés par une virgule.","Xingqiu et Qiqi sont mieux reconnus.","Les quantités de matériaux sont mieux lues, surtout celles qui contiennent un « 1 ».","Un personnage mal lu ou un inventaire qui ne s'ouvre pas ne bloque plus la suite du scan."],["Weapons at refinement rank 1 are no longer left out by mistake.","A Manekin or Manekina whose name is close to the Traveler's no longer stops the character scan.","The “Manekin or Manekina name” setting accepts both names, separated by a comma.","Xingqiu and Qiqi are recognised more reliably.","Material quantities are read more reliably, above all those with a “1”.","A misread character or an inventory that does not open no longer blocks the rest of the scan."]],
+  ["1.0.9",["Les armes de rang de raffinement 1 ne sont plus exclues par erreur.","Un Manekin ou une Manekina au nom proche de celui du Voyageur n'arrête plus la lecture des personnages.","Le réglage « Nom de Manekin ou Manekina » accepte les deux noms, séparés par une virgule.","Xingqiu et Qiqi sont mieux reconnus.","Les quantités de matériaux sont mieux lues, surtout celles qui contiennent un « 1 ».","Un personnage mal lu ou un inventaire qui ne s'ouvre pas ne bloque plus la suite du scan.","Le lien vers notre Discord est dans le menu."],["Weapons at refinement rank 1 are no longer left out by mistake.","A Manekin or Manekina whose name is close to the Traveler's no longer stops the character scan.","The “Manekin or Manekina name” setting accepts both names, separated by a comma.","Xingqiu and Qiqi are recognised more reliably.","Material quantities are read more reliably, above all those with a “1”.","A misread character or an inventory that does not open no longer blocks the rest of the scan.","The link to our Discord is in the menu."]],
   ["1.0.8",["Les artéfacts fabriqués avec un élixir sanctifiant sont enfin lus.","Sous-statistiques : un « 1 » perdu à la lecture est rétabli, et une valeur impossible est signalée.","Le verrou des armes est lu correctement.","Nouveau réglage « Nom de Manekin ou Manekina » : ce personnage est passé sans erreur. Un autre nom inconnu est signalé, avec le réglage à vérifier.","Le rapport de bug contient aussi les journaux des sessions précédentes, même après un redémarrage."],["Artifacts made with a Sanctifying Elixir are now read.","Substats: a “1” lost while reading is restored, and an impossible value is reported.","Weapon locks are read correctly.","New “Manekin or Manekina name” setting: this character is skipped without an error. Any other unknown name is reported, with the setting to check.","The bug report also holds the logs of earlier sessions, even after a restart."]],
   ["1.0.7",["Nouvelle page « Tutos vidéo » dans le menu : utiliser Kamera, et envoyer un bon rapport de bug."],["New “Video guides” page in the menu: using Kamera, and sending a good bug report (videos in French)."]],
   ["1.0.6",["« Signaler un bug » ajoute maintenant au rapport les photos du dernier scan."],["“Report a bug” now adds the pictures of the last scan to the report."]],
