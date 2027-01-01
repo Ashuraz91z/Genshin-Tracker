@@ -64,6 +64,15 @@ namespace InventoryKamera
                 .Select(findElement).FirstOrDefault(element => !string.IsNullOrWhiteSpace(element)) ?? "";
         }
 
+        // True when the text read is this custom name, give or take one misread letter, and not the other one (the Traveler's).
+        internal static bool IsCustomName(string read, string name, string other)
+        {
+            string Simplify(string text) => Regex.Replace(Normalize(text), @"\W", "");
+            string found = Simplify(read), wanted = Simplify(name);
+            if (wanted.Length == 0 || found.Length != wanted.Length || found == Simplify(other)) return false;
+            return found.Where((letter, i) => letter != wanted[i]).Count() <= (wanted.Length >= 6 ? 1 : 0);
+        }
+
         internal static string ReadEquippedCharacter(string text, Func<string,string> findCharacter)
         {
             // French equipment labels omit the colon used by the English UI.

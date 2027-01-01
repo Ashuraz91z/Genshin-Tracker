@@ -238,6 +238,7 @@ namespace InventoryKamera
 			int refinementLevel = -1;
 			bool locked = false;
 			string equippedCharacter = null;
+			bool onManekin = false;
 			int rarity = 0;
 
 			if (bm.Count >= 4)
@@ -272,12 +273,12 @@ namespace InventoryKamera
 
 				if (b_equipped)
 				{
-					tasks.Add(Task.Run(() => equippedCharacter = ScanEquippedCharacter(bm[w_equippedCharacter])));
+					tasks.Add(Task.Run(() => equippedCharacter = ScanEquippedCharacter(bm[w_equippedCharacter], out onManekin)));
 				}
 
 				await Task.WhenAll(tasks.ToArray());
 
-				if (b_equipped && string.IsNullOrWhiteSpace(equippedCharacter))
+				if (b_equipped && string.IsNullOrWhiteSpace(equippedCharacter) && !onManekin)
 					UserInterface.AddError($"Personnage illisible sur l'arme {name} (#{id}).");
 			}
 			return new Weapon(name, level, ascended, refinementLevel, locked, equippedCharacter, id, rarity);
@@ -353,16 +354,20 @@ namespace InventoryKamera
 			return -1;
 		}
 
-		public string ScanEquippedCharacter(Bitmap bm)
+		public string ScanEquippedCharacter(Bitmap bm, out bool onManekin)
         {
+            bool manekin = false;
+            string Find(string name) { manekin = GenshinProcesor.IsManekin(name); return GenshinProcesor.FindClosestCharacterName(name); }
             using (Bitmap image = GenshinProcesor.ConvertToGrayscale(bm))
             {
                 Bitmap adjusted = image;
                 GenshinProcesor.SetContrast(60.0, ref adjusted);
                 string extracted = GenshinProcesor.AnalyzeText(adjusted);
-                return GameLanguage.IsFrench
-                    ? FrenchRecognition.ReadEquippedCharacter(extracted, name => GenshinProcesor.FindClosestCharacterName(name))
-                    : EnglishRecognition.ReadEquippedCharacter(extracted, name => GenshinProcesor.FindClosestCharacterName(name));
+                string owner = GameLanguage.IsFrench
+                    ? FrenchRecognition.ReadEquippedCharacter(extracted, Find)
+                    : EnglishRecognition.ReadEquippedCharacter(extracted, Find);
+                onManekin = manekin;
+                return owner;
             }
         }
 

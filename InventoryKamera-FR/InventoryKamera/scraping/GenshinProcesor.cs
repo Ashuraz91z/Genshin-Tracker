@@ -320,8 +320,13 @@ namespace InventoryKamera
             return closestMatch;
 		}
 
+		// Manekin and Manekina carry a name chosen by the player. They are recognised only to be skipped: the site does not follow them.
+		internal static bool IsManekin(string name) =>
+			FrenchRecognition.IsCustomName(name, Properties.Settings.Default.ManekinName, (string)Characters["traveler"]["CustomName"]);
+
 		internal static string FindClosestCharacterName(string name, int minConfidence = 90)
 		{
+			if (IsManekin(name)) return "";
 			var temp = new Dictionary<string, JObject>();
 			foreach (var character in Characters)
 			{

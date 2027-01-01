@@ -75,7 +75,7 @@ namespace InventoryKamera
             info.AppendLine("Windows : " + Environment.OSVersion.VersionString + (Environment.Is64BitOperatingSystem ? " (64 bits)" : " (32 bits)"));
             try { info.AppendLine("Résolution du jeu : " + Navigation.GetWidth() + "x" + Navigation.GetHeight()); } catch (Exception) { info.AppendLine("Résolution du jeu : inconnue (jeu non détecté)"); }
             info.AppendLine("Langue du jeu : " + (GameLanguage.IsFrench ? "FR" : "EN"));
-            foreach (var name in new[] { "ScannerDelay", "ScanCharacters", "ScanWeapons", "ScanArtifacts", "ScanMaterials", "ScanProfile", "MinimumWeaponRarity", "MinimumArtifactRarity", "LogScreenshots", "TravelerName", "WandererName" })
+            foreach (var name in new[] { "ScannerDelay", "ScanCharacters", "ScanWeapons", "ScanArtifacts", "ScanMaterials", "ScanProfile", "MinimumWeaponRarity", "MinimumArtifactRarity", "LogScreenshots", "TravelerName", "WandererName", "ManekinName" })
                 info.AppendLine(name + " = " + settings[name]);
 
             var texts = new Dictionary<string, string> { ["infos.txt"] = Clean(info.ToString()), ["journal-erreurs.txt"] = Clean(journal) };

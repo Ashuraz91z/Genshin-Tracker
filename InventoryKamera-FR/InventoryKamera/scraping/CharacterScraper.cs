@@ -105,7 +105,7 @@ namespace InventoryKamera
 
 			if (string.IsNullOrWhiteSpace(name))
 			{
-				return character; // already reported by ScanNameAndElement
+				return character; // already reported by ScanNameAndElement, or a Manekin to skip
 			}
 
 			character.NameGOOD = name;
@@ -261,6 +261,15 @@ namespace InventoryKamera
 						// /           <Last Name>
 						element = FrenchRecognition.ReadElement(split[0], word => GenshinProcesor.FindElementByName(word));
 
+						if (GenshinProcesor.IsManekin(split[1]))
+						{
+							n.Dispose();
+							UserInterface.Trace("Manekin ou Manekina reconnu : personnage passé, il n'est pas suivi.");
+							name = null;
+							element = null;
+							return;
+						}
+
 						// Find character based on string after /
 						// Long name characters might search by their last name only but it'll still work.
 						// Letters like "q" are often misread (Xingqiu, Keqing): after 10 failed tries accept a looser name match;
@@ -277,7 +286,7 @@ namespace InventoryKamera
 							{
 								bm.Save($"./logging/characters/{bm.GetHashCode()}.png");
 								n.Dispose();
-								UserInterface.AddError($"Nom inconnu : « {read} » ({element}). Si c'est votre Voyageur ou votre Nomade, écrivez ce nom dans Options. Si c'est Manekin ou Manekina, ignorez ce message : ils ne sont pas suivis.");
+								UserInterface.AddError($"Nom inconnu : « {read} » ({element}). Si c'est votre Voyageur, votre Nomade, ou encore Manekin ou Manekina, écrivez ce nom dans le champ correspondant : Options > Noms personnalisés.");
 								name = null;
 								element = null;
 								return;

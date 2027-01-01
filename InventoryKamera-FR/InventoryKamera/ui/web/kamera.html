@@ -604,6 +604,7 @@ button.ver{background:none;border:0;padding:4px 0;color:inherit;cursor:pointer;t
               <div class="form">
                 <label class="field"><span>Nom du Voyageur</span><input class="input" data-text="travelerName" spellcheck="false"></label>
                 <label class="field"><span>Nom du Nomade</span><input class="input" data-text="wandererName" spellcheck="false"></label>
+                <label class="field full"><span>Nom de Manekin ou Manekina (facultatif)</span><input class="input" data-text="manekinName" spellcheck="false"><span>Ce personnage sera passé sans erreur : le site ne le suit pas.</span></label>
               </div>
             </div>
           </div>
@@ -737,7 +738,7 @@ const EN={"FR · TRACKER":"FR · TRACKER","Scan":"Scan","Journal":"Log","Options
 "Rareté minimale des armes":"Minimum weapon rarity","Rareté minimale des artéfacts":"Minimum artifact rarity","Niveau minimal des armes":"Minimum weapon level","Niveau minimal des artéfacts":"Minimum artifact level","Moins":"Less","Plus":"More",
 "Lier les armes":"Link weapons","Retrouve qui porte chaque arme.":"Finds who wears each weapon.","Lier les artéfacts":"Link artifacts","Retrouve qui porte chaque artéfact.":"Finds who wears each artifact.",
 "Garder les captures":"Keep screenshots","Utile pour diagnostiquer une lecture ratée.":"Useful to diagnose a failed read.",
-"02 · Personnages":"02 · Characters","Noms personnalisés":"Custom names","Utilisez les noms visibles dans votre jeu.":"Use the names shown in your game.","Nom du Voyageur":"Traveler name","Nom du Nomade":"Wanderer name",
+"02 · Personnages":"02 · Characters","Noms personnalisés":"Custom names","Utilisez les noms visibles dans votre jeu.":"Use the names shown in your game.","Nom du Voyageur":"Traveler name","Nom du Nomade":"Wanderer name","Nom de Manekin ou Manekina (facultatif)":"Manekin or Manekina name (optional)","Ce personnage sera passé sans erreur : le site ne le suit pas.":"This character is skipped without an error: the site does not follow it.",
 "03 · Jeu":"03 · Game","Langue et touches":"Language and keys","Kamera lit l’écran dans la langue choisie et utilise vos raccourcis Genshin.":"Kamera reads the screen in the chosen language and uses your Genshin shortcuts.",
 "Langue du jeu":"Game language","Inventaire":"Inventory","Perso 1":"Party slot 1","Cliquez sur une case puis appuyez sur la touche voulue.":"Click a box, then press the key you want.",
 "Processus du jeu":"Game process","Référentiel français":"French reference data","04 · Exports":"04 · Exports","Fichiers GOOD":"GOOD files","Chaque scan produit un fichier GOOD et son rapport de lecture.":"Each scan produces a GOOD file and its read report.",
@@ -1001,7 +1002,7 @@ $("#capturePill").onclick=()=>{const c=S.capture||{};
 
 // ---------- Version et nouveautés ----------
 const NEWS=[
-  ["1.0.8",["Les artéfacts fabriqués avec un élixir sanctifiant sont enfin lus.","Sous-statistiques : un « 1 » perdu à la lecture est rétabli, et une valeur impossible est signalée.","Le verrou des armes est lu correctement.","Un nom de personnage inconnu est signalé tout de suite, avec le réglage à vérifier.","Le rapport de bug contient aussi les journaux des sessions précédentes, même après un redémarrage."],["Artifacts made with a Sanctifying Elixir are now read.","Substats: a “1” lost while reading is restored, and an impossible value is reported.","Weapon locks are read correctly.","An unknown character name is reported right away, with the setting to check.","The bug report also holds the logs of earlier sessions, even after a restart."]],
+  ["1.0.8",["Les artéfacts fabriqués avec un élixir sanctifiant sont enfin lus.","Sous-statistiques : un « 1 » perdu à la lecture est rétabli, et une valeur impossible est signalée.","Le verrou des armes est lu correctement.","Nouveau réglage « Nom de Manekin ou Manekina » : ce personnage est passé sans erreur. Un autre nom inconnu est signalé, avec le réglage à vérifier.","Le rapport de bug contient aussi les journaux des sessions précédentes, même après un redémarrage."],["Artifacts made with a Sanctifying Elixir are now read.","Substats: a “1” lost while reading is restored, and an impossible value is reported.","Weapon locks are read correctly.","New “Manekin or Manekina name” setting: this character is skipped without an error. Any other unknown name is reported, with the setting to check.","The bug report also holds the logs of earlier sessions, even after a restart."]],
   ["1.0.7",["Nouvelle page « Tutos vidéo » dans le menu : utiliser Kamera, et envoyer un bon rapport de bug."],["New “Video guides” page in the menu: using Kamera, and sending a good bug report (videos in French)."]],
   ["1.0.6",["« Signaler un bug » ajoute maintenant au rapport les photos du dernier scan."],["“Report a bug” now adds the pictures of the last scan to the report."]],
   ["1.0.5",["« Signaler un bug » ouvre maintenant un formulaire sur le site : plus besoin de compte GitHub."],["“Report a bug” now opens a form on the site: no GitHub account needed."]],
@@ -1158,7 +1159,7 @@ if(!host){
     hint:"Aucun scan effectué dans cette session. Les compteurs concernent uniquement ce PC.",
     counts:{characters:"0",weapons:"0",weaponsMax:"?",artifacts:"0",artifactsMax:"?"},
     settings:{scanCharacters:true,scanWeapons:true,scanArtifacts:true,scanMaterials:false,scanDevItems:false,scanProfile:true,delay:"1",language:"FR",uiLanguage:"fr",weaponRarity:3,artifactRarity:4,weaponLevel:1,artifactLevel:0,
-      equipWeapons:true,equipArtifacts:true,logScreenshots:false,travelerName:"Lumine",wandererName:"",outputPath:"C:\\Users\\Lucas\\Documents\\GenshinTracker\\exports",siteAddress:"https://genshin-tracker.com",accountName:"Lucas",pairingCode:""},
+      equipWeapons:true,equipArtifacts:true,logScreenshots:false,travelerName:"Lumine",manekinName:"",wandererName:"",outputPath:"C:\\Users\\Lucas\\Documents\\GenshinTracker\\exports",siteAddress:"https://genshin-tracker.com",accountName:"Lucas",pairingCode:""},
     ranges:{weaponRarity:[1,5],artifactRarity:[1,5],weaponLevel:[1,90],artifactLevel:[0,20]},keys:{inventory:"B",character:"C",slot1:"1"},
     enabled:{login:true,pair:true,retry:true,refreshAccount:true,exportOptimizer:false,sendFile:true},
     account:{name:"Lucas",site:"https://genshin-tracker.com",rejected:false,editing:false,syncStatus:{text:"Compte associé : Lucas",ok:true},

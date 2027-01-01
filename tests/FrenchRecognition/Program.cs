@@ -97,6 +97,13 @@ foreach (var text in new[] {null,"","Non équipé","Non équipé par Sangonomiya
     if(FrenchRecognition.ReadEquippedCharacter(text,FindEquipmentOwner)!=null)throw new Exception("Guessed owner: "+text);
 Console.WriteLine("Equipment regressions passed: real Kokomi label without colon, French/English variants, wrapped OCR, aliases and absent/unknown owners.");
 
+foreach (var (read, name, traveler, expected) in new[] {
+    (" soflashette", "Soflashette", "soflash", true), ("soflashetle", "Soflashette", "soflash", true), ("soflash", "Soflashette", "soflash", false),
+    ("lumina", "Lumine", "lumina", false), ("skirk", "", "soflash", false), ("skirk", null, null, false), ("nila", "Nilo", null, false), ("élo", "Elo", null, true)
+})
+    if (FrenchRecognition.IsCustomName(read, name, traveler) != expected) throw new Exception($"Custom name failed: {read} / {name} / {traveler}");
+Console.WriteLine("Custom name checks passed: Manekina told apart from the Traveler, one misread letter, accents and empty setting.");
+
 // Same lookup rules as GenshinProcesor.FindElementByName: exact, else the only element containing the text.
 var elementNames=new[]{"pyro","hydro","dendro","electro","anemo","cryo","geo"};
 string FindElement(string word)=>elementNames.Contains(word)?word:elementNames.Count(e=>e.Contains(word))==1?elementNames.First(e=>e.Contains(word)):"";
