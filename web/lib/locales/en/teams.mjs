@@ -3,7 +3,10 @@ export default {
   // Teams.jsx
   'Nouvelle équipe': 'New team', 'Référentiel du simulateur indisponible.': 'Simulator data unavailable.',
   'Mes équipes': 'My teams', '+ Nouvelle': '+ New', '{n} personnages': '{n} characters', '{n} personnage': '{n} character',
-  'Créez une équipe avec vos personnages importés. Les équipements suivent les données du compte.': 'Create a team with your imported characters. Equipment follows your account data.',
+  'Créer une équipe': 'Create a team', 'Modifier « {name} »': 'Edit “{name}”', '{n}/4 personnages': '{n}/4 characters', 'Place libre': 'Empty slot', 'Retirer {name}': 'Remove {name}', 'Vos personnages': 'Your characters',
+  'Choisissez de 1 à 4 personnages ci-dessous.': 'Choose 1 to 4 characters below.', 'Votre équipe est complète. Retirez un membre pour en changer.': 'Your team is full. Remove a member to make a change.',
+  'Nom ou élément, ex. Furina, Pyro': 'Name or element, e.g. Furina, Pyro', 'Nom de l’équipe (facultatif)': 'Team name (optional)', 'Équipe enregistrée ✓': 'Team saved ✓',
+  'Voir l’équipement des personnages': 'View character equipment', 'Réglages de simulation (facultatif)': 'Simulation settings (optional)',
   'Composition': 'Lineup', 'Enregistrement…': 'Saving…', 'Enregistrer l’équipe': 'Save team', 'Nom de l’équipe': 'Team name',
   'Personnage {n}': 'Character {n}', 'Choisir un personnage': 'Choose a character', 'Niv. {level}': 'Lv. {level}', 'Voir / compléter ↗': 'View / complete ↗',
   'Hypothèses de simulation': 'Simulation assumptions', 'Durée (secondes)': 'Duration (seconds)', 'Niveau de l’ennemi': 'Enemy level', 'Résistances (%)': 'Resistances (%)',
@@ -28,7 +31,7 @@ export default {
   'Arme possédée (inventaire)': 'Owned weapon (inventory)', 'Automatique (meilleure)': 'Automatic (best)', 'équipée ailleurs': 'equipped elsewhere',
   'Arme (tout le jeu)': 'Weapon (full game)', 'Automatique · {name}': 'Automatic · {name}', 'Constellation (tout le jeu)': 'Constellation (full game)', 'Comme le réglage global': 'Same as the global setting',
   'Set farmé': 'Farmed set', 'Set actuel majoritaire': 'Current main set',
-  'Estimations du moteur libre {link} {version} (contributeurs de gcsim, AGPL-3.0), calculées dans votre navigateur, avec la rotation et les hypothèses de l’éditeur ci-dessous. La rotation de base n’est pas optimisée : comparez surtout les trois niveaux entre eux. L’EXP des personnages et des armes n’est pas comptée dans les coûts.': 'Estimates from the open-source engine {link} {version} (gcsim contributors, AGPL-3.0), computed in your browser, using the rotation and assumptions from the editor below. The baseline rotation is not optimized: mainly compare the three levels with each other. Character and weapon EXP is not counted in the costs.',
+  'Estimations du moteur libre {link} {version} (contributeurs de gcsim, AGPL-3.0), calculées dans votre navigateur, avec la rotation et les hypothèses de l’éditeur ci-dessus. La rotation de base n’est pas optimisée : comparez surtout les trois niveaux entre eux. L’EXP des personnages et des armes n’est pas comptée dans les coûts.': 'Estimates from the open-source engine {link} {version} (gcsim contributors, AGPL-3.0), computed in your browser, using the rotation and assumptions from the editor above. The baseline rotation is not optimized: mainly compare the three levels with each other. Character and weapon EXP is not counted in the costs.',
   // SourcedTeams.jsx
   'Équipe {name} (genshin-builds)': '{name} team (genshin-builds)', 'ÉQUIPES RECOMMANDÉES': 'RECOMMENDED TEAMS', 'Les compositions de genshin-builds.com': 'Team compositions from genshin-builds.com',
   'Seulement celles que je peux former': 'Only the ones I can build', '(nouvel onglet)': '(new tab)',

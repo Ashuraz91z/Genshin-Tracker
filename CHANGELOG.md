@@ -2,6 +2,10 @@
 
 Format libre, du plus récent au plus ancien. Le détail des versions antérieures est dans [docs/HISTORIQUE.md](docs/HISTORIQUE.md).
 
+## Site (01/01/2027)
+
+- Page Équipes : l'éditeur passe en haut de la page. On compose l'équipe en choisissant les portraits (recherche par nom ou élément), le nom est facultatif, et les réglages de simulation sont repliés.
+
 ## Kamera 1.0.8 · site 1.0.8 (01/01/2027)
 
 - Kamera : les artéfacts fabriqués avec un élixir sanctifiant sont lus (un bandeau violet décale leur fiche). Un niveau illisible est maintenant signalé, au lieu d'écarter la pièce sans rien dire (armes et artéfacts).
