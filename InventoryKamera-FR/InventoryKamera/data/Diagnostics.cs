@@ -58,11 +58,15 @@ namespace InventoryKamera
         }
 
         // Version, settings and logs, with the account name, UID, PC and Windows user names hidden. No captures, no password.
-        internal static Dictionary<string, string> Texts(string journal, int limit = 2 * 1024 * 1024)
+        internal static Dictionary<string, string> Texts(string journal, int limit = 2 * 1024 * 1024, bool earlierSessions = false)
         {
             var secrets = new List<string>();
             void Hide(string value) { if (!string.IsNullOrWhiteSpace(value) && value.Trim().Length >= 3) secrets.Add(value.Trim()); }
             Hide(ClientSync.AccountName); Hide(ProfileScraper.Nickname); Hide(ProfileScraper.Uid); Hide(Environment.UserName); Hide(Environment.MachineName);
+            var logs = Logs(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "logging"), limit, earlierSessions);
+            // After a restart the nickname is only known from the logs of the earlier sessions.
+            foreach (string log in logs.Values)
+                foreach (Match found in Regex.Matches(log, @"Internally set traveler custom name to (.+?)\r?$", RegexOptions.Multiline)) Hide(found.Groups[1].Value);
             string Clean(string text) { foreach (var secret in secrets) text = Regex.Replace(text ?? "", Regex.Escape(secret), "***", RegexOptions.IgnoreCase); return text; }
 
             var settings = Properties.Settings.Default;
@@ -71,28 +75,40 @@ namespace InventoryKamera
             info.AppendLine("Windows : " + Environment.OSVersion.VersionString + (Environment.Is64BitOperatingSystem ? " (64 bits)" : " (32 bits)"));
             try { info.AppendLine("Résolution du jeu : " + Navigation.GetWidth() + "x" + Navigation.GetHeight()); } catch (Exception) { info.AppendLine("Résolution du jeu : inconnue (jeu non détecté)"); }
             info.AppendLine("Langue du jeu : " + (GameLanguage.IsFrench ? "FR" : "EN"));
-            foreach (var name in new[] { "ScannerDelay", "ScanCharacters", "ScanWeapons", "ScanArtifacts", "ScanMaterials", "ScanProfile", "MinimumWeaponRarity", "MinimumArtifactRarity", "LogScreenshots" })
+            foreach (var name in new[] { "ScannerDelay", "ScanCharacters", "ScanWeapons", "ScanArtifacts", "ScanMaterials", "ScanProfile", "MinimumWeaponRarity", "MinimumArtifactRarity", "LogScreenshots", "TravelerName", "WandererName" })
                 info.AppendLine(name + " = " + settings[name]);
 
             var texts = new Dictionary<string, string> { ["infos.txt"] = Clean(info.ToString()), ["journal-erreurs.txt"] = Clean(journal) };
-            foreach (var file in new[] { "InventoryKamera.log", "InventoryKamera.debug.log" })
+            foreach (var log in logs) texts[log.Key] = Clean(log.Value);
+            return texts;
+        }
+
+        // Kamera archives its logs each time it starts: a report made after a restart needs the archived ones to show the scan.
+        internal static Dictionary<string, string> Logs(string folder, int limit, bool earlierSessions)
+        {
+            var files = new List<string> { "InventoryKamera.log", "InventoryKamera.debug.log" };
+            string archives = Path.Combine(folder, "archives");
+            if (earlierSessions && Directory.Exists(archives))
+                foreach (string path in Directory.GetFiles(archives, "InventoryKamera.*.debug.log")) files.Add("archives/" + Path.GetFileName(path));
+            var logs = new Dictionary<string, string>();
+            foreach (string file in files)
             {
-                string source = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "logging", file);
+                string source = Path.Combine(folder, file);
                 if (!File.Exists(source)) continue;
-                using (var stream = new FileStream(source, FileMode.Open, FileAccess.Read, FileShare.ReadWrite))
+                using (var stream = new FileStream(source, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete))
                 {
                     if (stream.Length > limit) stream.Seek(-limit, SeekOrigin.End); // the end of the log is what matters
-                    using (var reader = new StreamReader(stream, Encoding.UTF8)) texts[file] = Clean(reader.ReadToEnd());
+                    using (var reader = new StreamReader(stream, Encoding.UTF8)) logs[file] = reader.ReadToEnd();
                 }
             }
-            return texts;
+            return logs;
         }
 
         // Texts plus the captures still in the logging folder (last scan, and failed reads of earlier ones). Slow with thousands of captures: not on the interface thread.
         internal static string CreateBugReport(string journal, out int captures)
         {
             string path = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), "Kamera-rapport-" + DateTime.Now.ToString("yyyyMMdd-HHmmss") + ".zip");
-            try { captures = CaptureUpload.Pack("logging", path, DateTime.MinValue, Texts(journal), CaptureUpload.MaxSize, new DriveInfo(Path.GetPathRoot(path)).AvailableFreeSpace - 500L * 1024 * 1024); }
+            try { captures = CaptureUpload.Pack("logging", path, DateTime.MinValue, Texts(journal, earlierSessions: true), CaptureUpload.MaxSize, new DriveInfo(Path.GetPathRoot(path)).AvailableFreeSpace - 500L * 1024 * 1024); }
             catch { File.Delete(path); throw; } // no half-written ZIP on the Desktop
             return path;
         }

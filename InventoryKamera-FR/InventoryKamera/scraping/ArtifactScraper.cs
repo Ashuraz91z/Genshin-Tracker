@@ -170,12 +170,13 @@ namespace InventoryKamera
             Bitmap name, gearSlot, mainStat, subStats, level, equipped, locked;
 
 			name = GetItemNameBitmap(card);
-			locked = GetLockedBitmap(card);
+			int shift = ElixirShift(card);
+			locked = GetLockedBitmap(card, shift: shift);
 			equipped = GetEquippedBitmap(card);
 			gearSlot = GetGearSlotBitmap(card);
 			mainStat = GetMainStatBitmap(card);
-			level = GetLevelBitmap(card);
-			subStats = GetSubstatsBitmap(card);
+			level = GetLevelBitmap(card, shift);
+			subStats = GetSubstatsBitmap(card, shift);
 
 
 			//Navigation.DisplayBitmap(name);
@@ -199,7 +200,9 @@ namespace InventoryKamera
 			};
 
             bool belowRarity = GetRarity(name) < Properties.Settings.Default.MinimumArtifactRarity;
-            bool belowLevel = ScanArtifactLevel(level) < Properties.Settings.Default.MinimumArtifactLevel;
+            int levelRead = ScanArtifactLevel(level);
+            // An unreadable level (-1) on a real artifact goes on to the worker, which reports it instead of losing the piece silently.
+            bool belowLevel = levelRead < Properties.Settings.Default.MinimumArtifactLevel && (levelRead >= 0 || !HasLevelBadge(level));
             StopScanning = (SortByLevel && belowLevel) || (!SortByLevel && belowRarity);
 
 			if (StopScanning || belowRarity || belowLevel)
@@ -211,11 +214,18 @@ namespace InventoryKamera
             InventoryKamera.workerQueue.Enqueue(new OCRImageCollection(artifactImages, "artifact", id));
         }
 
-        private Bitmap GetSubstatsBitmap(Bitmap card)
+        // Artifacts made with a Sanctifying Elixir show a purple banner under the stars, which pushes level, lock and substats down.
+        private static int ElixirShift(Bitmap card)
+        {
+            Color banner = card.GetPixel((int)(card.Width * 0.95), (int)(card.Width * 0.62));
+            return banner.B - banner.G > 30 ? (int)(card.Width * 0.078) : 0;
+        }
+
+        private Bitmap GetSubstatsBitmap(Bitmap card, int shift)
         {
             return GenshinProcesor.CopyBitmap(card,new Rectangle(
 				x:(int)(card.Width * 0.0911),
-				y:(int)(card.Height * (Navigation.IsNormal ? 0.4216 : 0.3682)),
+				y:(int)(card.Height * (Navigation.IsNormal ? 0.4216 : 0.3682)) + shift,
 				width:(int)(card.Width * 0.8097),
 				height:(int)(card.Height * (Navigation.IsNormal ? 0.1841 : 0.1573))));
         }
@@ -229,11 +239,11 @@ namespace InventoryKamera
 				height: (int)(card.Height * (Navigation.IsNormal ? 0.0416 : 0.0416))));
         }
 
-        private Bitmap GetLevelBitmap(Bitmap card)
+        private Bitmap GetLevelBitmap(Bitmap card, int shift)
         {
             return GenshinProcesor.CopyBitmap(card, new Rectangle(
                 x: (int)(card.Width * 0.0506),
-                y: (int)(card.Height * (Navigation.IsNormal ? 0.3634 : 0.3197)),
+                y: (int)(card.Height * (Navigation.IsNormal ? 0.3634 : 0.3197)) + shift,
                 width: (int)(card.Width * 0.1417),
                 height: (int)(card.Height * (Navigation.IsNormal ? 0.0416 : 0.0347))));
         }
@@ -282,7 +292,7 @@ namespace InventoryKamera
 				var taskGear  = Task.Run(() => gearSlot = ScanArtifactGearSlot(bm[a_gearSlot]));
 				var taskMain  = taskGear.ContinueWith( (antecedent) => mainStat = ScanArtifactMainStat(bm[a_mainStat], antecedent.Result));
 				var taskLevel = Task.Run(() => level = ScanArtifactLevel(bm[a_level]));
-				var taskSubs  = Task.Run(() => subStats = ScanArtifactSubStats(bm[a_subStats]));
+				var taskSubs  = Task.Run(() => subStats = ScanArtifactSubStats(bm[a_subStats]).Select(roll => RestoreLostOne(rarity, roll)).ToList());
 
 				var taskName = Task.Run(() => setName = ScanArtifactSet(bm[a_name]));
 

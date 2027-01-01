@@ -46,7 +46,7 @@ namespace InventoryKamera
 						Logger.Info("Prevented {0} duplicate scan", character.NameGOOD);
                     }
 				}
-                else
+                else if (!string.IsNullOrWhiteSpace(character.NameGOOD))
 				{
 					string error = "";
 					if (!character.HasValidName()) error += "Invalid character name\n";
@@ -105,9 +105,7 @@ namespace InventoryKamera
 
 			if (string.IsNullOrWhiteSpace(name))
 			{
-				if (string.IsNullOrWhiteSpace(name)) UserInterface.AddError("Could not determine character's name");
-				if (string.IsNullOrWhiteSpace(element)) UserInterface.AddError("Could not determine character's element");
-				return character;
+				return character; // already reported by ScanNameAndElement
 			}
 
 			character.NameGOOD = name;
@@ -228,6 +226,8 @@ namespace InventoryKamera
 		{
 			int attempts = 0;
 			int maxAttempts = 75;
+			string unknown = null;
+			int unknownReads = 0;
 			Rectangle region = new RECT(
 				Left:   (int)( 85  / 1280.0 * Navigation.GetWidth() ),
 				Top:    (int)( 10  / 720.0 * Navigation.GetHeight() ),
@@ -267,6 +267,23 @@ namespace InventoryKamera
 						// the element check just below still has to agree, so a wrong character cannot slip through.
 						name = GenshinProcesor.FindClosestCharacterName(Regex.Replace(split[1], @"[\W]", string.Empty), attempts < 10 ? 90 : 75);
 
+						// A name read the same way ten times but matching nobody is a custom name, not an OCR error: no need for 75 attempts.
+						string read = Regex.Replace(split[1], @"[\W]", string.Empty);
+						if (attempts >= 10 && read.Length > 0 && !string.IsNullOrWhiteSpace(element) && string.IsNullOrWhiteSpace(name))
+						{
+							unknownReads = read == unknown ? unknownReads + 1 : 1;
+							unknown = read;
+							if (unknownReads >= 10)
+							{
+								bm.Save($"./logging/characters/{bm.GetHashCode()}.png");
+								n.Dispose();
+								UserInterface.AddError($"Nom inconnu : « {read} » ({element}). Si c'est votre Voyageur ou votre Nomade, écrivez ce nom dans Options. Si c'est Manekin ou Manekina, ignorez ce message : ils ne sont pas suivis.");
+								name = null;
+								element = null;
+								return;
+							}
+						}
+
 						if (!GenshinProcesor.CharacterMatchesElement(name, element)) { name = ""; element = ""; }
                     }
 					n.Dispose();
@@ -286,6 +303,7 @@ namespace InventoryKamera
 				attempts++;
 				Navigation.SystemWait(Navigation.Speed.Fast);
 			} while ( attempts < maxAttempts );
+			UserInterface.AddError("Nom et élément d'un personnage illisibles après " + maxAttempts + " essais.");
 			name = null;
 			element = null;
 		}

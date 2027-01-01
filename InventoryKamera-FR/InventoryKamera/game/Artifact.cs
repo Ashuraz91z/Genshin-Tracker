@@ -96,7 +96,29 @@ namespace InventoryKamera
 		{
             var allowed=new HashSet<string> { "hp","hp_","atk","atk_","def","def_","eleMas","enerRech_","critRate_","critDMG_" };
             return SubStats!=null && SubStats.Count<=4 && SubStats.All(s=>s.stat!=null&&allowed.Contains(s.stat)&&s.value>0&&s.value<=100000)
-                && SubStats.Select(s=>s.stat).Distinct().Count()==SubStats.Count;
+                && SubStats.Select(s=>s.stat).Distinct().Count()==SubStats.Count
+                && !SubStats.Any(s=>BelowSmallestRoll(Rarity,s));
+        }
+
+        // Smallest single roll shown in game for 5★ and 4★ artifacts; lower rarities are not checked.
+        private static readonly Dictionary<string, decimal[]> SmallestRolls = new Dictionary<string, decimal[]>
+        {
+            ["hp"] = new[] { 209m, 167m }, ["atk"] = new[] { 14m, 11m }, ["def"] = new[] { 16m, 13m }, ["eleMas"] = new[] { 16m, 13m },
+            ["hp_"] = new[] { 4.1m, 3.3m }, ["atk_"] = new[] { 4.1m, 3.3m }, ["def_"] = new[] { 5.1m, 4.1m },
+            ["enerRech_"] = new[] { 4.5m, 3.6m }, ["critRate_"] = new[] { 2.7m, 2.2m }, ["critDMG_"] = new[] { 5.4m, 4.3m }
+        };
+
+        private static bool BelowSmallestRoll(int rarity, SubStat roll) =>
+            (rarity == 5 || rarity == 4) && roll.stat != null && SmallestRolls.TryGetValue(roll.stat, out var smallest) && roll.value < smallest[5 - rarity];
+
+        /// <summary>OCR can drop a leading 1 ("11,7 %" read "1,7", "+16" read "6"). When the value is impossible and a leading 1
+        /// makes it possible, put it back; otherwise leave it, and HasValidSubStats rejects the piece with an error.</summary>
+        public static SubStat RestoreLostOne(int rarity, SubStat roll)
+        {
+            if (roll.value <= 0 || !BelowSmallestRoll(rarity, roll)) return roll;
+            var restored = roll;
+            restored.value += roll.value < 10 ? 10 : 100;
+            return BelowSmallestRoll(rarity, restored) ? roll : restored;
         }
 
 		public bool HasValidEquippedCharacter()

@@ -2,6 +2,14 @@
 
 Format libre, du plus récent au plus ancien. Le détail des versions antérieures est dans [docs/HISTORIQUE.md](docs/HISTORIQUE.md).
 
+## Kamera 1.0.8 · site 1.0.8 (01/01/2027)
+
+- Kamera : les artéfacts fabriqués avec un élixir sanctifiant sont lus (un bandeau violet décale leur fiche). Un niveau illisible est maintenant signalé, au lieu d'écarter la pièce sans rien dire (armes et artéfacts).
+- Kamera : un « 1 » perdu au début d'une sous-statistique est rétabli quand la valeur lue est impossible (5★ et 4★) ; si elle reste impossible, la pièce est signalée et exclue.
+- Kamera : le verrou des armes est lu au bon endroit ; toutes étaient notées déverrouillées.
+- Kamera : un nom de personnage lisible mais inconnu (Voyageur ou Nomade renommé, Manekin, Manekina) est signalé après une vingtaine d'essais au lieu de 75, avec le réglage à vérifier.
+- Kamera : « Signaler un bug » joint aussi les journaux des sessions précédentes (20 gardés au lieu de 4) et les noms réglés pour le Voyageur et le Nomade, masqués s'ils sont identiques au pseudo.
+
 ## Kamera 1.0.7 · site 1.0.7 (31/12/2026)
 
 - Kamera : nouvelle page « Tutos vidéo » dans le menu, avec deux vidéos YouTube (utiliser Kamera, envoyer un bon rapport de bug), ouvertes dans le navigateur.

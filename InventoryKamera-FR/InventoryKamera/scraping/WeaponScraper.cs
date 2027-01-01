@@ -169,7 +169,7 @@ namespace InventoryKamera
 
             Bitmap name, level, refinement, equipped, locked;
             name = GetItemNameBitmap(card);
-            locked = GetLockedBitmap(card);
+            locked = GetLockedBitmap(card, left: 0.866);
             equipped = GetEquippedBitmap(card);
             level = GetLevelBitmap(card);
             refinement = GetRefinementBitmap(card);
@@ -194,7 +194,9 @@ namespace InventoryKamera
             bool a = false;
 
             bool belowRarity = GetQuality(name) < Properties.Settings.Default.MinimumWeaponRarity;
-            bool belowLevel = ScanLevel(level, ref a) < Properties.Settings.Default.MinimumWeaponLevel;
+            int levelRead = ScanLevel(level, ref a);
+            // An unreadable level (-1) on a real weapon goes on to the worker, which reports it instead of losing the piece silently.
+            bool belowLevel = levelRead < Properties.Settings.Default.MinimumWeaponLevel && (levelRead >= 0 || !HasLevelBadge(level));
             StopScanning = (SortByLevel && belowLevel) || (!SortByLevel && belowRarity);
 
             if (StopScanning || belowRarity || belowLevel)
@@ -252,7 +254,7 @@ namespace InventoryKamera
 
 				// Check for lock color
 				Color lockedColor = Color.FromArgb(255, 70, 80, 100); // Dark area around red lock
-				Color lockStatus = bm[w_lock].GetPixel(5, 5);
+				Color lockStatus = bm[w_lock].GetPixel(10, 10);
 				locked = GenshinProcesor.CompareColors(lockedColor, lockStatus);
 
 				List<Task> tasks = new List<Task>();

@@ -7,7 +7,7 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 
 ROOT=Path(__file__).resolve().parents[1]
-NAME='GenshinTracker-KameraFR-1.0.7'
+NAME='GenshinTracker-KameraFR-1.0.8'
 BUILD=ROOT/'InventoryKamera-FR/InventoryKamera/bin/Release/net472'
 DEST=ROOT/'dist'/NAME
 

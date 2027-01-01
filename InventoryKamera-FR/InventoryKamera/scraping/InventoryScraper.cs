@@ -500,13 +500,15 @@ namespace InventoryKamera
         /// Extracts a bitmap copy of an item card's lock status icon
         /// </summary>
         /// <param name="card">Bitmap of the item card</param>
+        /// <param name="left">Left edge of the icon, as a share of the card width (weapons have no star button, so their lock is further right)</param>
+        /// <param name="shift">Pixels the icon is pushed down (see ElixirShift)</param>
         /// <returns>A bitmap copy of the item card's lock status icon</returns>
-        internal static Bitmap GetLockedBitmap(Bitmap card)
+        internal static Bitmap GetLockedBitmap(Bitmap card, double left = 0.75, int shift = 0)
         {
             return GenshinProcesor.CopyBitmap(card,
                 new Rectangle(
-                    x: (int)(card.Width * 0.75),
-                    y: (int)(card.Height * (Navigation.IsNormal ? 0.353 : 0.309)),
+                    x: (int)(card.Width * left),
+                    y: (int)(card.Height * (Navigation.IsNormal ? 0.353 : 0.309)) + shift,
                     width: (int)(card.Width * 0.0955),
                     height: (int)(card.Height * (Navigation.IsNormal ? 0.055 : 0.0495))));
         }
@@ -526,6 +528,9 @@ namespace InventoryKamera
                     width: card.Width,
                     height: card.Height));
         }
+
+        // The level sits on a dark badge. Enhancement materials and empty cards have none: only then is an unreadable level normal.
+        internal static bool HasLevelBadge(Bitmap level) => new ImageStatistics(level).Red.Mean < 180;
 
         internal void SaveInventoryBitmap(Bitmap image, string filename)
         {

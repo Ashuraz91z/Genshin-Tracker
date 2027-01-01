@@ -75,6 +75,14 @@ var testArtifact=new Artifact("OceanHuedClam",5,0,"flower","hp",validRolls);
 if(!testArtifact.HasValidSubStats())throw new Exception("A valid substat was rejected.");
 foreach(var roll in new[]{new Artifact.SubStat{stat="",value=3.5m},new Artifact.SubStat{stat="critRate_",value=-1},new Artifact.SubStat{stat="bad",value=10}})
  if(new Artifact("OceanHuedClam",5,0,"flower","hp",new System.Collections.Generic.List<Artifact.SubStat>{roll}).HasValidSubStats())throw new Exception("Malformed OCR stat was accepted for export.");
+foreach(var (rarity,stat,read,expected) in new[]{(5,"def",6m,16m),(5,"critDMG_",1.7m,11.7m),(5,"atk_",1.1m,11.1m),(5,"critDMG_",5.4m,5.4m),(4,"def",13m,13m),(3,"atk_",1.6m,1.6m),(5,"def",3m,3m)})
+{
+    var restored=Artifact.RestoreLostOne(rarity,new Artifact.SubStat{stat=stat,value=read});
+    if(restored.value!=expected)throw new Exception($"Lost leading 1: {stat} {read} became {restored.value} instead of {expected}.");
+    bool valid=new Artifact("OceanHuedClam",rarity,0,"flower","hp",new System.Collections.Generic.List<Artifact.SubStat>{restored}).HasValidSubStats();
+    if(valid!=(expected!=3m))throw new Exception($"Impossible roll check failed for {stat} {expected}.");
+}
+Console.WriteLine("Substats: a lost leading 1 is restored, an impossible roll is rejected, 4-star and 3-star rolls are kept.");
 var nested=new AggregateException(new ArgumentOutOfRangeException("index","line gap"));
 string explained=OcrFailure.Describe(nested);
 if(!explained.Contains("ArgumentOutOfRangeException")||!explained.Contains("line gap"))throw new Exception("OCR aggregate hid its actionable cause.");
@@ -139,6 +147,13 @@ try
     if(CaptureUpload.Pack(C("logging"),C("cut.zip"),began,texts,1024*1024+3000,free)!=1)throw new Exception("The size limit was ignored.");
     using(var archive=System.IO.Compression.ZipFile.OpenRead(C("cut.zip")))if(archive.GetEntry("ocr-errors/weapon-1/card.png")==null)throw new Exception("Failed pieces must come first.");
     try{CaptureUpload.Pack(C("logging"),C("full.zip"),began,texts,CaptureLimit(100),10);throw new Exception("A full disk was ignored.");}catch(System.IO.IOException){}
+
+    void Log(string path,string text){System.IO.Directory.CreateDirectory(System.IO.Path.GetDirectoryName(path));System.IO.File.WriteAllText(path,text);}
+    Log(C("logging","InventoryKamera.debug.log"),"now");Log(C("logging","archives","InventoryKamera.20261231140000.debug.log"),"scan before the restart");Log(C("logging","archives","captures_1","notes.txt"),"no");
+    var readLogs=assembly.GetType("InventoryKamera.Diagnostics",true).GetMethod("Logs",nonPublic);
+    var earlier=(System.Collections.Generic.Dictionary<string,string>)readLogs.Invoke(null,new object[]{C("logging"),7,true});
+    if(earlier.Count!=2||earlier["InventoryKamera.debug.log"]!="now"||earlier["archives/InventoryKamera.20261231140000.debug.log"]!="restart")throw new Exception("A bug report must hold the logs of earlier sessions, cut to the limit.");
+    if(((System.Collections.Generic.Dictionary<string,string>)readLogs.Invoke(null,new object[]{C("logging"),7,false})).Count!=1)throw new Exception("A diagnostic must hold this session's log only.");
 
     var sent=new System.IO.MemoryStream();bool cut=true;var original=System.IO.File.ReadAllBytes(C("all.zip"));int percent=0;
     Task<Newtonsoft.Json.Linq.JObject> Site(string method,string path,object body,System.Threading.CancellationToken token)
