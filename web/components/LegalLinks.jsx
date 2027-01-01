@@ -1,8 +1,7 @@
 import Link from 'next/link';
 import styles from './legal.module.css';
 import { localePath } from '../lib/i18n.mjs';
-
-export const discordUrl = 'https://discord.gg/2U3tMjPQHg';
+import { discordUrl } from '../lib/links.mjs';
 
 const labels = {
   fr: { aria: 'Informations légales', legal: 'Mentions légales', privacy: 'Confidentialité', cookies: 'Cookies et stockage local', terms: 'Conditions d’utilisation', credits: 'Crédits et licences', farm: 'Quoi farmer aujourd’hui', roadmap: 'Roadmap', help: 'Aide et contact' },

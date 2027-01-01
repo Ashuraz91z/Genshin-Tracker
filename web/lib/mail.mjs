@@ -1,4 +1,5 @@
 import nodemailer from 'nodemailer';
+import { discordUrl } from './links.mjs';
 // SMTP of the noreply mailbox (Hostinger by default). Without credentials, mails are only logged.
 export function createMailer(env=process.env) {
   if(!env.SMTP_USER||!env.SMTP_PASS)return null;
@@ -83,12 +84,13 @@ export const mails={
     const ask='Pour corriger, on a besoin de voir ce que Kamera a vu chez vous. Une vidéo de 2 minutes vous montre comment nous l’envoyer.';
     const steps=[['Mettez Kamera à jour','Installez la dernière version.'],['Vérifiez les réglages','Genshin en 1920 × 1080, HDR coupé, et la même langue dans Genshin et dans Kamera.'+(resolution&&resolution!=='1920x1080'?` Votre dernier scan : ${resolution.replace('x',' × ')}.`:'')],['Gardez les captures','Dans Options, activez « Garder les captures ».'],['Refaites un scan complet','Laissez tout coché, et ne touchez ni la souris ni le clavier pendant le scan.'],['Envoyez le rapport','S’il reste des erreurs, cliquez sur « Signaler un bug », connectez-vous au site et joignez le fichier ZIP créé sur votre Bureau.']];
     const file='Le fichier peut peser plusieurs Go, donc l’envoi peut être long. Il contient les photos du scan, où votre pseudo peut apparaître. Elles nous servent à corriger vos erreurs et à améliorer la lecture de Kamera. Le fichier est effacé du site au plus tard 30 jours après l’envoi.';
+    const chat='Besoin d’aide plus vite ? Rejoignez-nous sur Discord';
     const end='Une question ? Répondez simplement à ce mail. Nous n’envoyons pas ce message plus d’une fois par mois. Merci pour votre aide !';
     const a=(url,label)=>`<a href="${esc(url)}" style="color:#5765c9;font-weight:600">${label}</a>`;
     return {subject:'Des erreurs dans votre scan Kamera ? Aidez-nous à les corriger',replyTo:'contact@genshin-tracker.com',
-      text:`Bonjour ${name},\n\n${intro}\n\n${ask}\n${video}\n\nEn résumé :\n${steps.map(([head,detail],i)=>`${i+1}. ${head} : ${detail}`).join('\n')}\n\nLe tuto Kamera pas à pas : ${tuto}\nLe détail de vos scans : ${link}\n\n${file}\n\n${end}${sign}`,
+      text:`Bonjour ${name},\n\n${intro}\n\n${ask}\n${video}\n\nEn résumé :\n${steps.map(([head,detail],i)=>`${i+1}. ${head} : ${detail}`).join('\n')}\n\nLe tuto Kamera pas à pas : ${tuto}\nLe détail de vos scans : ${link}\n${chat} : ${discordUrl}\n\n${file}\n\n${end}${sign}`,
       html:layout({badge:'Scan à vérifier',title:'Aidez-nous à corriger votre scan',stats:[[errors,'erreurs de lecture au dernier scan']],steps,link:video,cta:'▶ Voir la vidéo (2 min)',intro:[`Bonjour ${esc(name)},`,esc(intro),esc(ask)],
-        note:`Un doute sur l’installation ou les réglages ? ${a(tuto,'Voir le tuto Kamera pas à pas')}.<br>${a(link,'Voir le détail de vos scans')}<br><br>${esc(file)}<br><br>${esc(end)}`})};
+        note:`Un doute sur l’installation ou les réglages ? ${a(tuto,'Voir le tuto Kamera pas à pas')}.<br>${a(link,'Voir le détail de vos scans')}<br>${a(discordUrl,chat)}<br><br>${esc(file)}<br><br>${esc(end)}`})};
   },
   reply:(name,subject,body,link)=>({subject:'Re : '+subject,text:`Bonjour ${name},\n\nVoici la réponse à votre demande « ${subject} » :\n\n${body}\n\nPour répondre, ouvrez la page Aide et contact en étant connecté : ${link}\nSans compte, écrivez à contact@genshin-tracker.com.${sign}`})
 };

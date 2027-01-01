@@ -2,8 +2,8 @@
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import styles from './support.module.css';
-import { discordUrl } from './LegalLinks';
 import { localePath } from '../lib/i18n.mjs';
+import { discordUrl } from '../lib/links.mjs';
 
 const T = {
   fr: {
