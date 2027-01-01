@@ -325,6 +325,10 @@ namespace InventoryKamera
 
 		internal static int ReadMaterialCount(Bitmap quantity)
 		{
+			string shapes = DigitShapes(quantity);
+			if (shapes != null && shapes.All(c => c == '1')) return int.Parse(shapes); // OCR drops lone or doubled 1s
+			bool Fits(int value) => shapes == null || Regex.IsMatch(value.ToString(), "^" + shapes.Replace("x", "[02-9]") + "$");
+
 			Dictionary<int, int> counts = new Dictionary<int, int>();
             var rRange = new Accord.IntRange(0, 150);
             var bRange = new Accord.IntRange(0, 150);
@@ -351,7 +355,7 @@ namespace InventoryKamera
 						n.Dispose();
 						copy.Dispose();
 
-                        if (int.TryParse(original, out int val)) return val;
+                        if (int.TryParse(original, out int val) && Fits(val)) return val;
 
                         // Might be worth it to train some more numbers
                         var cleaned = original;
@@ -360,7 +364,7 @@ namespace InventoryKamera
 
                         cleaned = Regex.Replace(cleaned, @"[^0-9]", string.Empty);
 
-                        int.TryParse(cleaned, out val);
+                        if (!int.TryParse(cleaned, out val) || !Fits(val)) val = 0;
 
                         Logger.Debug($"Scanned: {original} -> Regex: {cleaned} -> Parsed: {val}");
 
@@ -376,45 +380,60 @@ namespace InventoryKamera
                     }
                 }
 			
+			var read = counts.Where(c => c.Key > 0).OrderByDescending(c => c.Value).Select(c => c.Key).FirstOrDefault();
+			if (read > 0) return read;
+
 			// Nothing readable (seen on 2- and 3-star tiles such as Sealed Scroll, although the digits are clear on the capture).
-			if (counts.Keys.All(k => k == 0))
+			int fallback = FallbackQuantity(quantity, shapes != null, Fits);
+			Logger.Debug($"Fallback quantity read: {fallback}");
+			return fallback;
+		}
+
+		// The digits seen by their shape, left to right: '1' (the only narrow one) or 'x' (any other). Null when they cannot be told apart.
+		// Measured on 323 tiles of two users at 1080p: a 1 is at most 0.42 times as wide as it is high, every other digit at least 0.62.
+		private static string DigitShapes(Bitmap tile)
+		{
+			int left = tile.Width * 25 / 100, right = tile.Width * 75 / 100, top = tile.Height * 28 / 100, bottom = tile.Height - 3;
+			bool Dark(int x, int y) { var c = tile.GetPixel(x, y); return 0.299 * c.R + 0.587 * c.G + 0.114 * c.B < 120; }
+			// The crop can go past the tile: stop at the first dark line under it.
+			for (int y = (top + bottom) / 2 + 1; y < bottom; y++)
+				if (Enumerable.Range(left, right - left).Count(x => Dark(x, y)) > 0.9 * (right - left)) bottom = y;
+
+			string shapes = "";
+			int start = -1;
+			for (int x = left; x <= right; x++)
 			{
-				int fallback = FallbackQuantity(quantity);
-				Logger.Debug($"Fallback quantity read: {fallback}");
-				if (fallback > 0) return fallback;
+				bool ink = x < right && Enumerable.Range(top, bottom - top).Any(y => Dark(x, y));
+				if (ink && start < 0) start = x;
+				if (ink || start < 0) continue;
+				var rows = Enumerable.Range(top, bottom - top).Where(y => Enumerable.Range(start, x - start).Any(column => Dark(column, y))).ToList();
+				double height = rows.Last() - rows.First() + 1, width = x - start;
+				if (height < 0.25 * tile.Height || height > 0.55 * tile.Height || width > 1.05 * height) return null;
+				shapes += width <= 0.52 * height ? '1' : 'x';
+				start = -1;
 			}
-
-			var nullableMode = SafeExtractMaxCounter(counts);
-			if (nullableMode == null)
-				return 0;
-
-			var mode = nullableMode.Value;
-			if (mode.Key == 0 && counts.Count >= 5) 
-				return 0;
-			
-			counts.Remove(mode.Key);
-			return SafeExtractMaxCounter(counts)?.Value ?? 0;
+			return shapes.Length > 0 && shapes.Length < 10 ? shapes : null;
 		}
 
 		// Second chance on the centred lower half of the tile: black/white at three thresholds, white margin, 3x nearest-neighbour,
 		// read as a line and as a word. A value counts only with at least 3 of the 6 reads agreeing; the longest such value wins,
-		// since the usual failure is a dropped digit. Calibrated on the capture of 336 tiles from the 27/11/2026 full scan.
-		private static int FallbackQuantity(Bitmap tile)
+		// since the usual failure is a dropped digit. One read is enough when it agrees with the shape of the digits.
+		private static int FallbackQuantity(Bitmap tile, bool shapesKnown, Func<int, bool> fits)
 		{
 			int w = tile.Width, h = tile.Height;
 			var votes = new Dictionary<int, int>();
-			foreach (int threshold in new[] { 120, 130, 140 })
-				using (Bitmap image = Binarize(tile, w * 25 / 100, w * 75 / 100, h * 45 / 100, h - 3, threshold, 10, 3))
+			foreach (int threshold in new[] { 100, 110, 120 })
+				using (Bitmap image = Binarize(tile, w * 25 / 100, w * 75 / 100, h * 28 / 100, h - 3, threshold, 10, 3))
 					foreach (var mode in new[] { Tesseract.PageSegMode.SingleLine, Tesseract.PageSegMode.SingleWord })
 					{
 						string digits = Regex.Replace(GenshinProcesor.AnalyzeText(image, mode, numbersOnly: true), @"\D", string.Empty);
-						if (int.TryParse(digits, out int value) && value > 0)
+						if (int.TryParse(digits, out int value) && value > 0 && fits(value))
 						{
 							votes.TryGetValue(value, out int count);
 							votes[value] = count + 1;
 						}
 					}
-			return votes.Where(v => v.Value >= 3).OrderByDescending(v => v.Key.ToString().Length).ThenByDescending(v => v.Value)
+			return votes.Where(v => v.Value >= (shapesKnown ? 1 : 3)).OrderByDescending(v => v.Key.ToString().Length).ThenByDescending(v => v.Value)
 				.Select(v => v.Key).FirstOrDefault();
 		}
 
@@ -431,10 +450,5 @@ namespace InventoryKamera
 				}
 			return result;
 		}
-
-		private static KeyValuePair<int, int>? SafeExtractMaxCounter(Dictionary<int, int> counts)
-		{
-            return counts.Count == 0 ? null : (KeyValuePair<int, int>?)counts.Aggregate((l, r) => l.Value > r.Value ? l : r);
-        }
     }
 }

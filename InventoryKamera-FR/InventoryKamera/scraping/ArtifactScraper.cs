@@ -445,12 +445,22 @@ namespace InventoryKamera
             {
                 GenshinProcesor.SetBrightness(-30, ref bm);
                 GenshinProcesor.SetContrast(85, ref bm);
-                string text;
-                using (var n = GenshinProcesor.ConvertToGrayscale(bm))
-                    text = GenshinProcesor.AnalyzeText(n, Tesseract.PageSegMode.Auto).ToLower();
-                var pairs = GameLanguage.IsFrench
-                    ? FrenchRecognition.ReadArtifactSubstats(text, name => GenshinProcesor.FindClosestStat(name,80), UserInterface.AddError)
-                    : EnglishRecognition.ReadArtifactSubstats(text, name => GenshinProcesor.FindClosestStat(name,80), UserInterface.AddError);
+                var errors = new List<string>();
+                List<KeyValuePair<string, decimal>> Read(Bitmap image)
+                {
+                    errors.Clear();
+                    string text;
+                    using (var n = GenshinProcesor.ConvertToGrayscale(image))
+                        text = GenshinProcesor.AnalyzeText(n, Tesseract.PageSegMode.Auto).ToLower();
+                    return GameLanguage.IsFrench
+                        ? FrenchRecognition.ReadArtifactSubstats(text, name => GenshinProcesor.FindClosestStat(name,80), errors.Add)
+                        : EnglishRecognition.ReadArtifactSubstats(text, name => GenshinProcesor.FindClosestStat(name,80), errors.Add);
+                }
+                var pairs = Read(bm);
+                // A "+" read as a letter ("energiet5,2 %") comes out right at twice the size.
+                if (errors.Count > 0)
+                    using (var larger = GenshinProcesor.ScaleImage(bm, 2)) pairs = Read(larger);
+                errors.ForEach(UserInterface.AddError);
                 return pairs.Select(pair => new SubStat { stat=pair.Key,value=pair.Value }).ToList();
             }
             finally { bm?.Dispose(); }

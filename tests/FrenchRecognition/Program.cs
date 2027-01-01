@@ -44,7 +44,7 @@ foreach (string invalid in new[] { "1232100", "123/100", "12/?", "12/0", "-1/100
 Console.WriteLine("9 checks passed: inventory totals, changed capacity and unreadable counts.");
 
 var failures=new System.Collections.Generic.List<string>();
-string Map(string name)=>new System.Collections.Generic.Dictionary<string,string>{{"hp","hp"},{"atk","atk"},{"hp%","hp_"},{"def","def"},{"critrate%","critRate_"},{"energyrecharge%","enerRech_"},{"atk%","atk_"}}.TryGetValue(name,out var key)?key:null;
+string Map(string name)=>new System.Collections.Generic.Dictionary<string,string>{{"hp","hp"},{"atk","atk"},{"hp%","hp_"},{"def","def"},{"critrate%","critRate_"},{"energyrecharge%","enerRech_"},{"atk%","atk_"},{"elementalmastery","eleMas"}}.TryGetValue(name,out var key)?key:null;
 var rolls=FrenchRecognition.ReadArtifactSubstats("PV sans valeur\nhp+239\nTexte OCR sans nombre\ndef+23\ncritrate+3,5%(aactiver)\nenergyrecharge+5,2%",Map,failures.Add);
 if(rolls.Count!=3||rolls[0].Key!="hp"||rolls[0].Value!=239||rolls[2].Key!="enerRech_"||rolls[2].Value!=5.2m||failures.Count!=0)throw new Exception("Non-stat lines or inactive previews corrupted artifact parsing.");
 var broken=FrenchRecognition.ReadArtifactSubstats("atk+5,8%\ninconnu+12",Map,failures.Add);
@@ -60,6 +60,9 @@ if(ocr.Count!=4||ocr[0].Key!="hp_"||ocr[0].Value!=11.1m||ocr[1].Value!=19||ocr[2
 failures.Clear();
 var gluedAtk=FrenchRecognition.ReadArtifactSubstats("atqh2",Map,failures.Add);
 if(gluedAtk.Count!=1||gluedAtk[0].Key!="atk"||gluedAtk[0].Value!=12||failures.Count!=0)throw new Exception("French stat name glued to its value not translated.");
+failures.Clear();
+var strayLetter=FrenchRecognition.ReadArtifactSubstats("maitrise elementairet+33",Map,failures.Add);
+if(strayLetter.Count!=1||strayLetter[0].Key!="eleMas"||strayLetter[0].Value!=33||failures.Count!=0)throw new Exception("Letter left before the + not ignored.");
 failures.Clear();
 var setStop=FrenchRecognition.ReadArtifactSubstats("hp+239\n2-piece: +18% ATK",Map,failures.Add);
 if(setStop.Count!=1)throw new Exception("Set bonuses were parsed as substats.");
@@ -99,7 +102,8 @@ Console.WriteLine("Equipment regressions passed: real Kokomi label without colon
 
 foreach (var (read, name, traveler, expected) in new[] {
     (" soflashette", "Soflashette", "soflash", true), ("soflashetle", "Soflashette", "soflash", true), ("soflash", "Soflashette", "soflash", false),
-    ("lumina", "Lumine", "lumina", false), ("skirk", "", "soflash", false), ("skirk", null, null, false), ("nila", "Nilo", null, false), ("élo", "Elo", null, true)
+    ("lumina", "Lumine", "lumina", false), ("skirk", "", "soflash", false), ("skirk", null, null, false), ("nila", "Nilo", null, false), ("élo", "Elo", null, true),
+    ("lumineh", "lumine", null, false), ("lumine", "lumine", null, true), ("lumineh", "Lumineh", "lumine", true)
 })
     if (FrenchRecognition.IsCustomName(read, name, traveler) != expected) throw new Exception($"Custom name failed: {read} / {name} / {traveler}");
 Console.WriteLine("Custom name checks passed: Manekina told apart from the Traveler, one misread letter, accents and empty setting.");

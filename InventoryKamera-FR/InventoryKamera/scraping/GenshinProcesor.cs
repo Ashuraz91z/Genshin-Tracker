@@ -321,8 +321,9 @@ namespace InventoryKamera
 		}
 
 		// Manekin and Manekina carry a name chosen by the player. They are recognised only to be skipped: the site does not follow them.
-		internal static bool IsManekin(string name) =>
-			FrenchRecognition.IsCustomName(name, Properties.Settings.Default.ManekinName, (string)Characters["traveler"]["CustomName"]);
+		// A player can own both: their names are separated by a comma.
+		internal static bool IsManekin(string name) => Properties.Settings.Default.ManekinName.Split(',')
+			.Any(manekin => FrenchRecognition.IsCustomName(name, manekin, (string)Characters["traveler"]["CustomName"]));
 
 		internal static string FindClosestCharacterName(string name, int minConfidence = 90)
 		{
@@ -330,7 +331,13 @@ namespace InventoryKamera
 			var temp = new Dictionary<string, JObject>();
 			foreach (var character in Characters)
 			{
-				if (character.Value.TryGetValue("CustomName", out var CustomName)) temp.Add(((string)CustomName), character.Value);
+				// Never a loose match on a custom name: a Manekina called "Lumineh" was taken for the Traveler "Lumine", which ended the character scan.
+				if (character.Value.TryGetValue("CustomName", out var CustomName))
+				{
+					if (FrenchRecognition.IsCustomName(name, (string)CustomName, null)) return (string)character.Value["GOOD"];
+				}
+				// OCR often reads "q" as "g" ("xinggiu", "qigi").
+				else if (character.Key.Replace('q', 'g') == name?.Replace('q', 'g')) return (string)character.Value["GOOD"];
 				else temp.Add(character.Key, character.Value);
 			}
 			var n = FindClosestInDict(source: name, targets: temp, minConfidence: minConfidence);

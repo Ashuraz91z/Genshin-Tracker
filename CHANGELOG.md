@@ -8,6 +8,16 @@ Format libre, du plus récent au plus ancien. Le détail des versions antérieur
 - Page Équipes : l'éditeur passe en haut de la page. On compose l'équipe en choisissant les portraits (recherche par nom ou élément), le nom est facultatif, et les réglages de simulation sont repliés.
 - Plan de farm : on peut cibler une équipe, comme un personnage. Le plan montre alors tout ce qui est utile à ses membres. Le bouton « Farmer pour cette équipe » de la page Équipes y mène.
 
+## Kamera 1.0.9 · site 1.0.9 (à publier)
+
+- Kamera : le rang de raffinement 1 des armes est lu à l'intérieur du badge, en chiffres seulement. Chez certains joueurs, toutes les armes de rang 1 étaient exclues.
+- Kamera : un Manekin ou une Manekina au nom proche de celui du Voyageur (« Lumineh » et « Lumine ») n'est plus pris pour lui, ce qui arrêtait la lecture des personnages sans erreur.
+- Kamera : « Nom de Manekin ou Manekina » accepte les deux noms, séparés par une virgule.
+- Kamera : noms en « q » lus avec un « g » (Xingqiu, Qiqi) reconnus, et lettre parasite avant le « + » d'une sous-statistique ignorée.
+- Kamera : sous-statistiques illisibles relues en deux fois plus grand avant d'exclure l'artéfact.
+- Kamera : quantités de matériaux contrôlées par la forme des chiffres. Un « 1 » pouvait être perdu ou ajouté sans erreur (« 11 » lu 1, « 171 » lu 11), et le nombre de lectures concordantes était parfois enregistré à la place de la quantité.
+- Kamera : les matériaux de développement ne sont plus sautés après un Manekin ou une Manekina (sans constellation ni aptitude, la touche Échap fermait l'écran et décalait la suite).
+
 ## Kamera 1.0.8 · site 1.0.8 (01/01/2027)
 
 - Kamera : les artéfacts fabriqués avec un élixir sanctifiant sont lus (un bandeau violet décale leur fiche). Un niveau illisible est maintenant signalé, au lieu d'écarter la pièce sans rien dire (armes et artéfacts).

@@ -121,8 +121,10 @@ namespace InventoryKamera
                 string name=Regex.Replace(match.Groups[1].Value,@"[^\w]","");
                 string valueText=match.Groups[2].Value;
                 // "atqh2" ("ATQ+12"): glued to the digits, the French name was not translated by ForScanner yet.
-                name=Regex.Replace(Normalize(ForScanner(name)),@"[^\w]","");
-                string key=findStat(name+(valueText.Contains("%")?"%":""))??"";
+                string Find(string stat)=>findStat(Regex.Replace(Normalize(ForScanner(stat)),@"[^\w]","")+(valueText.Contains("%")?"%":""))??"";
+                string key=Find(name);
+                // The "+" can also leave a letter before it ("maitrise elementairet+33").
+                if(key=="")key=Find(Regex.Replace(name,"[ilhjt]$",""));
                 decimal value;
                 if(string.IsNullOrWhiteSpace(key)||!TryReadNumber(valueText,out value)||value<=0||(valueText.Contains("%")&&value<1))
                 {

@@ -338,14 +338,17 @@ namespace InventoryKamera
 
 		public int ScanRefinement(Bitmap image)
 		{
+			// Only the inside of the badge: its border was read as a letter, which hid a "1" ("EI", "ER").
+			using (Bitmap badge = GenshinProcesor.CopyBitmap(image, Rectangle.FromLTRB(
+				(int)(image.Width * 0.15), (int)(image.Height * 0.12), (int)(image.Width * 0.95), (int)(image.Height * 0.95))))
 			for (double factor = 1; factor <= 2; factor += 0.1)
 			{
-				using (Bitmap up = GenshinProcesor.ScaleImage(image, factor))
+				using (Bitmap up = GenshinProcesor.ScaleImage(badge, factor))
 				{
 					Bitmap n = GenshinProcesor.ConvertToGrayscale(up);
 					GenshinProcesor.SetInvert(ref n);
 
-					string text = GenshinProcesor.AnalyzeText(n).Trim();
+					string text = GenshinProcesor.AnalyzeText(n, numbersOnly: true);
 					n.Dispose();
 					text = Regex.Replace(text, @"[^\d]", string.Empty);
 
