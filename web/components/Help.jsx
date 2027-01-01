@@ -2,6 +2,7 @@
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import styles from './support.module.css';
+import { discordUrl } from './LegalLinks';
 import { localePath } from '../lib/i18n.mjs';
 
 const T = {
@@ -22,6 +23,7 @@ const T = {
     title: 'Aide et contact', intro: 'Les réponses aux questions fréquentes, et un formulaire pour nous écrire si quelque chose ne fonctionne pas.', faqTitle: 'Questions fréquentes',
     file: 'Fichier ZIP (facultatif)', fileHint: 'Bug dans Kamera ? Joignez le fichier « Kamera-rapport-… » créé sur votre Bureau. Avec beaucoup d’images, connectez-vous d’abord : 5 Go maximum avec un compte, 10 Mo sans compte. Effacé après 30 jours.', fileTooBig: 'Fichier trop volumineux (5 Go maximum).', fileNeedsAccount: 'Au-delà de 10 Mo, connectez-vous à votre compte pour envoyer le fichier.', uploading: n => `Envoi du fichier : ${n} %. Gardez cette page ouverte.`, uploadCut: 'Envoi interrompu. Cliquez de nouveau sur Envoyer pour reprendre où il s’est arrêté.', fileUnreadable: 'Impossible de lire le fichier.', bugSubject: v => `Bug dans Kamera ${v}`,
     yourRequests: 'Vos demandes', team: 'Genshin Tracker', you: 'Vous', reply: 'Répondre', sendReply: 'Envoyer la réponse', writeUs: 'Nous écrire',
+    discordText: 'Une petite question, ou envie d’échanger avec d’autres joueurs ? Rejoignez-nous sur Discord.', discordCta: 'Rejoindre le Discord ↗',
   },
   en: {
     faq: [
@@ -40,6 +42,7 @@ const T = {
     title: 'Help and contact', intro: 'Answers to frequently asked questions, and a form to write to us if something does not work.', faqTitle: 'Frequently asked questions',
     file: 'ZIP file (optional)', fileHint: 'Bug in Kamera? Attach the “Kamera-rapport-…” file created on your Desktop. With many images, sign in first: 5 GB maximum with an account, 10 MB without. Erased after 30 days.', fileTooBig: 'File too large (5 GB maximum).', fileNeedsAccount: 'Above 10 MB, sign in to your account to send the file.', uploading: n => `Sending the file: ${n}%. Keep this page open.`, uploadCut: 'Upload interrupted. Click Send again to resume where it stopped.', fileUnreadable: 'The file could not be read.', bugSubject: v => `Bug in Kamera ${v}`,
     yourRequests: 'Your requests', team: 'Genshin Tracker', you: 'You', reply: 'Reply', sendReply: 'Send reply', writeUs: 'Write to us',
+    discordText: 'Got a quick question, or want to chat with other players? Join us on Discord.', discordCta: 'Join the Discord ↗',
   },
 };
 
@@ -122,6 +125,10 @@ export default function Help({ idea = false, locale = 'fr', kamera }) {
       <form onSubmit={e => send(e, '/api/support/' + encodeURIComponent(ticket.id), f => ({ body: f.get('body') }))}><label htmlFor={'reply-' + ticket.id}>{t.reply}</label><textarea id={'reply-' + ticket.id} name="body" rows="3" maxLength="5000" required />
         <button className="button secondary" disabled={busy}>{t.sendReply}</button></form>
     </details>)}</div></>}
+
+    <h2>Discord</h2>
+    <p>{t.discordText}</p>
+    <a className="button secondary" href={discordUrl} target="_blank" rel="noreferrer">{t.discordCta}</a>
 
     <h2 id="contact">{t.writeUs}</h2>
     {form}
