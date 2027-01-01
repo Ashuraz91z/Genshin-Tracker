@@ -1,0 +1,50 @@
+name: Kamera debug (private)
+
+# Builds the Kamera that replays a user's captures. It goes only into a draft release, which collaborators alone can see:
+# never publish that draft, and never add the ZIP as a workflow artifact (those are public on a public repository).
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'InventoryKamera-FR/**'
+      - 'tests/relecture.ps1'
+      - '.github/workflows/kamera-debug.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: kamera-debug
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Fetch the OCR models
+        run: python scripts/download_ocr_models.py
+      - name: Build
+        run: dotnet build InventoryKamera-FR/InventoryKamera/InventoryKamera.FR.csproj -c Release -p:Relecture=true --nologo
+      - name: Replay a made-up report
+        shell: pwsh
+        run: ./tests/relecture.ps1 -Exe (Resolve-Path InventoryKamera-FR/InventoryKamera/bin/Release/net472/InventoryKamera.FR.exe)
+      - name: Put the ZIP in the private draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: pwsh
+        run: |
+          $build = 'InventoryKamera-FR/InventoryKamera/bin/Release/net472'
+          Remove-Item "$build/logging" -Recurse -Force -ErrorAction SilentlyContinue
+          Compress-Archive "$build/*" Kamera-debug.zip
+          $notes = "Kamera debug, construite depuis $($env:GITHUB_SHA.Substring(0,7)). Usage interne : ne pas publier ce brouillon."
+          $draft = gh release view kamera-debug --json isDraft --jq .isDraft 2>$null
+          if ($LASTEXITCODE -ne 0) { gh release create kamera-debug Kamera-debug.zip --draft --title 'Kamera debug (interne)' --notes $notes }
+          elseif ($draft -eq 'true') { gh release upload kamera-debug Kamera-debug.zip --clobber; if ($LASTEXITCODE -eq 0) { gh release edit kamera-debug --notes $notes } }
+          else { throw 'kamera-debug est publique : repassez-la en brouillon.' }
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }

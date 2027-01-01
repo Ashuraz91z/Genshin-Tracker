@@ -267,7 +267,7 @@ namespace InventoryKamera
 		public static void AddError(string error)
 		{
             ScanReport.Error(error);
-			UpdateTextBox($"{error.Replace("\n", Environment.NewLine)}" + Environment.NewLine, error_TextBox);
+			if (error_TextBox != null) UpdateTextBox($"{error.Replace("\n", Environment.NewLine)}" + Environment.NewLine, error_TextBox); // null: replay without the main window
 			Logger.Error(error);
 		}
 

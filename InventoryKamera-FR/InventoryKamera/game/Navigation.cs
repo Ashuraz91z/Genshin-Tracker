@@ -295,6 +295,14 @@ namespace InventoryKamera
 			return size;
 		}
 
+		// Replay of saved captures: there is no game window, so its format comes from the item card (height/width 1.70 in 16:9, 1.95 in 16:10).
+		internal static void UseCardFormat(Size card)
+		{
+			WindowSize = new RECT(new Rectangle(0, 0, 1920, card.Height > 1.8 * card.Width ? 1200 : 1080));
+			AspectRatio = Size.Empty;
+			AspectRatio = GetAspectRatio();
+		}
+
 		private static int GCD(int a, int b)
 		{
 			int r;

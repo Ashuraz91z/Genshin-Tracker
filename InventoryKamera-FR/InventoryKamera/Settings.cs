@@ -25,9 +25,11 @@ namespace InventoryKamera.Properties
             PropertyChanged += SettingChangedEventHandler;
         }
 
+        internal static bool Temporary; // replay of a user's captures: their settings must not replace ours on disk
+
         private void SettingChangedEventHandler(object sender, System.ComponentModel.PropertyChangedEventArgs e)
         {
-            Save();
+            if (!Temporary) Save();
         }
 
         private void SettingChangingEventHandler(object sender, System.Configuration.SettingChangingEventArgs e)

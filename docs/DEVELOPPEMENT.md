@@ -93,6 +93,12 @@ python3 scripts/prepare_french_data.py /chemin/vers/genshin-db
 python3 scripts/prepare_web_assets.py /chemin/vers/genshin-db
 ```
 
+## Kamera debug : relire le rapport d'un utilisateur
+
+Version interne, compilée avec `-p:Relecture=true` ; la version publique ne contient pas ce code. Le workflow [Kamera debug](../.github/workflows/kamera-debug.yml) la range dans la release brouillon `kamera-debug`, visible des seuls collaborateurs : **ne publiez pas ce brouillon**.
+
+Sous Windows, extraire `Kamera-debug.zip`, puis glisser le ZIP ou le dossier d'un rapport sur `InventoryKamera.FR.exe`. Sans fenêtre : `InventoryKamera.FR.exe --relire <rapport>`. Kamera relit les cartes d'armes et d'artéfacts, les quantités de matériaux et les noms de personnages ratés, puis écrit à côté du rapport un dossier `…-relecture-<date>` avec `rapport.html` (différences avec la lecture d'origine) et `relecture-GOOD.json`. Le niveau, les aptitudes et les constellations des personnages ne peuvent pas être relus : leurs captures ne sont pas dans le rapport. Ces dossiers contiennent des données d'utilisateurs : ne les ajoutez pas au dépôt.
+
 ## Préparer les distributions
 
 Le workflow [Build and release Windows app](../.github/workflows/release.yml) construit et teste le site, vérifie le moteur, puis compile et emballe le scanner et le serveur. Chaque push sur `main` produit une **release brouillon** (visible seulement par les collaborateurs du dépôt) pour la version de `web/package.json` ; les push suivants remplacent les fichiers de ce brouillon. Une version devient publique seulement quand on publie le brouillon après un essai réel sous Windows :

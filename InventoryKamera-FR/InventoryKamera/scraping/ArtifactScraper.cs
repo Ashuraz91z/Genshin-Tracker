@@ -164,9 +164,9 @@ namespace InventoryKamera
             }
         }
 
-        public async void QueueScan(int id)
+        /// <summary>The zones read on an item card, in the order CatalogueFromBitmapsAsync expects; the card itself comes last.</summary>
+        internal List<Bitmap> Split(Bitmap card)
 		{
-			var card = GetItemCard();
             Bitmap name, gearSlot, mainStat, subStats, level, equipped, locked;
 
 			name = GetItemNameBitmap(card);
@@ -187,7 +187,7 @@ namespace InventoryKamera
 			//Navigation.DisplayBitmap(level);
 
 			// Separate to all pieces of artifact and add to pics
-			List<Bitmap> artifactImages = new List<Bitmap>
+			return new List<Bitmap>
 			{
 				name, //0
 				gearSlot,
@@ -198,6 +198,12 @@ namespace InventoryKamera
 				locked,
 				card
 			};
+        }
+
+        public async void QueueScan(int id)
+		{
+			List<Bitmap> artifactImages = Split(GetItemCard());
+			Bitmap name = artifactImages[0], level = artifactImages[3];
 
             bool belowRarity = GetRarity(name) < Properties.Settings.Default.MinimumArtifactRarity;
             int levelRead = ScanArtifactLevel(level);

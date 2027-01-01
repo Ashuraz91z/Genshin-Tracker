@@ -27,6 +27,7 @@ namespace InventoryKamera
             Status = "running";
         }
         internal static void Error(string message) { Errors.Enqueue(message); }
+        internal static System.Collections.Generic.List<string> TakeErrors() { var taken = new System.Collections.Generic.List<string>(); while (Errors.TryDequeue(out var error)) taken.Add(error); return taken; }
         internal static void Partial(Character character) { PartialCharacters.Enqueue(JObject.FromObject(character)); }
         internal static void Write(string path, InventoryKamera data)
         {

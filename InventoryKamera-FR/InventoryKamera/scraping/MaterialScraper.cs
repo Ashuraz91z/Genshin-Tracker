@@ -314,24 +314,25 @@ namespace InventoryKamera
 
 		public static int ScanMaterialCount(Rectangle rectangle, out Bitmap quantity)
 		{
-			Dictionary<int, int> counts = new Dictionary<int, int>();
 			var region = new RECT(
 				Left: rectangle.X,
 				Top: (int)(rectangle.Y + (0.8 * rectangle.Height)), // Only get the bottom of inventory item
 				Right: rectangle.Right,
 				Bottom: rectangle.Bottom + 10);
+			quantity = Navigation.CaptureRegion(region);
+			return ReadMaterialCount(quantity);
+		}
 
+		internal static int ReadMaterialCount(Bitmap quantity)
+		{
+			Dictionary<int, int> counts = new Dictionary<int, int>();
             var rRange = new Accord.IntRange(0, 150);
             var bRange = new Accord.IntRange(0, 150);
             var gRange = new Accord.IntRange(0, 150);
 
-            using (Bitmap bm = Navigation.CaptureRegion(region))
-			{
-				quantity = (Bitmap)bm.Clone();
-
 				for (var scale = 1.0; scale <= 3; scale += 0.5)
                 {
-					using (Bitmap rescaled = GenshinProcesor.ResizeImage(bm, (int)(bm.Width * scale), (int)(bm.Height * scale)))
+					using (Bitmap rescaled = GenshinProcesor.ResizeImage(quantity, (int)(quantity.Width * scale), (int)(quantity.Height * scale)))
                     {
                         Bitmap copy = (Bitmap)rescaled.Clone();
                         GenshinProcesor.FilterColors(ref copy, rRange, bRange, gRange);
@@ -374,7 +375,6 @@ namespace InventoryKamera
                         }
                     }
                 }
-			}
 			
 			// Nothing readable (seen on 2- and 3-star tiles such as Sealed Scroll, although the digits are clear on the capture).
 			if (counts.Keys.All(k => k == 0))

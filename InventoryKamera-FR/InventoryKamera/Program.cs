@@ -34,11 +34,28 @@ namespace InventoryKamera
                         System.IO.File.WriteAllText(args[1] + ".ocr.txt", GenshinProcesor.AnalyzeText(image, Tesseract.PageSegMode.Auto));
                     return;
                 }
+#if RELECTURE
+                // Replay of a user's report (see Replay): without a window for scripts, or with one when a ZIP or a folder is dropped on the program.
+                if (args.Length == 2 && args[0] == "--relire")
+                {
+                    try { Replay.Run(args[1], Replay.Names(args[1]), null); }
+                    catch (Exception error) { Logger.Error(error, "Relecture impossible"); Environment.ExitCode = 1; }
+                    return;
+                }
+#endif
                 if (Environment.OSVersion.Version.Major >= 6)
 					SetProcessDPIAware();
 
 				Application.EnableVisualStyles();
 				Application.SetCompatibleTextRenderingDefault(false);
+#if RELECTURE
+				if (args.Length == 1 && (System.IO.Directory.Exists(args[0]) || System.IO.File.Exists(args[0])))
+				{
+					try { Application.Run(new ReplayForm(args[0])); }
+					catch (Exception error) { Logger.Error(error, "Relecture impossible"); MessageBox.Show("Ce rapport ne peut pas être relu.\n\n" + error.Message, "Kamera FR", MessageBoxButtons.OK, MessageBoxIcon.Warning); }
+					return;
+				}
+#endif
 				Application.Run(new MainForm());
 				//Application.Run(new MainUI());
             }

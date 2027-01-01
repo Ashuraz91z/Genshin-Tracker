@@ -222,6 +222,22 @@ namespace InventoryKamera
 			return text;
 		}
 
+		/// <summary>Text of the "element / name" banner. <paramref name="line"/> is the single-line read, kept for the log.</summary>
+		internal static string ReadNameAndElement(Bitmap bm, out string line)
+		{
+			Bitmap n = GenshinProcesor.ConvertToGrayscale(bm);
+			GenshinProcesor.SetThreshold(110, ref n);
+			GenshinProcesor.SetInvert(ref n);
+
+			n = GenshinProcesor.ResizeImage(n, n.Width * 2, n.Height * 2);
+			string block = GenshinProcesor.AnalyzeText(n, Tesseract.PageSegMode.Auto).ToLower().Trim();
+			line = GenshinProcesor.AnalyzeText(n, Tesseract.PageSegMode.SingleLine).ToLower().Trim();
+			n.Dispose();
+
+			// Characters with wrapped names will not have a slash
+			return line.Contains("/") ? line : block;
+		}
+
 		private static void ScanNameAndElement(ref string name, ref string element)
 		{
 			int attempts = 0;
@@ -239,16 +255,7 @@ namespace InventoryKamera
 				Navigation.SystemWait(Navigation.Speed.Fast);
 				using (Bitmap bm = Navigation.CaptureRegion(region))
 				{
-					Bitmap n = GenshinProcesor.ConvertToGrayscale(bm);
-					GenshinProcesor.SetThreshold(110, ref n);
-					GenshinProcesor.SetInvert(ref n);
-
-					n = GenshinProcesor.ResizeImage(n, n.Width * 2, n.Height * 2);
-					string block = GenshinProcesor.AnalyzeText(n, Tesseract.PageSegMode.Auto).ToLower().Trim();
-					string line = GenshinProcesor.AnalyzeText(n, Tesseract.PageSegMode.SingleLine).ToLower().Trim();
-
-					// Characters with wrapped names will not have a slash
-					string nameAndElement = line.Contains("/") ? line : block;
+					string nameAndElement = ReadNameAndElement(bm, out string line);
 
 					if (nameAndElement.Contains("/"))
 					{
@@ -263,7 +270,6 @@ namespace InventoryKamera
 
 						if (GenshinProcesor.IsManekin(split[1]))
 						{
-							n.Dispose();
 							UserInterface.Trace("Manekin ou Manekina reconnu : personnage passé, il n'est pas suivi.");
 							name = null;
 							element = null;
@@ -285,7 +291,6 @@ namespace InventoryKamera
 							if (unknownReads >= 10)
 							{
 								bm.Save($"./logging/characters/{bm.GetHashCode()}.png");
-								n.Dispose();
 								UserInterface.AddError($"Nom inconnu : « {read} » ({element}). Si c'est votre Voyageur, votre Nomade, ou encore Manekin ou Manekina, écrivez ce nom dans le champ correspondant : Options > Noms personnalisés.");
 								name = null;
 								element = null;
@@ -295,7 +300,6 @@ namespace InventoryKamera
 
 						if (!GenshinProcesor.CharacterMatchesElement(name, element)) { name = ""; element = ""; }
                     }
-					n.Dispose();
 
 					if (!string.IsNullOrWhiteSpace(name) && !string.IsNullOrWhiteSpace(element))
 					{

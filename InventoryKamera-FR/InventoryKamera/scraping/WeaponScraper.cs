@@ -163,10 +163,9 @@ namespace InventoryKamera
             }
         }
 
-        private void QueueScan(int id)
+        /// <summary>The zones read on an item card, in the order CatalogueFromBitmapsAsync expects; the card itself comes last.</summary>
+        internal List<Bitmap> Split(Bitmap card)
         {
-			var card = GetItemCard();
-
             Bitmap name, level, refinement, equipped, locked;
             name = GetItemNameBitmap(card);
             locked = GetLockedBitmap(card, left: 0.866);
@@ -181,7 +180,7 @@ namespace InventoryKamera
             //Navigation.DisplayBitmap(refinement);
 
             // Separate to all pieces of card
-            List<Bitmap> weaponImages = new List<Bitmap>
+            return new List<Bitmap>
             {
                 name, //0
                 level,
@@ -190,6 +189,12 @@ namespace InventoryKamera
                 equipped,
                 card //5
             };
+        }
+
+        private void QueueScan(int id)
+        {
+            List<Bitmap> weaponImages = Split(GetItemCard());
+            Bitmap name = weaponImages[0], level = weaponImages[1];
 
             bool a = false;
 
