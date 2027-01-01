@@ -96,6 +96,26 @@ namespace InventoryKamera
 			workerQueue = new Queue<OCRImageCollection>();
 		}
 
+		// The scrapers throw FormatException before reading anything when the inventory is not on screen. Escape then B again:
+		// at worst two more tries put the menus back in step, whatever was left open before.
+		private void ScanInventory(Action select, Action scan)
+		{
+			for (int attempt = 1; ; attempt++)
+			{
+				Navigation.InventoryScreen();
+				select();
+				try { scan(); return; }
+				catch (FormatException ex) when (attempt < 3) { Logger.Warn(ex, "Inventory not readable, opening it again"); }
+				catch (FormatException ex) { UserInterface.AddError(ex.Message); return; }
+				catch (ThreadAbortException) { return; }
+				catch (Exception ex)
+				{
+					UserInterface.AddError(ex.Message + "\n" + ex.StackTrace);
+					return;
+				}
+			}
+		}
+
 		public void GatherData()
 		{
 
@@ -136,19 +156,7 @@ namespace InventoryKamera
 			{
 				Logger.Info("Scanning weapons...");
                 UserInterface.SetProgramStatus("Lecture des armes…");
-				// Get Weapons
-				Navigation.InventoryScreen();
-				Navigation.SelectWeaponInventory();
-				try
-				{
-                    weaponScraper.ScanWeapons();
-				}
-				catch (FormatException ex) { UserInterface.AddError(ex.Message); }
-				catch (ThreadAbortException) { }
-				catch (Exception ex)
-				{
-					UserInterface.AddError(ex.Message + "\n" + ex.StackTrace);
-				}
+				ScanInventory(Navigation.SelectWeaponInventory, () => weaponScraper.ScanWeapons());
 				Navigation.MainMenuScreen();
 				Logger.Info("Done scanning weapons");
                 UserInterface.SetProgramStatus("Parcours des armes terminé ; traitement OCR en cours.");
@@ -158,20 +166,7 @@ namespace InventoryKamera
 			{
 				Logger.Info("Scanning artifacts...");
                 UserInterface.SetProgramStatus("Lecture des artéfacts…");
-
-				// Get Artifacts
-				Navigation.InventoryScreen();
-				Navigation.SelectArtifactInventory();
-				try
-				{
-					artifactScraper.ScanArtifacts();
-				}
-				catch (FormatException ex) { UserInterface.AddError(ex.Message); }
-				catch (ThreadAbortException) { }
-				catch (Exception ex)
-				{
-					UserInterface.AddError(ex.Message + "\n" + ex.StackTrace);
-				}
+				ScanInventory(Navigation.SelectArtifactInventory, () => artifactScraper.ScanArtifacts());
 				Navigation.MainMenuScreen();
 				Logger.Info("Done scanning artifacts");
                 UserInterface.SetProgramStatus("Parcours des artéfacts terminé ; traitement OCR en cours.");
@@ -184,9 +179,13 @@ namespace InventoryKamera
 				Logger.Info("Scanning characters...");
                 UserInterface.SetProgramStatus("Lecture des personnages et aptitudes…");
 				// Get characters
-				Navigation.CharacterScreen();
 				try
 				{
+					for (int attempt = 0; attempt < 3; attempt++)
+					{
+						Navigation.CharacterScreen();
+						if (CharacterScraper.IsOpen(10)) break;
+					}
 					CharacterScraper.ScanCharacters(ref Characters);
 				}
 				catch (ThreadAbortException) { }
@@ -216,21 +215,11 @@ namespace InventoryKamera
 			{
 				Logger.Info("Scanning character development materials...");
                 UserInterface.SetProgramStatus("Lecture des matériaux de développement…");
-				// Get Materials
-				Navigation.InventoryScreen();
-				Navigation.SelectCharacterDevelopmentInventory();
-				HashSet<Material> devItems = new HashSet<Material>();
-				try
+				ScanInventory(Navigation.SelectCharacterDevelopmentInventory, () =>
 				{
 					materialScraper.SetInventoryPage(InventoryPage.CharacterDevelopmentItems);
 					materialScraper.Scan_Materials(ref Inventory);
-				}
-				catch (FormatException ex) { UserInterface.AddError(ex.Message); }
-				catch (ThreadAbortException) { }
-				catch (Exception ex)
-				{
-					UserInterface.AddError(ex.Message + "\n" + ex.StackTrace);
-				}
+				});
 				Navigation.MainMenuScreen();
 				Logger.Info("Done scanning character development materials");
                 UserInterface.SetProgramStatus("Matériaux de développement parcourus.");
@@ -241,21 +230,11 @@ namespace InventoryKamera
 			{
 				Logger.Info("Scanning materials...");
                 UserInterface.SetProgramStatus("Lecture des matériaux…");
-				// Get Materials
-				Navigation.InventoryScreen();
-				Navigation.SelectMaterialInventory();
-				HashSet<Material> materials = new HashSet<Material>();
-				try
+				ScanInventory(Navigation.SelectMaterialInventory, () =>
 				{
 					materialScraper.SetInventoryPage(InventoryPage.Materials);
 					materialScraper.Scan_Materials(ref Inventory);
-				}
-				catch (FormatException ex) { UserInterface.AddError(ex.Message); }
-				catch (ThreadAbortException) { }
-				catch (Exception ex)
-				{
-					UserInterface.AddError(ex.Message + "\n" + ex.StackTrace);
-				}
+				});
 				Navigation.MainMenuScreen();
 				Logger.Info("Done scanning materials");
                 UserInterface.SetProgramStatus("Lecture des matériaux terminée.");

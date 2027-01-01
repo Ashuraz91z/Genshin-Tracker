@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using InventoryKamera;
 
@@ -107,6 +108,14 @@ foreach (var (read, name, traveler, expected) in new[] {
 })
     if (FrenchRecognition.IsCustomName(read, name, traveler) != expected) throw new Exception($"Custom name failed: {read} / {name} / {traveler}");
 Console.WriteLine("Custom name checks passed: Manekina told apart from the Traveler, one misread letter, accents and empty setting.");
+
+// Amber is misread as the Traveler in the middle of the round: the scan goes on, and stops once three known names follow each other.
+var visited = new HashSet<string>();
+int repeats = 0;
+string[] round = { "TravelerCryo", "Lisa", "TravelerCryo", "Diluc", "TravelerCryo", "Lisa", "TravelerCryo" };
+int stop = Array.FindIndex(round, name => FrenchRecognition.RoundFinished(visited, name, ref repeats));
+if (stop != 6 || visited.Count != 3) throw new Exception($"Character round stopped at {stop} with {visited.Count} names.");
+Console.WriteLine("Character round checks passed: one misread name does not end the scan.");
 
 // Same lookup rules as GenshinProcesor.FindElementByName: exact, else the only element containing the text.
 var elementNames=new[]{"pyro","hydro","dendro","electro","anemo","cryo","geo"};

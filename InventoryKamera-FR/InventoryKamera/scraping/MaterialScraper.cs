@@ -56,12 +56,8 @@ namespace InventoryKamera
 
 		public void Scan_Materials(ref Inventory inventory)
 		{
-			if (!inventory.Materials.Contains(new Material("Mora", 0)))
-			{
-				inventory.Materials.Add(new Material("Mora", ScanMora()));
-			}
-
 			int scrollCount = 0;
+			int before = inventory.Materials.Count;
 
 			Material material = new Material(null, 0);
 			Material previousMaterial = new Material(null, -1);
@@ -74,7 +70,9 @@ namespace InventoryKamera
 			{
 				int rows, cols;
 				// Find all items on the screen
-				(rectangles, cols, rows) = GetPageOfItems(page, acceptLess: true);
+				try { (rectangles, cols, rows) = GetPageOfItems(page, acceptLess: true); }
+				catch (ArgumentException) when (page == 1) { throw new FormatException("L'inventaire ne s'est pas ouvert : " + inventoryPage + " non lu."); }
+				bool named = false;
 
 				// Remove last row. Sometimes the bottom of a page of items is caught which results
 				// in a faded quantity that can't be parsed. Removing slightly increases the number of pages that
@@ -93,6 +91,12 @@ namespace InventoryKamera
 
 					material.name = ScanMaterialName(out Bitmap nameplate);
 					material.count = 0;
+
+					if (!named && !string.IsNullOrEmpty(material.name))
+					{
+						named = true;
+						AddMora(inventory); // only now is the inventory known to be open
+					}
 
 					// Check if new material has been found
 					if (inventory.Materials.Contains(material))
@@ -125,6 +129,9 @@ namespace InventoryKamera
 					nameplate.Dispose();
 					Navigation.Wait(150);
 				}
+
+				// Not one known item on a whole page: another screen is open. Without this the loop would never end.
+				if (!named) goto LastPage;
 
 				Navigation.SetCursor(r.Last().Center().X, r.Last().Center().Y);
 				Navigation.Click();
@@ -219,6 +226,14 @@ namespace InventoryKamera
 				}
 				Navigation.Wait(150);
 			}
+
+			if (inventory.Materials.Count == before) throw new FormatException("L'inventaire ne s'est pas ouvert : " + inventoryPage + " non lu.");
+			AddMora(inventory);
+		}
+
+		private void AddMora(Inventory inventory)
+		{
+			if (!inventory.Materials.Contains(new Material("Mora", 0))) inventory.Materials.Add(new Material("Mora", ScanMora()));
 		}
 
 		private int ScanMora()

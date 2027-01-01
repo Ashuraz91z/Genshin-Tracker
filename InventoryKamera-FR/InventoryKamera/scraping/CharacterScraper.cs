@@ -15,36 +15,38 @@ namespace InventoryKamera
 
 		public static void ScanCharacters(ref List<Character> Characters)
 		{
-			int viewed = 0;
-			string first = null;
+			int viewed = 0, repeats = 0;
             HashSet<string> visited = new HashSet<string>();
-			HashSet<string> scanned = new HashSet<string>();
 
 			UserInterface.ResetCharacterDisplay();
 
 			while (true)
 			{
-				var character = ScanCharacter(first);
-				if (!string.IsNullOrWhiteSpace(character.NameGOOD) && !visited.Add(character.NameGOOD))
-                {
-                    UserInterface.Trace("Parcours des personnages terminé : retour sur " + character.NameGOOD + ".");
-                    break;
-                }
-				if (character.IsValid())
+				Character character;
+				try { character = ScanCharacter(visited); }
+				catch (Exception ex) when (!(ex is InvalidOperationException || ex is System.Threading.ThreadAbortException)) // those two stop the scan
 				{
-                    if (!scanned.Contains(character.NameGOOD))
+					UserInterface.AddError("Personnage ignoré après une erreur, la lecture continue : " + ex.Message + "\n" + ex.StackTrace);
+					character = new Character();
+				}
+				bool repeat = false;
+				if (!string.IsNullOrWhiteSpace(character.NameGOOD))
+                {
+					repeat = visited.Contains(character.NameGOOD);
+					if (!repeat && repeats > 0) UserInterface.AddError("Un personnage a été pris pour un autre déjà lu, juste avant " + character.NameGOOD + " ; la lecture continue.");
+					if (FrenchRecognition.RoundFinished(visited, character.NameGOOD, ref repeats))
 					{
-						Characters.Add(character);
-                        scanned.Add(character.NameGOOD);
-						UserInterface.IncrementCharacterCount();
-                        UserInterface.Trace("Personnage lu : " + character.NameGOOD + " · niveau " + character.Level + " · C" + character.Constellation + " · aptitudes " + string.Join("/", character.Talents.Values));
-						Logger.Info("Scanned {0} successfully", character.NameGOOD);
-						if (Characters.Count == 1) first = character.NameGOOD;
+						UserInterface.Trace("Parcours des personnages terminé : retour sur " + character.NameGOOD + ".");
+						break;
 					}
-					else
-                    {
-						Logger.Info("Prevented {0} duplicate scan", character.NameGOOD);
-                    }
+                }
+				if (repeat) Logger.Info("{0} already read", character.NameGOOD);
+				else if (character.IsValid())
+				{
+					Characters.Add(character);
+					UserInterface.IncrementCharacterCount();
+					UserInterface.Trace("Personnage lu : " + character.NameGOOD + " · niveau " + character.Level + " · C" + character.Constellation + " · aptitudes " + string.Join("/", character.Talents.Values));
+					Logger.Info("Scanned {0} successfully", character.NameGOOD);
 				}
                 else if (!string.IsNullOrWhiteSpace(character.NameGOOD))
 				{
@@ -62,9 +64,12 @@ namespace InventoryKamera
 				Navigation.SelectNextCharacter();
 				UserInterface.ResetCharacterDisplay();
 
-				if (++viewed > GenshinProcesor.Characters.Count + 5)
-                    throw new InvalidOperationException("Parcours des personnages interrompu : retour au premier personnage non confirmé.");
-                if (viewed > 3 && Characters.Count < 1) break;
+				if (++viewed > GenshinProcesor.Characters.Count + 8)
+				{
+					UserInterface.AddError("Parcours des personnages interrompu : retour au premier personnage non confirmé.");
+					break;
+				}
+                if (viewed > 3 && visited.Count < 1) break;
 			}
 
 			// Childe passive buff fix
@@ -93,7 +98,7 @@ namespace InventoryKamera
             }
 		}
 
-		private static Character ScanCharacter(string firstCharacter)
+		private static Character ScanCharacter(HashSet<string> visited)
 		{
 			var character = new Character();
 			Navigation.SelectCharacterAttributes();
@@ -111,8 +116,7 @@ namespace InventoryKamera
 			character.NameGOOD = name;
 			character.Element = element;
 
-			// Check if character was first scanned
-			if (character.NameGOOD != firstCharacter)
+			if (!visited.Contains(character.NameGOOD))
 			{
 				bool ascended = false;
 				// Scan Level and ascension
@@ -136,6 +140,11 @@ namespace InventoryKamera
 				// Scan Constellation
 				Navigation.SelectCharacterConstellation();
 				character.Constellation = ScanConstellations(character);
+				if (character.Constellation < 0)
+				{
+					UserInterface.Trace("Personnage sans constellation, lu « " + character.NameGOOD + " » : Manekin ou Manekina passé, il n'est pas suivi.");
+					return new Character();
+				}
 				Logger.Info("{0} Constellation: {1}", character.NameGOOD, character.Constellation);
 				Navigation.SystemWait(Navigation.Speed.Normal);
 
@@ -175,7 +184,6 @@ namespace InventoryKamera
 
 				return character;
 			}
-			Logger.Info("Repeat character {0} detected. Finishing character scan...", name);
 			return character;
 		}
 
@@ -238,17 +246,34 @@ namespace InventoryKamera
 			return line.Contains("/") ? line : block;
 		}
 
+		private static Rectangle NameRegion() => new RECT(
+				Left:   (int)( 85  / 1280.0 * Navigation.GetWidth() ),
+				Top:    (int)( 10  / 720.0 * Navigation.GetHeight() ),
+				Right:  (int)( 305 / 1280.0 * Navigation.GetWidth() ),
+				Bottom: (int)( 55  / 720.0 * Navigation.GetHeight() ));
+
+		/// <summary>True when the "element / name" banner is on screen: character screen open, no panel over it.</summary>
+		internal static bool IsOpen(int attempts)
+		{
+			for (int i = 0; i < attempts; i++)
+			{
+				using (Bitmap bm = Navigation.CaptureRegion(NameRegion()))
+				{
+					string text = ReadNameAndElement(bm, out _);
+					if (text.Contains("/") && FrenchRecognition.ReadElement(text.Split('/')[0], word => GenshinProcesor.FindElementByName(word)) != "") return true;
+				}
+				Navigation.SystemWait(Navigation.Speed.Fast);
+			}
+			return false;
+		}
+
 		private static void ScanNameAndElement(ref string name, ref string element)
 		{
 			int attempts = 0;
 			int maxAttempts = 75;
 			string unknown = null;
 			int unknownReads = 0;
-			Rectangle region = new RECT(
-				Left:   (int)( 85  / 1280.0 * Navigation.GetWidth() ),
-				Top:    (int)( 10  / 720.0 * Navigation.GetHeight() ),
-				Right:  (int)( 305 / 1280.0 * Navigation.GetWidth() ),
-				Bottom: (int)( 55  / 720.0 * Navigation.GetHeight() ));
+			Rectangle region = NameRegion();
 
 			do
 			{
@@ -464,6 +489,10 @@ namespace InventoryKamera
 					
 				}
 			}
+
+			// A real character's panel hides the name banner. Still there after six clicks: no constellation at all (Manekin, Manekina).
+			// Escape would then close the whole character screen and shift every menu that follows.
+			if (constellation == 6 && IsOpen(3)) return -1;
 
 			Navigation.KeyPress(WindowsInput.Native.VirtualKeyCode.ESCAPE);
 			UserInterface.SetCharacter_Constellation(constellation);

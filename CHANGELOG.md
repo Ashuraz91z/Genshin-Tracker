@@ -16,6 +16,7 @@ Format libre, du plus récent au plus ancien. Le détail des versions antérieur
 - Kamera : noms en « q » lus avec un « g » (Xingqiu, Qiqi) reconnus, et lettre parasite avant le « + » d'une sous-statistique ignorée.
 - Kamera : sous-statistiques illisibles relues en deux fois plus grand avant d'exclure l'artéfact.
 - Kamera : quantités de matériaux contrôlées par la forme des chiffres. Un « 1 » pouvait être perdu ou ajouté sans erreur (« 11 » lu 1, « 171 » lu 11), et le nombre de lectures concordantes était parfois enregistré à la place de la quantité.
+- Kamera : une erreur ne bloque plus la suite du scan. Un personnage pris pour un autre n'arrête plus le parcours, un personnage sans constellation est passé même si son nom est mal lu, et un inventaire ou un écran de personnages qui ne s'ouvre pas est rouvert jusqu'à trois fois.
 - Kamera : les matériaux de développement ne sont plus sautés après un Manekin ou une Manekina (sans constellation ni aptitude, la touche Échap fermait l'écran et décalait la suite).
 
 ## Kamera 1.0.8 · site 1.0.8 (01/01/2027)

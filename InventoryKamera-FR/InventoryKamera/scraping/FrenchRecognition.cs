@@ -64,6 +64,13 @@ namespace InventoryKamera
                 .Select(findElement).FirstOrDefault(element => !string.IsNullOrWhiteSpace(element)) ?? "";
         }
 
+        // The round of characters is over after three known names in a row: a single one can be a misread, and must not end the scan.
+        internal static bool RoundFinished(ISet<string> visited, string name, ref int repeats)
+        {
+            repeats = visited.Add(name) ? 0 : repeats + 1;
+            return repeats >= 3;
+        }
+
         // True when the text read is this custom name, give or take one misread letter, and not the other one (the Traveler's).
         internal static bool IsCustomName(string read, string name, string other)
         {
