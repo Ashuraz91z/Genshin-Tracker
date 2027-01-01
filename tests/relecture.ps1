@@ -30,8 +30,10 @@ foreach ($source in $report, (Join-Path $root 'archive.zip')) {
     if ($process.ExitCode -ne 0) { Get-Content (Join-Path (Split-Path $Exe) 'logging/InventoryKamera.log') -Tail 40; throw "La relecture de $source a échoué." }
     $name = [IO.Path]::GetFileNameWithoutExtension($source)
     $page = Get-Content (Get-ChildItem "$root/$name-relecture-*/rapport.html").FullName -Raw -Encoding utf8
-    foreach ($expected in 'Artéfact n° 3', 'Arme n° 0', 'Cecilia', 'nom123.png', '&lt;b&gt;Elo') {
-        if (-not $page.Contains($expected)) { throw "« $expected » manque dans la relecture de $source." }
+    if (-not $page.Contains('&lt;b&gt;Elo')) { throw "Un texte du rapport $source n'est pas échappé." }
+    $text = [Net.WebUtility]::HtmlDecode($page) # accents are written as entities
+    foreach ($expected in 'Artéfact n° 3', 'Arme n° 0', 'Cecilia', 'nom123.png') {
+        if (-not $text.Contains($expected)) { throw "« $expected » manque dans la relecture de $source." }
     }
     Get-Content (Get-ChildItem "$root/$name-relecture-*/relecture-GOOD.json").FullName -Raw | ConvertFrom-Json | Out-Null
 }
